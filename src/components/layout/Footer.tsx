@@ -84,7 +84,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} ShikhaiBD. All rights reserved.</p>
+          <p>&copy; 2026 ShikhaiBD. All rights reserved.</p>
           <p>Built for Bangladesh &bull; Fast, Mobile-First &amp; Multi-Tenant</p>
         </div>
       </div>
