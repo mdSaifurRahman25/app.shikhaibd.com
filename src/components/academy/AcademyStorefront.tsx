@@ -102,7 +102,7 @@ export default function AcademyStorefront({
                 "mt-5"
               )}
             >
-              Browse All Shikhai Courses
+              Browse All ShikhaiBD Courses
             </Link>
           </Card>
         )}

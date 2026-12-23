@@ -122,7 +122,7 @@ function PaymentSuccessContent() {
             {polling
               ? "We are verifying your EPS transaction status with the bank. This takes a few seconds."
               : isSubscription
-                ? "Your Shikhai SaaS Academy plan is now active!"
+                ? "Your ShikhaiBD SaaS Academy plan is now active!"
                 : "Your payment has been verified server-to-server and your seat is confirmed."}
           </p>
 
@@ -134,7 +134,7 @@ function PaymentSuccessContent() {
           ) : (
             <div className="mt-6 space-y-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm print:border-zinc-300 print:bg-zinc-50">
               <div className="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                <span>Shikhai LMS — Official Receipt</span>
+                <span>ShikhaiBD LMS — Official Receipt</span>
                 <span>{receipt?.paidAt ? new Date(receipt.paidAt).toLocaleDateString("en-GB") : ""}</span>
               </div>
               <div className="flex items-center justify-between">
@@ -155,7 +155,7 @@ function PaymentSuccessContent() {
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">SaaS Plan</span>
                   <span className="font-medium uppercase text-indigo-300 print:text-black">
-                    Shikhai {receipt.subscriptionPlan}
+                    ShikhaiBD {receipt.subscriptionPlan}
                   </span>
                 </div>
               )}

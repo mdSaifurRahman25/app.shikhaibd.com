@@ -118,7 +118,7 @@ function CoursesMarketplaceContent() {
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
           Server-side search, filtering, sorting, and real-time seat availability
-          across all Shikhai academies.
+          across all ShikhaiBD academies.
         </p>
       </div>
 

@@ -42,7 +42,7 @@ const EMPTY_COURSE_FORM = {
   price: "2500",
   seatLimit: "50",
   thumbnail:
-    "https://placehold.co/800x450/0f172a/6366f1?text=Shikhai+LMS+Course",
+    "https://placehold.co/800x450/0f172a/6366f1?text=ShikhaiBD+LMS+Course",
   description: "",
   firstModuleTitle: "Module 1: Getting Started",
   firstLessonTitle: "Welcome & Course Roadmap",

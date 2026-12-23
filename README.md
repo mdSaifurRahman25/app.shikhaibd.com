@@ -1,6 +1,6 @@
-# Shikhai LMS — Core Web Application (`app.shikhaibd.com`)
+# ShikhaiBD LMS — Core Web Application (`app.shikhaibd.com`)
 
-**Shikhai (`shikhaibd.com`)** is a full-stack, multi-tenant Learning Management System (LMS) SaaS built for Bangladeshi educators, coaching centers, schools, madrasas, and learners.
+**ShikhaiBD (`shikhaibd.com`)** is a full-stack, multi-tenant Learning Management System (LMS) SaaS built for Bangladeshi educators, coaching centers, schools, madrasas, and learners.
 
 This repository contains the **Core LMS Web Application** built with **Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Better Auth Client, and Recharts**.
 
@@ -19,7 +19,7 @@ This repository contains the **Core LMS Web Application** built with **Next.js 1
 
 **Problem:** Coaching centers and online teachers in Bangladesh rely on disconnected tools—Facebook groups for classes, manual bKash screenshots for fee verification, and spreadsheets for attendance—causing revenue leakage, content piracy, and poor mobile UX.
 
-**Solution:** Shikhai provides a mobile-first, dark-themed LMS web app featuring a searchable course marketplace, multi-tenant instructor storefronts (`<slug>.shikhaibd.com` + custom white-label domains), server-verified SSLCommerz & EPS checkout, gated rich lesson players (video + notes + PDFs + Q&A comments), and real-time dashboards for Students, Instructors, and Admins.
+**Solution:** ShikhaiBD provides a mobile-first, dark-themed LMS web app featuring a searchable course marketplace, multi-tenant instructor storefronts (`<slug>.shikhaibd.com` + custom white-label domains), server-verified SSLCommerz & EPS checkout, gated rich lesson players (video + notes + PDFs + Q&A comments), and real-time dashboards for Students, Instructors, and Admins.
 
 ---
 

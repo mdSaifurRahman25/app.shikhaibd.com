@@ -89,7 +89,7 @@ function SupportDeskContent() {
         <div className="mb-8">
           <Badge variant="cyan" className="mb-2">
             <LifeBuoy className="mr-1 h-3.5 w-3.5" />
-            Shikhai Support Desk
+            ShikhaiBD Support Desk
           </Badge>
           <h1 className="text-2xl font-bold sm:text-3xl">Help &amp; Support</h1>
           <p className="mt-1 text-sm text-zinc-400">

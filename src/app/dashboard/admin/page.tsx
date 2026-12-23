@@ -141,7 +141,7 @@ function AdminDashboardContent() {
             Super Admin Control Center
           </Badge>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Shikhai Platform Administration
+            ShikhaiBD Platform Administration
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
             Monitor platform revenue, manage 5-role user access, verify custom

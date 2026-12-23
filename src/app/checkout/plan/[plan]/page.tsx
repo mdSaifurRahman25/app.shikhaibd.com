@@ -153,7 +153,7 @@ function PlanCheckoutContent() {
                   SaaS Academy Activation
                 </Badge>
                 <h1 className="text-2xl font-bold sm:text-3xl">
-                  Activate Shikhai {plan.name} Plan
+                  Activate ShikhaiBD {plan.name} Plan
                 </h1>
                 <p className="mt-1 text-sm text-zinc-400">
                   Instant academy activation upon server-verified payment.
@@ -291,7 +291,7 @@ function PlanCheckoutContent() {
               <Card className="sticky top-24 p-6">
                 <h2 className="text-base font-semibold">Plan Summary</h2>
                 <p className="mt-2 text-xl font-bold text-white">
-                  Shikhai {plan.name}
+                  ShikhaiBD {plan.name}
                 </p>
                 <p className="text-xs text-zinc-400">{plan.subtitle}</p>
 
