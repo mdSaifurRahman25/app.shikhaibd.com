@@ -87,3 +87,75 @@ export interface SupportTicketItem {
     academyName?: string;
   };
 }
+
+export interface InstructorAcademySettings {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  academyName?: string;
+  academySlug?: string;
+  customDomain?: string;
+  isCustomDomainVerified: boolean;
+  subscriptionPlan: string;
+  subscriptionStatus: string;
+  subscriptionExpiresAt?: string;
+  academyBrand?: {
+    logoUrl?: string;
+    bannerUrl?: string;
+    tagline?: string;
+    bio?: string;
+    whatsapp?: string;
+    facebookUrl?: string;
+    youtubeUrl?: string;
+  };
+}
+
+export interface InstructorCourseRecord {
+  _id: string;
+  title: string;
+  slug: string;
+  description: string;
+  category: string;
+  level: "beginner" | "intermediate" | "advanced";
+  price: number;
+  seatLimit: number;
+  enrolledCount: number;
+  thumbnail: string;
+  isPublished: boolean;
+  modules?: RichCourseModule[];
+  createdAt: string;
+}
+
+export interface InstructorEnrollmentRecord {
+  _id: string;
+  amount: number;
+  status: "Pending" | "Paid" | "Approved" | "Completed" | "Cancelled";
+  paymentTransactionId?: string;
+  createdAt: string;
+  studentId?: {
+    _id: string;
+    name: string;
+    email: string;
+    phone?: string;
+  };
+  courseId?: {
+    _id: string;
+    title: string;
+    slug: string;
+    price: number;
+  };
+}
+
+export interface InstructorDashboardData {
+  stats: {
+    totalCourses: number;
+    publishedCourses: number;
+    totalStudents: number;
+    pendingApprovals: number;
+    totalEarningsBDT: number;
+  };
+  academy: InstructorAcademySettings | null;
+  courses: InstructorCourseRecord[];
+  enrollments: InstructorEnrollmentRecord[];
+}
