@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import type {
   AuthUser,
   LoginPayload,
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async (): Promise<void> => {
     try {
-      await api.post("/auth/logout");
+      await Promise.allSettled([api.post("/auth/logout"), authClient.signOut()]);
     } finally {
       setUser(null);
     }
