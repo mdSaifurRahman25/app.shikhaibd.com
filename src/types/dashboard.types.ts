@@ -159,3 +159,41 @@ export interface InstructorDashboardData {
   courses: InstructorCourseRecord[];
   enrollments: InstructorEnrollmentRecord[];
 }
+
+export interface RevenueChartPoint {
+  month: string;
+  revenue: number;
+  transactions: number;
+}
+
+export interface AdminUserRecord {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: "student" | "instructor" | "moderator" | "support" | "admin";
+  isBlocked: boolean;
+  academyName?: string;
+  academySlug?: string;
+  customDomain?: string;
+  isCustomDomainVerified?: boolean;
+  subscriptionPlan?: string;
+  subscriptionStatus?: string;
+  createdAt: string;
+}
+
+export interface AdminDashboardData {
+  stats: {
+    totalUsers: number;
+    totalInstructors: number;
+    totalCourses: number;
+    totalEnrollments: number;
+    totalRevenueBDT: number;
+    openSupportTickets: number;
+  };
+  revenueChart: RevenueChartPoint[];
+  recentEnrollments: InstructorEnrollmentRecord[];
+  recentPayments: (PaymentReceipt & {
+    userId?: { _id: string; name: string; email: string };
+  })[];
+}
