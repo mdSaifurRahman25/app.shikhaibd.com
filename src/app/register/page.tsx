@@ -2,233 +2,265 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
+import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff } from "lucide-react";
+import { api } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+
+const WEBSITE_URL =
+  process.env.NEXT_PUBLIC_WEBSITE_URL || "https://shikhaibd.com";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register } = useAuth();
 
-  const [role, setRole] = useState<"student" | "instructor">("student");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [academyName, setAcademyName] = useState("");
-  const [academySlug, setAcademySlug] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const passwordRules = [
+    { label: "At least 8 characters", ok: password.length >= 8 },
+    { label: "One uppercase letter (A–Z)", ok: /[A-Z]/.test(password) },
+    { label: "One lowercase letter (a–z)", ok: /[a-z]/.test(password) },
+    { label: "One number (0–9)", ok: /[0-9]/.test(password) },
+    {
+      label: "One special character (!@#$...)",
+      ok: /[^A-Za-z0-9]/.test(password),
+    },
+  ];
+  const isPasswordStrong = passwordRules.every((r) => r.ok);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (name.trim().length < 2) {
-      setError("Name must be at least 2 characters.");
+    if (!isPasswordStrong) {
+      setError("Please satisfy all password security requirements.");
       return;
     }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+
+    if (!acceptedTerms) {
+      setError("Please accept the Terms & Conditions and Privacy Policy.");
       return;
     }
 
     setSubmitting(true);
     try {
-      const createdUser = await register({
+      const res = await api.post<{
+        requiresEmailVerification?: boolean;
+        devOtp?: string;
+      }>("/auth/register", {
         name: name.trim(),
         email: email.trim(),
+        phone: phone.trim(),
         password,
-        phone: phone.trim() || undefined,
-        role,
-        ...(role === "instructor"
-          ? {
-              academyName: academyName.trim() || undefined,
-              academySlug: academySlug.trim().toLowerCase() || undefined,
-            }
-          : {}),
+        role: "instructor",
       });
 
-      router.replace(getDashboardPathByRole(createdUser.role));
+      const query = new URLSearchParams({ email: email.trim().toLowerCase() });
+      if (res.data?.devOtp) {
+        query.set("code", res.data.devOtp);
+      }
+      router.replace(`/verify-email?${query.toString()}`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Registration failed. Try again."
-      );
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-10 text-white">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-tight text-white"
-          >
-            Shikhai<span className="text-indigo-400">BD</span>
-          </Link>
-          <h1 className="mt-3 text-2xl font-semibold">Create your account</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Learn courses as a Student or launch your own Academy as an
-            Instructor
+          <div className="inline-flex justify-center">
+            <Image
+              src="/brand/logo-dark.svg"
+              alt="ShikhaiBD"
+              width={156}
+              height={42}
+              priority
+              className="h-10 w-auto"
+            />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">
+            Create your account
+          </h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            Launch your branded academy, courses &amp; student portal in minutes
           </p>
-        </div>
-
-        {/* Role Selector */}
-        <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/40 p-1">
-          <button
-            type="button"
-            onClick={() => setRole("student")}
-            className={`rounded-lg py-2 text-sm font-medium transition ${
-              role === "student"
-                ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            I&apos;m a Student
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole("instructor")}
-            className={`rounded-lg py-2 text-sm font-medium transition ${
-              role === "instructor"
-                ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            I&apos;m an Instructor
-          </button>
         </div>
 
         <GoogleAuthButton label="Sign up with Google" />
 
-        <div className="my-5 flex items-center gap-3">
+        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
           <div className="h-px flex-1 bg-white/10" />
-          <span className="text-xs text-zinc-500">OR</span>
+          <span>OR</span>
           <div className="h-px flex-1 bg-white/10" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+            {error}
+          </div>
+        )}
 
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-              Full Name
+            <label
+              htmlFor="name"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              Full Name <span className="text-rose-400">*</span>
             </label>
             <input
+              id="name"
               type="text"
               required
+              minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Jahangir Kabir"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-              Email Address
+            <label
+              htmlFor="email"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              Email Address <span className="text-rose-400">*</span>
             </label>
             <input
+              id="email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-              Phone Number (Optional)
+            <label
+              htmlFor="phone"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              Phone Number <span className="text-rose-400">*</span>
             </label>
             <input
+              id="phone"
               type="tel"
+              required
+              minLength={8}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="01XXXXXXXXX"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
+              placeholder="017XXXXXXXX"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-500"
             />
           </div>
-
-          {role === "instructor" && (
-            <>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-                  Academy / Coaching Name
-                </label>
-                <input
-                  type="text"
-                  value={academyName}
-                  onChange={(e) => setAcademyName(e.target.value)}
-                  placeholder="e.g. Jahangir Science Care"
-                  className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-                  Your Free Subdomain
-                </label>
-                <div className="flex items-center rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm">
-                  <input
-                    type="text"
-                    value={academySlug}
-                    onChange={(e) =>
-                      setAcademySlug(
-                        e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
-                      )
-                    }
-                    placeholder="jahangirkabir"
-                    className="w-full bg-transparent text-white placeholder-zinc-500 outline-none"
-                  />
-                  <span className="shrink-0 text-xs text-cyan-400">
-                    .shikhaibd.com
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  You can attach your own custom domain anytime later.
-                </p>
-              </div>
-            </>
-          )}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-300">
-              Password
+            <label
+              htmlFor="password"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              Password <span className="text-rose-400">*</span>
             </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Create a strong password"
+                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 pr-10 text-sm text-white outline-none transition focus:border-indigo-500"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            {/* Live Strong Password Checklist */}
+            <ul className="mt-2.5 space-y-1 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-[11px]">
+              {passwordRules.map((rule) => (
+                <li
+                  key={rule.label}
+                  className={`flex items-center gap-2 ${
+                    rule.ok ? "text-emerald-400" : "text-zinc-500"
+                  }`}
+                >
+                  {rule.ok ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <Circle className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span>{rule.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          {/* Mandatory Terms & Privacy Checkbox */}
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-zinc-300">
+            <input
+              type="checkbox"
+              required
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-white/20 accent-indigo-500"
+            />
+            <span className="leading-relaxed">
+              I agree to the{" "}
+              <a
+                href={`${WEBSITE_URL}/terms-and-conditions`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-400 underline hover:text-indigo-300"
+              >
+                Terms &amp; Conditions
+              </a>{" "}
+              and{" "}
+              <a
+                href={`${WEBSITE_URL}/privacy-policy`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-400 underline hover:text-indigo-300"
+              >
+                Privacy Policy
+              </a>
+              .
+            </span>
+          </label>
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={submitting || !isPasswordStrong || !acceptedTerms}
+            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting
-              ? "Creating account..."
-              : role === "instructor"
-                ? "Create Instructor Academy"
-                : "Create Student Account"}
+            {submitting ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-400">
+        <p className="mt-5 text-center text-xs text-zinc-400">
           Already have an account?{" "}
           <Link
             href="/login"
@@ -237,6 +269,16 @@ export default function RegisterPage() {
             Sign in
           </Link>
         </p>
+
+        <div className="mt-5 border-t border-white/10 pt-4 text-center">
+          <a
+            href={WEBSITE_URL}
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Website (shikhaibd.com)
+          </a>
+        </div>
       </div>
     </main>
   );

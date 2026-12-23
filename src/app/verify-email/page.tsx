@@ -1,0 +1,200 @@
+"use client";
+
+import { Suspense, useState, type FormEvent } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, CheckCircle2, MailCheck } from "lucide-react";
+import { api } from "@/lib/api";
+import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
+import type { AuthUser } from "@/types/auth.types";
+
+const WEBSITE_URL =
+  process.env.NEXT_PUBLIC_WEBSITE_URL || "https://shikhaibd.com";
+
+function VerifyEmailContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { refreshUser } = useAuth();
+
+  const initialEmail = searchParams.get("email") || "";
+  const previewCode = searchParams.get("code") || "";
+
+  const [email, setEmail] = useState(initialEmail);
+  const [otp, setOtp] = useState(previewCode);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(
+    previewCode
+      ? `Verification code generated (pre-SMTP preview): ${previewCode}`
+      : null
+  );
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  const handleVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setVerifying(true);
+    try {
+      const res = await api.post<{ user: AuthUser }>("/auth/verify-email", {
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+      });
+      await refreshUser();
+      const role = res.data?.user?.role || "instructor";
+      router.replace(getDashboardPathByRole(role));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Verification failed");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!email.trim()) return;
+    setError(null);
+    setResending(true);
+    try {
+      const res = await api.post<{ message: string; devOtp?: string }>(
+        "/auth/resend-verification",
+        { email: email.trim().toLowerCase() }
+      );
+      setInfo(
+        res.data?.devOtp
+          ? `New verification code (pre-SMTP preview): ${res.data.devOtp}`
+          : res.message || "A new verification code has been sent."
+      );
+      if (res.data?.devOtp) setOtp(res.data.devOtp);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not resend code");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+        <div className="mb-6 text-center">
+          <div className="inline-flex justify-center">
+            <Image
+              src="/brand/logo-dark.svg"
+              alt="ShikhaiBD"
+              width={156}
+              height={42}
+              priority
+              className="h-10 w-auto"
+            />
+          </div>
+          <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-cyan-300">
+            <MailCheck className="h-6 w-6" />
+          </div>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight">
+            Verify your email
+          </h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            Enter the 6-digit verification code sent to your email address to
+            activate your ShikhaiBD account.
+          </p>
+        </div>
+
+        {info && (
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <span>{info}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleVerify} className="space-y-4">
+          <div>
+            <label
+              htmlFor="verifyEmail"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              Email Address
+            </label>
+            <input
+              id="verifyEmail"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="verifyOtp"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
+            >
+              6-Digit Verification Code
+            </label>
+            <input
+              id="verifyOtp"
+              type="text"
+              required
+              maxLength={6}
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+              placeholder="123456"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-white outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={verifying || otp.length !== 6}
+            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {verifying ? "Verifying..." : "Verify & Activate Account"}
+          </button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-xs text-zinc-400">
+          <button
+            type="button"
+            disabled={resending}
+            onClick={() => void handleResend()}
+            className="font-medium text-cyan-300 hover:underline disabled:opacity-50"
+          >
+            {resending ? "Sending..." : "Resend verification code"}
+          </button>
+          <Link href="/login" className="text-indigo-400 hover:underline">
+            Back to Sign In
+          </Link>
+        </div>
+
+        <div className="mt-5 border-t border-white/10 pt-4 text-center">
+          <a
+            href={WEBSITE_URL}
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Website (shikhaibd.com)
+          </a>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+          Loading verification...
+        </main>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
+  );
+}

@@ -2,47 +2,48 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+
+const WEBSITE_URL =
+  process.env.NEXT_PUBLIC_WEBSITE_URL || "https://shikhaibd.com";
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
 
-  const redirectTo = searchParams.get("redirect") || undefined;
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const redirectTo = searchParams.get("redirect");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (!email.trim() || !password) {
-      setError("Please enter both email and password.");
-      return;
-    }
-
+    setNeedsVerify(false);
     setSubmitting(true);
-    try {
-      const loggedInUser = await login({
-        email: email.trim(),
-        password,
-      });
 
-      if (redirectTo && redirectTo.startsWith("/")) {
-        router.replace(redirectTo);
-      } else {
-        router.replace(getDashboardPathByRole(loggedInUser.role));
-      }
+    try {
+      const user = await login({ email, password });
+      const target =
+        redirectTo && redirectTo.startsWith("/")
+          ? redirectTo
+          : getDashboardPathByRole(user.role);
+      router.replace(target);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Invalid email or password."
-      );
+      const msg = err instanceof Error ? err.message : "Login failed";
+      setError(msg);
+      if (msg.toLowerCase().includes("verify your email")) {
+        setNeedsVerify(true);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -50,39 +51,53 @@ function LoginFormContent() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-tight text-white"
-          >
-            Shikhai<span className="text-indigo-400">BD</span>
-          </Link>
-          <h1 className="mt-3 text-2xl font-semibold">Sign in to your account</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Unified portal for Students, Instructors, Support &amp; Admins
+          <div className="inline-flex justify-center">
+            <Image
+              src="/brand/logo-dark.svg"
+              alt="ShikhaiBD"
+              width={156}
+              height={42}
+              priority
+              className="h-10 w-auto"
+            />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">
+            Sign in to your account
+          </h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            Access your ShikhaiBD workspace &amp; academy dashboard
           </p>
         </div>
 
-        <GoogleAuthButton redirectTo={redirectTo} />
+        <GoogleAuthButton redirectTo={redirectTo || undefined} />
 
-        <div className="my-5 flex items-center gap-3">
+        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
           <div className="h-px flex-1 bg-white/10" />
-          <span className="text-xs text-zinc-500">OR</span>
+          <span>OR</span>
           <div className="h-px flex-1 bg-white/10" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+            <p>{error}</p>
+            {needsVerify && email && (
+              <Link
+                href={`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`}
+                className="mt-2 inline-block font-semibold text-cyan-300 underline"
+              >
+                Verify your email now →
+              </Link>
+            )}
+          </div>
+        )}
 
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-zinc-300"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
             >
               Email Address
             </label>
@@ -90,11 +105,10 @@ function LoginFormContent() {
               id="email"
               type="email"
               required
-              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-500"
             />
           </div>
 
@@ -102,7 +116,7 @@ function LoginFormContent() {
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="password"
-                className="text-sm font-medium text-zinc-300"
+                className="text-xs font-medium text-zinc-300"
               >
                 Password
               </label>
@@ -113,28 +127,41 @@ function LoginFormContent() {
                 Forgot password?
               </Link>
             </div>
-            <input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 pr-10 text-sm text-white outline-none transition focus:border-indigo-500"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-400">
+        <p className="mt-5 text-center text-xs text-zinc-400">
           Don&apos;t have an account?{" "}
           <Link
             href="/register"
@@ -143,6 +170,16 @@ function LoginFormContent() {
             Create an account
           </Link>
         </p>
+
+        <div className="mt-5 border-t border-white/10 pt-4 text-center">
+          <a
+            href={WEBSITE_URL}
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Website (shikhaibd.com)
+          </a>
+        </div>
       </div>
     </main>
   );
@@ -152,9 +189,9 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-300">
-          Loading...
-        </div>
+        <main className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+          Loading sign in...
+        </main>
       }
     >
       <LoginFormContent />
