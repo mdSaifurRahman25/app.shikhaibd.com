@@ -186,7 +186,7 @@ export default function PricingPage() {
 
                 <div className="mt-6 space-y-2 border-t border-white/10 pt-4">
                   <Link
-                    href={`/register?role=instructor&plan=${plan.id}`}
+                    href={`/checkout/plan/${plan.id}`}
                     className={cn(
                       buttonVariants({
                         variant: plan.highlight ? "animated" : "outline",

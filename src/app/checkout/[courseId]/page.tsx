@@ -76,17 +76,13 @@ function CheckoutContent() {
     e.preventDefault();
     if (!course) return;
 
-    if (provider === "eps") {
-      setSubmitError(
-        "EPS gateway is being activated in the next update. Please select SSLCommerz (bKash, Nagad, Rocket, Cards) to complete checkout now."
-      );
-      return;
-    }
-
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await api.post<InitPaymentResponse>("/payments/sslcommerz/init", {
+      const endpoint =
+        provider === "eps" ? "/payments/eps/init" : "/payments/sslcommerz/init";
+
+      const res = await api.post<InitPaymentResponse>(endpoint, {
         paymentType: "course_enrollment",
         courseId: course._id,
         ...(customerPhone.trim() ? { customerPhone: customerPhone.trim() } : {}),
@@ -285,8 +281,8 @@ function CheckoutContent() {
                       <span className="mt-1.5 text-xs text-zinc-400">
                         Easy Payment System — Direct MFS &amp; Bank
                       </span>
-                      <Badge variant="muted" className="mt-2.5 text-[10px]">
-                        Next Update
+                      <Badge variant="cyan" className="mt-2.5 text-[10px]">
+                        Sandbox Ready
                       </Badge>
                     </button>
                   </div>
