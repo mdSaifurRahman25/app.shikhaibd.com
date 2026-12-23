@@ -1,0 +1,412 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Download,
+  FileText,
+  Lock,
+  MessageSquare,
+  PlayCircle,
+  Send,
+  Loader2,
+} from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
+import type {
+  LearningCourseData,
+  LessonCommentItem,
+  RichLesson,
+} from "@/types/dashboard.types";
+
+const toEmbedVideoUrl = (url?: string): string | null => {
+  if (!url) return null;
+  const trimmed = url.trim();
+  const ytMatch = trimmed.match(
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (ytMatch?.[1]) {
+    return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  }
+  return trimmed;
+};
+
+function LessonPlayerContent() {
+  const params = useParams<{ slug: string }>();
+  const slug = params?.slug;
+
+  const [course, setCourse] = useState<LearningCourseData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+
+  const [comments, setComments] = useState<LessonCommentItem[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [newComment, setNewComment] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+
+    const loadLearningCourse = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.get<LearningCourseData>(`/courses/${slug}/learn`);
+        if (active && res.data) {
+          setCourse(res.data);
+          const firstLesson = res.data.modules?.[0]?.lessons?.[0];
+          if (firstLesson?._id) setActiveLessonId(firstLesson._id);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Enroll and complete payment to unlock this course."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadLearningCourse();
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const activeLesson: RichLesson | null = useMemo(() => {
+    if (!course) return null;
+    for (const mod of course.modules || []) {
+      for (const lesson of mod.lessons || []) {
+        if (lesson._id === activeLessonId) return lesson;
+      }
+    }
+    return course.modules?.[0]?.lessons?.[0] ?? null;
+  }, [course, activeLessonId]);
+
+  const loadComments = useCallback(async () => {
+    if (!course?._id || !activeLesson?._id) return;
+    setCommentsLoading(true);
+    try {
+      const res = await api.get<LessonCommentItem[]>(
+        `/courses/${course._id}/lessons/${activeLesson._id}/comments`
+      );
+      setComments(res.data ?? []);
+    } catch {
+      setComments([]);
+    } finally {
+      setCommentsLoading(false);
+    }
+  }, [course?._id, activeLesson?._id]);
+
+  useEffect(() => {
+    void loadComments();
+  }, [loadComments]);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!course?._id || !activeLesson?._id || newComment.trim().length < 2) {
+      return;
+    }
+
+    setPostingComment(true);
+    try {
+      const res = await api.post<LessonCommentItem>(
+        `/courses/${course._id}/lessons/${activeLesson._id}/comments`,
+        { content: newComment.trim() }
+      );
+      if (res.data) {
+        setComments((prev) => [res.data!, ...prev]);
+        setNewComment("");
+      }
+    } finally {
+      setPostingComment(false);
+    }
+  };
+
+  const embedUrl = toEmbedVideoUrl(activeLesson?.videoUrl);
+
+  return (
+    <div className="relative flex min-h-screen flex-col bg-black text-white">
+      <SoftBackdrop />
+      <Navbar />
+
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <Link
+          href="/dashboard/student"
+          className="mb-5 inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to My Dashboard
+        </Link>
+
+        {loading && (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03] lg:col-span-2" />
+            <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />
+          </div>
+        )}
+
+        {!loading && error && (
+          <Card className="mx-auto max-w-lg border-amber-500/30 bg-amber-500/10 p-8 text-center">
+            <Lock className="mx-auto h-9 w-9 text-amber-400" />
+            <h1 className="mt-3 text-xl font-bold">Course Content Locked</h1>
+            <p className="mt-2 text-sm text-amber-100">{error}</p>
+            <Link
+              href={slug ? `/courses/${slug}` : "/courses"}
+              className={cn(
+                buttonVariants({ variant: "animated", size: "sm" }),
+                "mt-5"
+              )}
+            >
+              View Course &amp; Enroll
+            </Link>
+          </Card>
+        )}
+
+        {!loading && !error && course && (
+          <div className="grid gap-6 lg:grid-cols-3">
+            {/* Left: Video, Notes, Attachments, Q&A Comments */}
+            <div className="space-y-6 lg:col-span-2">
+              <div>
+                <Badge variant="cyan" className="mb-2">
+                  {course.category}
+                </Badge>
+                <h1 className="text-xl font-bold sm:text-2xl">{course.title}</h1>
+                {activeLesson && (
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Now watching:{" "}
+                    <span className="font-medium text-white">
+                      {activeLesson.title}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {/* Video Player */}
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
+                {embedUrl ? (
+                  embedUrl.endsWith(".mp4") ? (
+                    <video
+                      src={embedUrl}
+                      controls
+                      className="aspect-video w-full"
+                    />
+                  ) : (
+                    <iframe
+                      src={embedUrl}
+                      title={activeLesson?.title || "Lesson Video"}
+                      className="aspect-video w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )
+                ) : (
+                  <div className="flex aspect-video flex-col items-center justify-center p-6 text-center text-zinc-400">
+                    <PlayCircle className="h-10 w-10 text-indigo-400" />
+                    <p className="mt-2 text-sm">
+                      This lesson focuses on reading notes and downloadable
+                      materials below.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Reading Notes */}
+              {activeLesson?.textContent && (
+                <Card className="p-6">
+                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                    <FileText className="h-4 w-4 text-indigo-400" />
+                    Lesson Notes &amp; Summary
+                  </h2>
+                  <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-300">
+                    {activeLesson.textContent}
+                  </div>
+                </Card>
+              )}
+
+              {/* Downloadable PDFs / Attachments */}
+              {activeLesson && activeLesson.attachments?.length > 0 && (
+                <Card className="p-6">
+                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                    <Download className="h-4 w-4 text-cyan-400" />
+                    Lesson Documents &amp; Resources
+                  </h2>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {activeLesson.attachments.map((att, idx) => (
+                      <a
+                        key={`${att.title}-${idx}`}
+                        href={att.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm hover:border-indigo-400/50"
+                      >
+                        <span className="truncate font-medium text-white">
+                          {att.title}
+                        </span>
+                        <Badge variant="muted" className="ml-2 uppercase">
+                          {att.fileType || "PDF"}
+                        </Badge>
+                      </a>
+                    ))}
+                  </div>
+                </Card>
+              )}
+
+              {/* Q&A Comment Box */}
+              {activeLesson && (
+                <Card className="p-6">
+                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                    <MessageSquare className="h-4 w-4 text-indigo-400" />
+                    Lesson Q&amp;A Discussion ({comments.length})
+                  </h2>
+
+                  <form onSubmit={handlePostComment} className="mt-4 space-y-3">
+                    <textarea
+                      rows={3}
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      placeholder="Ask a question about this lesson or share a takeaway..."
+                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-indigo-400 focus:outline-none"
+                    />
+                    <Button
+                      type="submit"
+                      variant="animated"
+                      size="sm"
+                      disabled={postingComment || newComment.trim().length < 2}
+                      className="gap-1.5"
+                    >
+                      {postingComment ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Send className="h-3.5 w-3.5" />
+                      )}
+                      Post Comment
+                    </Button>
+                  </form>
+
+                  <div className="mt-6 space-y-3">
+                    {commentsLoading ? (
+                      <p className="text-xs text-zinc-400">
+                        Loading discussion...
+                      </p>
+                    ) : comments.length === 0 ? (
+                      <p className="text-xs text-zinc-500">
+                        No questions yet. Be the first to start the discussion!
+                      </p>
+                    ) : (
+                      comments.map((c) => (
+                        <div
+                          key={c._id}
+                          className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-semibold text-white">
+                                {c.userId?.name || "Student"}
+                              </span>
+                              {c.userId?.role && c.userId.role !== "student" && (
+                                <Badge variant="cyan" className="text-[10px]">
+                                  {c.userId.role}
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-zinc-500">
+                              {new Date(c.createdAt).toLocaleDateString("en-GB")}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-sm text-zinc-300">
+                            {c.content}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </Card>
+              )}
+            </div>
+
+            {/* Right: Curriculum Playlist */}
+            <aside className="space-y-4">
+              <Card className="sticky top-24 p-5">
+                <h2 className="text-base font-semibold">Course Curriculum</h2>
+                <div className="mt-4 space-y-4">
+                  {(course.modules || []).length === 0 ? (
+                    <p className="text-xs text-zinc-400">
+                      Instructor is uploading lessons soon.
+                    </p>
+                  ) : (
+                    course.modules.map((mod, mIdx) => (
+                      <div key={mod._id || mIdx}>
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                          Module {mod.order || mIdx + 1}: {mod.title}
+                        </h3>
+                        <div className="mt-2 space-y-1.5">
+                          {mod.lessons.map((lesson) => {
+                            const isSelected = activeLesson?._id === lesson._id;
+                            return (
+                              <button
+                                key={lesson._id}
+                                type="button"
+                                onClick={() => setActiveLessonId(lesson._id)}
+                                className={cn(
+                                  "flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition",
+                                  isSelected
+                                    ? "border-indigo-400 bg-indigo-500/15 text-white"
+                                    : "border-white/10 bg-white/[0.02] text-zinc-300 hover:border-white/25"
+                                )}
+                              >
+                                <span className="flex items-center gap-2 truncate">
+                                  <PlayCircle className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+                                  <span className="truncate">{lesson.title}</span>
+                                </span>
+                                <span className="ml-2 shrink-0 text-[10px] text-zinc-500">
+                                  {lesson.durationMinutes}m
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Card>
+            </aside>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+export default function LearnCoursePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+          Loading lesson player...
+        </div>
+      }
+    >
+      <ProtectedRoute>
+        <LessonPlayerContent />
+      </ProtectedRoute>
+    </Suspense>
+  );
+}
