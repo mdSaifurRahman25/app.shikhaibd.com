@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GraduationCap, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { ShieldCheck } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -7,13 +8,14 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 text-white">
-                <GraduationCap className="h-4 w-4" />
-              </span>
-              <span className="text-base font-bold text-white">
-                Shikhai<span className="text-indigo-400">BD</span>
-              </span>
+            <Link href="/" className="inline-flex items-center">
+              <Image
+                src="/brand/logo-dark.svg"
+                alt="ShikhaiBD"
+                width={136}
+                height={36}
+                className="h-8 w-auto"
+              />
             </Link>
             <p className="text-sm leading-6 text-zinc-400">
               Multi-tenant LMS SaaS built for Bangladeshi educators, coaching

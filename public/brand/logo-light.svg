@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <g transform="translate(20, 20) scale(0.546875)">
+    
+  <defs>
+    <linearGradient id="h-light-badge" x1="10%" y1="92%" x2="90%" y2="8%">
+      <stop offset="0%" stop-color="#7c5cff"/>
+      <stop offset="48%" stop-color="#4e7ef8"/>
+      <stop offset="100%" stop-color="#14c5e0"/>
+    </linearGradient>
+    <linearGradient id="h-light-play" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5d72f5"/>
+      <stop offset="100%" stop-color="#22b2e6"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded Square Badge -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#h-light-badge)"/>
+  <!-- Graduation Cap Mortarboard Top (Diamond with slightly rounded vertices) -->
+  <path d="M256 130 L422 214 C428 217 428 225 422 228 L256 312 L90 228 C84 225 84 217 90 214 Z" fill="#ffffff"/>
+  <!-- Negative-Space Play Button Triangle centered on cap -->
+  <path d="M234 188 C234 182 241 178 246 181 L296 210 C301 213 301 221 296 224 L246 253 C241 256 234 252 234 246 Z" fill="url(#h-light-play)"/>
+  <!-- Cap Lower Base (Curved shield under mortarboard) -->
+  <path d="M158 274 L256 324 L354 274 L354 334 C354 342 349 349 342 353 L265 388 C259 391 253 391 247 388 L170 353 C163 349 158 342 158 334 Z" fill="#ffffff"/>
+  <!-- Left Tassel Cord + Knot + Tip -->
+  <rect x="112" y="232" width="14" height="72" rx="7" fill="#ffffff"/>
+  <circle cx="119" cy="312" r="14" fill="#ffffff"/>
+  <path d="M111 324 L127 324 L133 364 C134 370 129 375 123 375 L115 375 C109 375 104 370 105 364 Z" fill="#ffffff"/>
+
+  </g>
+  <text x="336" y="212" font-family="'Plus Jakarta Sans', 'Poppins', 'Segoe UI', Arial, sans-serif" font-size="146" font-weight="800" letter-spacing="-3" fill="#0F172A">Shikhai<tspan fill="#0891B2">BD</tspan></text>
+</svg>

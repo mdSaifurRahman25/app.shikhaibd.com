@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Menu, X, LayoutDashboard, LogOut } from "lucide-react";
+import Image from "next/image";
+import { Menu, X, LayoutDashboard, LogOut } from "lucide-react";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,8 +11,8 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/#features", label: "Features" },
-  { href: "/#multi-tenant", label: "For Teachers" },
+  { href: "/academy/jahangirkabir", label: "Demo Academy" },
+  { href: "/register?role=instructor", label: "For Teachers" },
 ];
 
 export default function Navbar() {
@@ -21,13 +22,15 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25">
-            <GraduationCap className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-bold tracking-tight text-white">
-            Shikhai<span className="text-indigo-400">BD</span>
-          </span>
+        <Link href="/" className="flex items-center">
+          <Image
+            src="/brand/logo-dark.svg"
+            alt="ShikhaiBD"
+            width={150}
+            height={40}
+            priority
+            className="h-9 w-auto"
+          />
         </Link>
 
         {/* Desktop Nav */}

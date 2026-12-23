@@ -14,8 +14,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shikhai — Learning Management System",
+  metadataBase: new URL("https://app.shikhaibd.com"),
+  title: "ShikhaiBD — Learning Management System",
   description: "Full-Stack Learning Management System for instructors and learners.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "ShikhaiBD — Learning Management System",
+    description: "Multi-tenant LMS platform for Bangladeshi academies, courses, and learners.",
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "ShikhaiBD" }],
+  },
   robots: {
     index: false,
     follow: false,
