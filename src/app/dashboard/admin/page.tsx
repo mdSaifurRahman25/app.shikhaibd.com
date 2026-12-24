@@ -51,6 +51,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
+import AdminBusinessDetailView from "@/components/dashboard/AdminBusinessDetailView";
 import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
@@ -116,6 +117,7 @@ function AdminDashboardContent() {
   const rawSection = searchParams.get("section") as AdminSection | null;
   const activeSection: AdminSection =
     rawSection && VALID_SECTIONS.has(rawSection) ? rawSection : "overview";
+  const selectedBusinessId = searchParams.get("businessId") || "";
 
   const [range, setRange] = useState<AdminDateRange>("all");
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
@@ -161,12 +163,17 @@ function AdminDashboardContent() {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  const setSection = (section: AdminSection) => {
+  const setSection = (section: AdminSection, businessId?: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (section === "overview") {
       params.delete("section");
     } else {
       params.set("section", section);
+    }
+    if (businessId) {
+      params.set("businessId", businessId);
+    } else {
+      params.delete("businessId");
     }
     const qs = params.toString();
     router.replace(qs ? `/admin?${qs}` : "/admin", { scroll: false });
@@ -525,7 +532,7 @@ function AdminDashboardContent() {
                 </button>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Super Admins</span>
                     <Shield className="h-4 w-4 text-rose-400" />
@@ -538,7 +545,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Platform Moderators</span>
                     <UserCheck className="h-4 w-4 text-indigo-400" />
@@ -551,7 +558,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Support Staff</span>
                     <LifeBuoy className="h-4 w-4 text-cyan-400" />
@@ -565,7 +572,7 @@ function AdminDashboardContent() {
                 </Card>
 
                 <Card
-                  className="cursor-pointer p-5 transition hover:border-amber-500/40"
+                  className="kpi-card cursor-pointer p-5"
                   onClick={() => setSection("support")}
                 >
                   <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -598,7 +605,7 @@ function AdminDashboardContent() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card
-                  className="cursor-pointer p-5 transition hover:border-indigo-500/40"
+                  className="kpi-card cursor-pointer p-5"
                   onClick={() => setSection("businesses")}
                 >
                   <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -613,7 +620,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Academy Team / Teachers</span>
                     <Users className="h-4 w-4 text-violet-400" />
@@ -626,7 +633,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Total Students</span>
                     <GraduationCap className="h-4 w-4 text-cyan-400" />
@@ -640,7 +647,7 @@ function AdminDashboardContent() {
                 </Card>
 
                 <Card
-                  className="cursor-pointer p-5 transition hover:border-emerald-500/40"
+                  className="kpi-card cursor-pointer p-5"
                   onClick={() => setSection("enrollments")}
                 >
                   <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -725,7 +732,7 @@ function AdminDashboardContent() {
                   refreshingRange && "opacity-60"
                 )}
               >
-                <Card className="border-indigo-500/25 bg-indigo-500/[0.06] p-5">
+                <Card className="kpi-card border-indigo-500/25 bg-indigo-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-indigo-300">
                     <span>Managed Gross Collected ({activeRangeLabel})</span>
                     <TrendingUp className="h-4 w-4 text-indigo-400" />
@@ -742,7 +749,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="border-cyan-500/25 bg-cyan-500/[0.05] p-5">
+                <Card className="kpi-card border-cyan-500/25 bg-cyan-500/[0.05] p-5">
                   <div className="flex items-center justify-between text-xs text-cyan-300">
                     <span>EPS Pay ({activeRangeLabel})</span>
                     <CreditCard className="h-4 w-4 text-cyan-400" />
@@ -760,7 +767,7 @@ function AdminDashboardContent() {
                   </div>
                 </Card>
 
-                <Card className="border-violet-500/25 bg-violet-500/[0.05] p-5">
+                <Card className="kpi-card border-violet-500/25 bg-violet-500/[0.05] p-5">
                   <div className="flex items-center justify-between text-xs text-violet-300">
                     <span>SSLCommerz ({activeRangeLabel})</span>
                     <CreditCard className="h-4 w-4 text-violet-400" />
@@ -779,7 +786,7 @@ function AdminDashboardContent() {
                   </div>
                 </Card>
 
-                <Card className="border-emerald-500/25 bg-emerald-500/[0.06] p-5">
+                <Card className="kpi-card border-emerald-500/25 bg-emerald-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-emerald-300">
                     <span>Your 1% Managed Profit ({activeRangeLabel})</span>
                     <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -792,7 +799,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="border-amber-500/25 bg-amber-500/[0.06] p-5">
+                <Card className="kpi-card border-amber-500/25 bg-amber-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-amber-300">
                     <span>Pending Payout Due to Academies</span>
                     <Wallet className="h-4 w-4 text-amber-400" />
@@ -809,7 +816,7 @@ function AdminDashboardContent() {
                   </button>
                 </Card>
 
-                <Card className="p-5 hover:-translate-y-0.5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>SaaS Subscription Revenue ({activeRangeLabel})</span>
                     <Building2 className="h-4 w-4 text-indigo-400" />
@@ -844,7 +851,24 @@ function AdminDashboardContent() {
         )}
 
         {/* ==================== BUSINESSES / ACADEMIES SECTION ==================== */}
-        {!loading && !error && dashboard && activeSection === "businesses" && (
+        {!loading &&
+          !error &&
+          dashboard &&
+          activeSection === "businesses" &&
+          selectedBusinessId && (
+            <AdminBusinessDetailView
+              businessId={selectedBusinessId}
+              onBack={() => setSection("businesses")}
+              onOpenPayouts={() => setSection("payouts")}
+              onStatusChanged={() => void loadAll(range, false)}
+            />
+          )}
+
+        {!loading &&
+          !error &&
+          dashboard &&
+          activeSection === "businesses" &&
+          !selectedBusinessId && (
           <div className="space-y-5">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
@@ -852,8 +876,8 @@ function AdminDashboardContent() {
                 )
               </h1>
               <p className="mt-1 text-sm text-zinc-400">
-                All multi-tenant academies hosted on ShikhaiBD, their payment
-                gateway mode, courses, and custom domain status.
+                Click any business to open its 360° Deep-Dive Analytics (URL,
+                team, students, revenue, 1% profit, and subscription income).
               </p>
             </div>
 
@@ -882,14 +906,23 @@ function AdminDashboardContent() {
                     </tr>
                   ) : (
                     dashboard.businesses.map((biz) => (
-                      <tr key={biz._id} className="transition-colors hover:bg-indigo-500/[0.06]">
+                      <tr
+                        key={biz._id}
+                        className="transition-colors hover:bg-indigo-500/[0.06]"
+                      >
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-white">
-                            {biz.academyName}
-                          </p>
-                          <p className="text-xs text-zinc-400">
-                            {biz.name} • {biz.email}
-                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setSection("businesses", biz._id)}
+                            className="cursor-pointer text-left group"
+                          >
+                            <p className="font-semibold text-white group-hover:text-indigo-300 group-hover:underline">
+                              {biz.academyName}
+                            </p>
+                            <p className="text-xs text-zinc-400">
+                              {biz.name} • {biz.email}
+                            </p>
+                          </button>
                         </td>
                         <td className="px-4 py-3 text-xs">
                           {biz.academySlug ? (
@@ -957,6 +990,13 @@ function AdminDashboardContent() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="animated"
+                              onClick={() => setSection("businesses", biz._id)}
+                            >
+                              Analytics
+                            </Button>
                             {biz.customDomain &&
                               !biz.isCustomDomainVerified && (
                                 <Button
@@ -1456,7 +1496,7 @@ function AdminDashboardContent() {
             ) : (
               <div className="space-y-4">
                 {tickets.map((t) => (
-                  <Card key={t._id} className="p-5 hover:-translate-y-0.5">
+                  <Card key={t._id} className="kpi-card p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold text-white">{t.subject}</p>

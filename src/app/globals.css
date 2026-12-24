@@ -96,3 +96,28 @@ a {
     transform: translateX(100%);
   }
 }
+
+/* Vibrant Interactive KPI Card Hover (Background + Font + Icon shift) */
+.kpi-card {
+  transition: transform 200ms ease, background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 200ms ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.92),
+    rgba(124, 58, 237, 0.88)
+  ) !important;
+  border-color: rgba(165, 180, 252, 0.65) !important;
+  box-shadow: 0 14px 32px -10px rgba(99, 102, 241, 0.45);
+}
+
+.kpi-card:hover * {
+  color: #ffffff !important;
+}
+
+.kpi-card:hover svg {
+  transform: scale(1.1);
+  transition: transform 200ms ease;
+}

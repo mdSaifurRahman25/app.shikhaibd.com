@@ -298,3 +298,73 @@ export interface AdminDashboardData {
     instructorId?: { _id: string; name: string; academyName?: string; academySlug?: string };
   })[];
 }
+
+export interface AdminBusinessAnalyticsData {
+  range: AdminDateRange;
+  profile: {
+    _id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    academyName: string;
+    academySlug?: string;
+    customDomain?: string;
+    isCustomDomainVerified: boolean;
+    livePortalUrl: string | null;
+    logoUrl?: string;
+    gatewayMode: "platform" | "custom";
+    payoutMethod?: "bkash" | "nagad" | "bank";
+    customSmtpEnabled: boolean;
+    subscriptionPlan: string;
+    subscriptionStatus: string;
+    subscriptionExpiresAt?: string;
+    isBlocked: boolean;
+    createdAt: string;
+  };
+  teamAndAudience: {
+    teachersCount: number;
+    moderatorsCount: number;
+    supportStaffCount: number;
+    totalStudents: number;
+    publishedCourses: number;
+    draftCourses: number;
+    totalEnrollments: number;
+  };
+  financials: {
+    businessGrossSalesBDT: number;
+    businessNetEarningsBDT: number;
+    managedGrossBDT: number;
+    ownGatewayGrossBDT: number;
+    epsSalesBDT: number;
+    epsProfitBDT: number;
+    sslSalesBDT: number;
+    sslProfitBDT: number;
+    platformGatewayProfitBDT: number;
+    platformSubscriptionIncomeBDT: number;
+    subscriptionPaymentsCount: number;
+    totalPlatformIncomeFromBusinessBDT: number;
+    allTimeManagedPayableBDT: number;
+    totalDisbursedBDT: number;
+    pendingPayoutDueBDT: number;
+  };
+  health: {
+    verifiedSalesCount: number;
+    pendingOrFailedCheckouts: number;
+    checkoutConversionRate: number;
+    averageOrderValueBDT: number;
+    courseCompletionRate: number;
+    openPlatformTickets: number;
+    openStudentTickets: number;
+  };
+  topCourses: {
+    _id: string;
+    title: string;
+    slug: string;
+    category: string;
+    price: number;
+    isPublished: boolean;
+    enrolledCount: number;
+    salesCount: number;
+    revenueBDT: number;
+  }[];
+}

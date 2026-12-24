@@ -799,7 +799,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="p-5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Total Courses</span>
                     <BookOpen className="h-4 w-4 text-indigo-400" />
@@ -812,7 +812,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Enrolled Students</span>
                     <Users className="h-4 w-4 text-cyan-400" />
@@ -825,7 +825,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Awaiting Approval</span>
                     <Clock className="h-4 w-4 text-amber-400" />
