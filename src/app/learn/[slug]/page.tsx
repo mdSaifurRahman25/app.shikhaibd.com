@@ -1,13 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Download,
+  ExternalLink,
   FileText,
   Lock,
+  Maximize2,
   MessageSquare,
   PlayCircle,
   Send,
@@ -17,6 +18,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import DynamicVideoWatermark from "@/components/courses/DynamicVideoWatermark";
+import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,6 +41,8 @@ const toEmbedVideoUrl = (url?: string): string | null => {
 function LessonPlayerContent() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
+  const { user } = useAuth();
+  const playerContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [course, setCourse] = useState<LearningCourseData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,30 +191,59 @@ function LessonPlayerContent() {
                 )}
               </div>
 
-              {/* Video Player */}
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
+              {/* Protected Video Player with Anti-Piracy Dynamic Floating Watermark */}
+              <div
+                ref={playerContainerRef}
+                onContextMenu={(e) => e.preventDefault()}
+                className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 select-none"
+              >
                 {embedUrl ? (
-                  embedUrl.endsWith(".mp4") ? (
-                    <video
-                      src={embedUrl}
-                      controls
-                      className="aspect-video w-full"
+                  <>
+                    <DynamicVideoWatermark
+                      phone={user?.phone}
+                      email={user?.email}
+                      name={user?.name}
                     />
-                  ) : (
-                    <iframe
-                      src={embedUrl}
-                      title={activeLesson?.title || "Lesson Video"}
-                      className="aspect-video w-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )
+                    <button
+                      type="button"
+                      title="Protected Fullscreen"
+                      onClick={() => {
+                        const el = playerContainerRef.current;
+                        if (!el) return;
+                        if (document.fullscreenElement) {
+                          void document.exitFullscreen();
+                        } else {
+                          void el.requestFullscreen();
+                        }
+                      }}
+                      className="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-black/60 text-zinc-200 backdrop-blur-sm transition hover:bg-black/85 hover:text-white"
+                    >
+                      <Maximize2 className="h-4 w-4" />
+                    </button>
+                    {embedUrl.endsWith(".mp4") ? (
+                      <video
+                        src={embedUrl}
+                        controls
+                        controlsList="nodownload"
+                        disablePictureInPicture
+                        onContextMenu={(e) => e.preventDefault()}
+                        className="aspect-video w-full"
+                      />
+                    ) : (
+                      <iframe
+                        src={embedUrl}
+                        title={activeLesson?.title || "Lesson Video"}
+                        className="aspect-video w-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      />
+                    )}
+                  </>
                 ) : (
                   <div className="flex aspect-video flex-col items-center justify-center p-6 text-center text-zinc-400">
                     <PlayCircle className="h-10 w-10 text-indigo-400" />
                     <p className="mt-2 text-sm">
-                      This lesson focuses on reading notes and downloadable
-                      materials below.
+                      This lesson focuses on reading notes and study resources
+                      below.
                     </p>
                   </div>
                 )}
@@ -228,12 +262,12 @@ function LessonPlayerContent() {
                 </Card>
               )}
 
-              {/* Downloadable PDFs / Attachments */}
+              {/* View-Only Resources & Links (No Download) */}
               {activeLesson && activeLesson.attachments?.length > 0 && (
                 <Card className="p-6">
                   <h2 className="flex items-center gap-2 text-base font-semibold">
-                    <Download className="h-4 w-4 text-cyan-400" />
-                    Lesson Documents &amp; Resources
+                    <ExternalLink className="h-4 w-4 text-cyan-400" />
+                    Lesson Resources &amp; Reference Links
                   </h2>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {activeLesson.attachments.map((att, idx) => (
@@ -248,7 +282,7 @@ function LessonPlayerContent() {
                           {att.title}
                         </span>
                         <Badge variant="muted" className="ml-2 uppercase">
-                          {att.fileType || "PDF"}
+                          View
                         </Badge>
                       </a>
                     ))}

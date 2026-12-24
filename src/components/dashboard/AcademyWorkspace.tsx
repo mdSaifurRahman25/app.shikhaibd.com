@@ -23,6 +23,7 @@ import {
   HelpCircle,
   Image as ImageIcon,
   Infinity as InfinityIcon,
+  Layers,
   LayoutDashboard,
   Loader2,
   PlayCircle,
@@ -44,6 +45,7 @@ import { useAuth } from "@/context/AuthContext";
 import WorkspaceShell, {
   type WorkspaceNavItem,
 } from "@/components/layout/WorkspaceShell";
+import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuilder";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -123,6 +125,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [courseToDelete, setCourseToDelete] =
     useState<InstructorCourseRecord | null>(null);
   const [deletingCourse, setDeletingCourse] = useState(false);
+  const [curriculumCourseId, setCurriculumCourseId] = useState<string | null>(
+    null
+  );
 
   // Enrollment state
   const [updatingEnrollmentId, setUpdatingEnrollmentId] = useState<
@@ -917,7 +922,23 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {tab === "courses" && hasAcademySetup && (
+          {tab === "courses" && hasAcademySetup && curriculumCourseId && (() => {
+            const targetCourse = data.courses.find(
+              (c) => c._id === curriculumCourseId
+            );
+            if (!targetCourse) return null;
+            return (
+              <CourseCurriculumBuilder
+                course={targetCourse}
+                onBack={() => setCurriculumCourseId(null)}
+                onSaved={async () => {
+                  await loadDashboard();
+                }}
+              />
+            );
+          })()}
+
+          {tab === "courses" && hasAcademySetup && !curriculumCourseId && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1355,9 +1376,19 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             {isUnlimited
                               ? `${course.enrolledCount} enrolled • Unlimited seats`
                               : `${course.enrolledCount}/${course.seatLimit} seats filled`}
+                            {" • "}
+                            {course.modules?.length ?? 0} modules
                           </p>
 
                           <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5 mt-4">
+                            <Button
+                              size="sm"
+                              variant="default"
+                              onClick={() => setCurriculumCourseId(course._id)}
+                            >
+                              <Layers className="h-3.5 w-3.5" />
+                              Curriculum
+                            </Button>
                             <Button
                               size="sm"
                               variant="outline"

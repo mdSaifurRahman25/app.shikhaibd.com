@@ -124,6 +124,41 @@ export async function uploadVideoFile(
   return payload.data;
 }
 
+export interface UploadedDocumentResponse {
+  url: string;
+  publicId: string;
+  bytes: number;
+  originalName: string;
+}
+
+export async function uploadDocumentFile(
+  file: File
+): Promise<UploadedDocumentResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE_URL}/uploads/document`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const payload = (await response.json().catch(() => ({
+    success: false,
+    message: "Resource upload failed",
+  }))) as ApiResponse<UploadedDocumentResponse>;
+
+  if (!response.ok || !payload.success || !payload.data) {
+    throw new ApiClientError(
+      payload.message || `Resource upload failed with status ${response.status}`,
+      response.status,
+      payload.details
+    );
+  }
+
+  return payload.data;
+}
+
 export const api = {
   get: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
@@ -135,4 +170,5 @@ export const api = {
     apiRequest<T>(path, { ...options, method: "DELETE" }),
   uploadImage: uploadImageFile,
   uploadVideo: uploadVideoFile,
+  uploadDocument: uploadDocumentFile,
 };
