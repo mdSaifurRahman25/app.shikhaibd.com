@@ -273,6 +273,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   }, [academySlug, tab]);
 
   const startCreateCourse = () => {
+    if (!data?.academy?.academyName || !data?.academy?.academySlug) {
+      toast.error(
+        "Please set up your Academy Name and Subdomain first before creating a course."
+      );
+      setTab("settings");
+      return;
+    }
     setEditingCourseId(null);
     setCourseForm(EMPTY_COURSE_FORM);
     setVideoMode("embed");
@@ -620,6 +627,10 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     data?.academy?.academyName ||
     (isOwner ? "My Academy Workspace" : "Teacher Studio");
   const savedAcademySlug = data?.academy?.academySlug || "";
+  const hasAcademySetup = Boolean(
+    data?.academy?.academyName && data?.academy?.academySlug
+  );
+  const hasCourses = (data?.courses.length ?? 0) > 0;
   const academyPortalUrl = savedAcademySlug
     ? `https://${savedAcademySlug}.shikhaibd.com`
     : "";
@@ -870,7 +881,30 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           )}
 
           {/* TAB: COURSES */}
-          {tab === "courses" && (
+          {tab === "courses" && !hasAcademySetup && (
+            <Card className="mx-auto max-w-xl border-indigo-500/30 bg-indigo-500/[0.05] p-8 text-center">
+              <Rocket className="mx-auto h-10 w-10 text-indigo-400" />
+              <h2 className="mt-4 text-xl font-bold text-white">
+                Set Up Your Academy First
+              </h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Before creating courses, please configure your Academy Name,
+                Address, and Subdomain URL in Academy &amp; Domain settings.
+              </p>
+              {isOwner && (
+                <Button
+                  variant="animated"
+                  onClick={() => setTab("settings")}
+                  className="mt-5"
+                >
+                  Go to Academy &amp; Domain
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
+            </Card>
+          )}
+
+          {tab === "courses" && hasAcademySetup && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -1335,7 +1369,52 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           )}
 
           {/* TAB: STUDENTS & ENROLLMENTS */}
-          {tab === "students" && (
+          {tab === "students" && !hasAcademySetup && (
+            <Card className="mx-auto max-w-xl border-indigo-500/30 bg-indigo-500/[0.05] p-8 text-center">
+              <Rocket className="mx-auto h-10 w-10 text-indigo-400" />
+              <h2 className="mt-4 text-xl font-bold text-white">
+                Set Up Your Academy First
+              </h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Create your academy storefront and subdomain first so your
+                students have a dedicated portal to sign up and enroll.
+              </p>
+              {isOwner && (
+                <Button
+                  variant="animated"
+                  onClick={() => setTab("settings")}
+                  className="mt-5"
+                >
+                  Go to Academy &amp; Domain
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
+            </Card>
+          )}
+
+          {tab === "students" && hasAcademySetup && !hasCourses && (
+            <Card className="mx-auto max-w-xl border-cyan-500/30 bg-cyan-500/[0.05] p-8 text-center">
+              <BookOpen className="mx-auto h-10 w-10 text-cyan-400" />
+              <h2 className="mt-4 text-xl font-bold text-white">
+                Create Your First Course Before Enrolling Students
+              </h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Your academy portal ({academyPortalUrl}) is live and students
+                can register their accounts, but they cannot enroll until you
+                publish at least one course.
+              </p>
+              <Button
+                variant="animated"
+                onClick={startCreateCourse}
+                className="mt-5"
+              >
+                <Plus className="h-4 w-4" />
+                Create First Course
+              </Button>
+            </Card>
+          )}
+
+          {tab === "students" && hasAcademySetup && hasCourses && (
             <div className="space-y-4">
               <div>
                 <h2 className="text-xl font-bold">Students &amp; Enrollments</h2>
@@ -1448,7 +1527,28 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           )}
 
           {/* TAB: TEAM MANAGEMENT (OWNER ONLY) */}
-          {isOwner && tab === "team" && (
+          {isOwner && tab === "team" && !hasAcademySetup && (
+            <Card className="mx-auto max-w-xl border-indigo-500/30 bg-indigo-500/[0.05] p-8 text-center">
+              <ShieldCheck className="mx-auto h-10 w-10 text-indigo-400" />
+              <h2 className="mt-4 text-xl font-bold text-white">
+                Set Up Your Academy Before Adding Team Members
+              </h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Teachers, moderators, and support staff sign in directly on your
+                academy subdomain. Configure your Academy &amp; Domain first.
+              </p>
+              <Button
+                variant="animated"
+                onClick={() => setTab("settings")}
+                className="mt-5"
+              >
+                Go to Academy &amp; Domain
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Card>
+          )}
+
+          {isOwner && tab === "team" && hasAcademySetup && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-bold">
