@@ -14,7 +14,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 
 interface TutorCourseOption {
@@ -75,7 +74,14 @@ export default function StudentAiTutorWidget({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Please select an image smaller than 5 MB.");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e-img-${Date.now()}`,
+          role: "assistant",
+          content: "Please select an image smaller than 5 MB.",
+        },
+      ]);
       return;
     }
     setUploadingImage(true);
@@ -83,12 +89,17 @@ export default function StudentAiTutorWidget({
       const res = await api.uploadImage(file);
       if (res.url) {
         setImageUrl(res.url);
-        toast.success("Photo attached! Type your question and send.");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not upload photo."
-      );
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e-up-${Date.now()}`,
+          role: "assistant",
+          content:
+            err instanceof Error ? err.message : "Could not upload photo.",
+        },
+      ]);
     } finally {
       setUploadingImage(false);
       e.target.value = "";
@@ -150,7 +161,6 @@ export default function StudentAiTutorWidget({
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Could not reach AI Study Tutor.";
-      toast.error(msg);
       setMessages((prev) => [
         ...prev,
         {
@@ -236,7 +246,7 @@ export default function StudentAiTutorWidget({
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-[#1B6B44] text-white"
+                      ? "btn-solid bg-[#1B6B44] text-white"
                       : "border border-[#E8E4DC] bg-white text-[#16181D] shadow-xs"
                   }`}
                 >
