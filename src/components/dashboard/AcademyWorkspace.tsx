@@ -33,6 +33,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Loader2,
+  Megaphone,
   PlayCircle,
   Plus,
   Rocket,
@@ -61,6 +62,7 @@ import AcademyStudentSupportInbox from "@/components/dashboard/AcademyStudentSup
 import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import AcademyStudentDetailView from "@/components/dashboard/AcademyStudentDetailView";
 import AcademyStaffDetailView from "@/components/dashboard/AcademyStaffDetailView";
+import AcademyAnnouncementsPanel from "@/components/dashboard/AcademyAnnouncementsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -84,6 +86,7 @@ type ActiveTab =
   | "overview"
   | "courses"
   | "students"
+  | "announcements"
   | "finance"
   | "team"
   | "student_support"
@@ -96,6 +99,7 @@ const VALID_TABS = new Set<ActiveTab>([
   "overview",
   "courses",
   "students",
+  "announcements",
   "finance",
   "team",
   "student_support",
@@ -852,6 +856,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "students",
       label: "Students",
       icon: <Users className="h-4 w-4" />,
+    },
+    {
+      id: "announcements",
+      label: "Announcements",
+      icon: <Megaphone className="h-4 w-4" />,
     },
     ...(isOwner
       ? [
@@ -2815,6 +2824,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* TAB: ANNOUNCEMENTS */}
+          {tab === "announcements" && (
+            <div className="editorial-reveal">
+              <AcademyAnnouncementsPanel courses={data.courses} />
             </div>
           )}
 

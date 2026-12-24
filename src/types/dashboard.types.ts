@@ -8,12 +8,46 @@ export interface StudentDashboardStats {
   pendingEnrollments: number;
   totalSpentBDT: number;
   openTickets: number;
+  averageProgressPercent?: number;
+  certificatesCount?: number;
 }
+
+export interface StudentCertificateItem {
+  enrollmentId: string;
+  certificateCode: string;
+  courseTitle: string;
+  courseSlug: string;
+  academyName: string;
+  issuedAt: string;
+}
+
+export interface AnnouncementItem {
+  _id: string;
+  title: string;
+  message: string;
+  priority: "normal" | "important";
+  authorName: string;
+  authorRole: string;
+  courseId?: {
+    _id: string;
+    title: string;
+    slug: string;
+  } | null;
+  createdAt: string;
+}
+
+export type StudentEnrollmentItem = EnrollmentItem & {
+  totalLessonsCount?: number;
+  completedLessonsCount?: number;
+  progressPercent?: number;
+};
 
 export interface StudentDashboardData {
   stats: StudentDashboardStats;
-  enrollments: EnrollmentItem[];
+  enrollments: StudentEnrollmentItem[];
   payments: PaymentReceipt[];
+  certificates?: StudentCertificateItem[];
+  announcements?: AnnouncementItem[];
 }
 
 export interface LessonAttachment {

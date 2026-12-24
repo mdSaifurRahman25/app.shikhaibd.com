@@ -4,6 +4,27 @@ import type {
   UserRole,
 } from "./common.types";
 
+export interface EducationHistoryItem {
+  level: "SSC" | "HSC" | "Graduation" | "Post-Graduation";
+  institution?: string;
+  groupOrSubject?: string;
+  passingYear?: string;
+}
+
+export interface AcademicProfile {
+  institutionName?: string;
+  educationLevel?:
+    | ""
+    | "school"
+    | "ssc"
+    | "hsc"
+    | "undergraduate"
+    | "postgraduate"
+    | "professional";
+  guardianPhone?: string;
+  educationHistory?: EducationHistoryItem[];
+}
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -13,6 +34,7 @@ export interface AuthUser {
   role: UserRole;
   isBlocked: boolean;
   avatar?: string;
+  academicProfile?: AcademicProfile;
   academyName?: string;
   academySlug?: string;
   customDomain?: string;

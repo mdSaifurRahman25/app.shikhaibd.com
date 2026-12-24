@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
+import type { AcademicProfile } from "@/types/auth.types";
 
 interface StudentAnalyticsPayload {
   student: {
@@ -26,6 +27,7 @@ interface StudentAnalyticsPayload {
     email: string;
     phone?: string;
     avatar?: string;
+    academicProfile?: AcademicProfile;
     authProvider: string;
     isBlocked: boolean;
     createdAt: string;
@@ -158,6 +160,69 @@ export default function AcademyStudentDetailView({
                     {new Date(data.student.createdAt).toLocaleDateString("en-GB")}
                   </span>
                 </div>
+                {data.student.academicProfile &&
+                  (data.student.academicProfile.institutionName ||
+                    data.student.academicProfile.educationLevel ||
+                    data.student.academicProfile.guardianPhone ||
+                    (data.student.academicProfile.educationHistory?.length ??
+                      0) > 0) && (
+                    <div className="mt-3 rounded-xl border border-[#E8E4DC] bg-[#FAF8F5] p-3 text-xs">
+                      <p className="font-semibold text-[#166534]">
+                        Academic Profile
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[#44403C]">
+                        {data.student.academicProfile.institutionName && (
+                          <span>
+                            Institution:{" "}
+                            <strong className="text-[#16181D]">
+                              {data.student.academicProfile.institutionName}
+                            </strong>
+                          </span>
+                        )}
+                        {data.student.academicProfile.educationLevel && (
+                          <span className="capitalize">
+                            Level:{" "}
+                            <strong className="text-[#16181D]">
+                              {data.student.academicProfile.educationLevel}
+                            </strong>
+                          </span>
+                        )}
+                        {data.student.academicProfile.guardianPhone && (
+                          <span>
+                            Guardian:{" "}
+                            <strong className="text-[#16181D]">
+                              {data.student.academicProfile.guardianPhone}
+                            </strong>
+                          </span>
+                        )}
+                      </div>
+                      {data.student.academicProfile.educationHistory &&
+                        data.student.academicProfile.educationHistory.length >
+                          0 && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {data.student.academicProfile.educationHistory.map(
+                              (ed) => (
+                                <span
+                                  key={ed.level}
+                                  className="rounded-lg border border-[#E8E4DC] bg-white px-2.5 py-1 text-[11px] text-[#292524]"
+                                >
+                                  <strong className="text-[#166534]">
+                                    {ed.level}:
+                                  </strong>{" "}
+                                  {[
+                                    ed.institution,
+                                    ed.groupOrSubject,
+                                    ed.passingYear,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </span>
+                              )
+                            )}
+                          </div>
+                        )}
+                    </div>
+                  )}
               </div>
             </div>
           </Card>
