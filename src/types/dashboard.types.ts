@@ -160,6 +160,12 @@ export interface InstructorEnrollmentRecord {
   status: "Pending" | "Paid" | "Approved" | "Completed" | "Cancelled";
   paymentTransactionId?: string;
   createdAt: string;
+  instructorId?: {
+    _id: string;
+    name?: string;
+    academyName?: string;
+    academySlug?: string;
+  };
   studentId?: {
     _id: string;
     name: string;
@@ -209,6 +215,13 @@ export interface AdminUserRecord {
   phone?: string;
   role: "student" | "instructor" | "moderator" | "support" | "admin";
   tenantScope?: string;
+  tenantInstructorId?:
+    | string
+    | {
+        _id: string;
+        academyName?: string;
+        academySlug?: string;
+      };
   isBlocked: boolean;
   academyName?: string;
   academySlug?: string;

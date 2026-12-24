@@ -47,6 +47,7 @@ import WorkspaceShell, {
 } from "@/components/layout/WorkspaceShell";
 import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuilder";
 import AcademyPaymentSettings from "@/components/dashboard/AcademyPaymentSettings";
+import AcademyStudentSupportInbox from "@/components/dashboard/AcademyStudentSupportInbox";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -2145,18 +2146,24 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {/* TAB: SUPPORT TICKETS (OWNER ONLY) */}
-          {isOwner && tab === "support" && (
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-bold">Help &amp; Support</h2>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Need help with billing, custom domains, or academy setup? Open
-                  a ticket below.
-                </p>
-              </div>
+          {/* TAB: SUPPORT TICKETS (STUDENT INBOX + PLATFORM SUPPORT) */}
+          {tab === "support" && (
+            <div className="space-y-8">
+              <AcademyStudentSupportInbox />
 
-              <div className="grid gap-6 lg:grid-cols-5">
+              {isOwner && (
+                <div className="space-y-6 border-t border-white/10 pt-8">
+                  <div>
+                    <h2 className="text-xl font-bold">
+                      Platform Support (Contact ShikhaiBD)
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Need help with billing, custom domains, or academy setup?
+                      Open a platform ticket directly to ShikhaiBD Admin.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-6 lg:grid-cols-5">
                 <Card className="p-6 lg:col-span-2">
                   <h3 className="mb-4 text-base font-semibold">
                     Open a New Ticket
@@ -2265,6 +2272,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   )}
                 </div>
               </div>
+                </div>
+              )}
             </div>
           )}
 

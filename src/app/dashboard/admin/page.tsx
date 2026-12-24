@@ -1,6 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -8,30 +16,38 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   CreditCard,
   Globe,
   GraduationCap,
   LayoutDashboard,
   LifeBuoy,
   RefreshCw,
+  Search,
   Send,
   Shield,
   ShieldAlert,
   Sparkles,
   TrendingUp,
   UserCheck,
+  UserPlus,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import WorkspaceShell, {
   type WorkspaceNavItem,
 } from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
 import { cn } from "@/lib/utils";
@@ -62,7 +78,7 @@ type AdminSection =
   | "users"
   | "support";
 
-type UserFilterTab = "all" | "platform_team" | "academies" | "students";
+type UserFilterOption = "all" | "platform_team" | "academies" | "academy_staff";
 type PaymentOwnerFilter = "all" | "platform" | "tenant";
 
 const VALID_SECTIONS = new Set<AdminSection>([
@@ -78,9 +94,9 @@ const VALID_SECTIONS = new Set<AdminSection>([
 const DATE_RANGE_OPTIONS: Array<{ id: AdminDateRange; label: string }> = [
   { id: "today", label: "Today" },
   { id: "yesterday", label: "Yesterday" },
-  { id: "7d", label: "7 Days" },
-  { id: "14d", label: "14 Days" },
-  { id: "28d", label: "28 Days" },
+  { id: "7d", label: "Last 7 Days" },
+  { id: "14d", label: "Last 14 Days" },
+  { id: "28d", label: "Last 28 Days" },
   { id: "month", label: "This Month" },
   { id: "all", label: "All Time" },
 ];
@@ -91,12 +107,16 @@ const formatBDT = (amount: number): string =>
 function AdminDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user: currentUser } = useAuth();
 
   const rawSection = searchParams.get("section") as AdminSection | null;
   const activeSection: AdminSection =
     rawSection && VALID_SECTIONS.has(rawSection) ? rawSection : "overview";
 
   const [range, setRange] = useState<AdminDateRange>("all");
+  const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
+  const rangeMenuRef = useRef<HTMLDivElement | null>(null);
+
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
@@ -105,9 +125,37 @@ function AdminDashboardContent() {
   const [error, setError] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
-  const [userFilter, setUserFilter] = useState<UserFilterTab>("all");
+
+  // Filters
+  const [userFilter, setUserFilter] = useState<UserFilterOption>("all");
   const [paymentOwnerFilter, setPaymentOwnerFilter] =
     useState<PaymentOwnerFilter>("all");
+  const [enrollmentSearch, setEnrollmentSearch] = useState("");
+  const [enrollmentAcademyFilter, setEnrollmentAcademyFilter] = useState("all");
+
+  // Add Platform Staff modal
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [staffName, setStaffName] = useState("");
+  const [staffEmail, setStaffEmail] = useState("");
+  const [staffPhone, setStaffPhone] = useState("");
+  const [staffPassword, setStaffPassword] = useState("");
+  const [staffRole, setStaffRole] = useState<"admin" | "moderator" | "support">(
+    "moderator"
+  );
+  const [creatingStaff, setCreatingStaff] = useState(false);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        rangeMenuRef.current &&
+        !rangeMenuRef.current.contains(event.target as Node)
+      ) {
+        setRangeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   const setSection = (section: AdminSection) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -166,7 +214,36 @@ function AdminDashboardContent() {
 
   const handleRangeChange = (nextRange: AdminDateRange) => {
     setRange(nextRange);
+    setRangeMenuOpen(false);
     void loadAll(nextRange, true);
+  };
+
+  const handleCreatePlatformStaff = async (e: FormEvent) => {
+    e.preventDefault();
+    setCreatingStaff(true);
+    try {
+      await api.post("/users/platform-staff", {
+        name: staffName.trim(),
+        email: staffEmail.trim(),
+        phone: staffPhone.trim(),
+        password: staffPassword,
+        role: staffRole,
+      });
+      toast.success(`Platform ${staffRole} account created!`);
+      setStaffModalOpen(false);
+      setStaffName("");
+      setStaffEmail("");
+      setStaffPhone("");
+      setStaffPassword("");
+      setStaffRole("moderator");
+      await loadAll(range, false);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not create platform staff."
+      );
+    } finally {
+      setCreatingStaff(false);
+    }
   };
 
   const handleRoleChange = async (
@@ -176,7 +253,7 @@ function AdminDashboardContent() {
     setActionBusyId(userId);
     try {
       await api.patch(`/users/${userId}/role`, { role });
-      toast.success(`User role updated to ${role}.`);
+      toast.success(`Role updated to ${role}.`);
       await loadAll(range, false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Role update failed.");
@@ -254,7 +331,12 @@ function AdminDashboardContent() {
           (!u.tenantScope || u.tenantScope === "platform")
       );
     }
-    return users.filter((u) => u.role === "student");
+    return users.filter(
+      (u) =>
+        u.tenantScope &&
+        u.tenantScope !== "platform" &&
+        (u.role === "moderator" || u.role === "support")
+    );
   }, [users, userFilter]);
 
   const filteredPayments = useMemo(() => {
@@ -265,6 +347,45 @@ function AdminDashboardContent() {
     }
     return list.filter((p) => p.gatewayOwner === "tenant");
   }, [dashboard?.recentPayments, paymentOwnerFilter]);
+
+  const academyOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const biz of dashboard?.businesses ?? []) {
+      if (biz.academyName) names.add(biz.academyName);
+    }
+    for (const enr of dashboard?.recentEnrollments ?? []) {
+      const name = enr.instructorId?.academyName || enr.instructorId?.name;
+      if (name) names.add(name);
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [dashboard?.businesses, dashboard?.recentEnrollments]);
+
+  const filteredEnrollments = useMemo(() => {
+    const list = dashboard?.recentEnrollments ?? [];
+    const q = enrollmentSearch.trim().toLowerCase();
+
+    return list.filter((enr) => {
+      const academyName =
+        enr.instructorId?.academyName || enr.instructorId?.name || "";
+      if (
+        enrollmentAcademyFilter !== "all" &&
+        academyName !== enrollmentAcademyFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        academyName.toLowerCase().includes(q) ||
+        (enr.studentId?.name || "").toLowerCase().includes(q) ||
+        (enr.studentId?.email || "").toLowerCase().includes(q) ||
+        (enr.courseId?.title || "").toLowerCase().includes(q)
+      );
+    });
+  }, [
+    dashboard?.recentEnrollments,
+    enrollmentSearch,
+    enrollmentAcademyFilter,
+  ]);
 
   const openTicketCount =
     dashboard?.platformTeam.openSupportTickets ??
@@ -286,10 +407,6 @@ function AdminDashboardContent() {
       id: "payouts",
       label: "Academy Payouts",
       icon: <Wallet className="h-4 w-4" />,
-      badge:
-        dashboard && dashboard.financials.pendingPayoutDueAllTimeBDT > 0
-          ? formatBDT(dashboard.financials.pendingPayoutDueAllTimeBDT)
-          : undefined,
     },
     {
       id: "payments",
@@ -376,8 +493,9 @@ function AdminDashboardContent() {
                   Platform Overview
                 </h1>
                 <p className="mt-1 text-sm text-zinc-400">
-                  Separate visibility for your internal team, listed multi-tenant
-                  businesses, and ShikhaiBD Managed Gateway revenue.
+                  Separate visibility for your internal team, listed
+                  multi-tenant businesses, and ShikhaiBD Managed Gateway
+                  revenue.
                 </p>
               </div>
             </div>
@@ -444,14 +562,14 @@ function AdminDashboardContent() {
                   onClick={() => setSection("support")}
                 >
                   <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span>Open Support Tickets</span>
+                    <span>Open Platform Tickets</span>
                     <LifeBuoy className="h-4 w-4 text-amber-400" />
                   </div>
                   <p className="mt-2 text-2xl font-bold text-amber-300">
                     {dashboard.platformTeam.openSupportTickets}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">
-                    Awaiting reply or resolution
+                    From academy owners &amp; staff
                   </p>
                 </Card>
               </div>
@@ -497,17 +615,11 @@ function AdminDashboardContent() {
                     {dashboard.ecosystem.academyTeamStaff}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">
-                    Instructors &amp; staff inside academies
+                    Staff inside tenant academies
                   </p>
                 </Card>
 
-                <Card
-                  className="cursor-pointer p-5 transition hover:border-cyan-500/40"
-                  onClick={() => {
-                    setUserFilter("students");
-                    setSection("users");
-                  }}
-                >
+                <Card className="p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Total Students</span>
                     <GraduationCap className="h-4 w-4 text-cyan-400" />
@@ -520,7 +632,10 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card
+                  className="cursor-pointer p-5 transition hover:border-emerald-500/40"
+                  onClick={() => setSection("enrollments")}
+                >
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Courses &amp; Enrollments</span>
                     <BookOpen className="h-4 w-4 text-emerald-400" />
@@ -538,7 +653,7 @@ function AdminDashboardContent() {
               </div>
             </section>
 
-            {/* Row 3: Managed Gateway Financials + Date Range Filter */}
+            {/* Row 3: Managed Gateway Financials + Dropdown Date Filter */}
             <section className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -551,35 +666,58 @@ function AdminDashboardContent() {
                   </p>
                 </div>
 
-                {/* Date Range Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-                  <Calendar className="ml-2 mr-1 h-3.5 w-3.5 text-zinc-400" />
-                  {DATE_RANGE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={refreshingRange}
-                      onClick={() => handleRangeChange(opt.id)}
+                {/* Clean Date Range Dropdown Button */}
+                <div className="relative" ref={rangeMenuRef}>
+                  <button
+                    type="button"
+                    disabled={refreshingRange}
+                    onClick={() => setRangeMenuOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-white/[0.08]"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>{activeRangeLabel}</span>
+                    <ChevronDown
                       className={cn(
-                        "rounded-lg px-2.5 py-1 text-xs font-medium transition",
-                        range === opt.id
-                          ? "bg-indigo-600 text-white shadow-sm"
-                          : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                        "h-3.5 w-3.5 text-zinc-400 transition-transform",
+                        rangeMenuOpen && "rotate-180"
                       )}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                    />
+                  </button>
+
+                  {rangeMenuOpen && (
+                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-white/15 bg-zinc-950 p-1.5 shadow-2xl">
+                      {DATE_RANGE_OPTIONS.map((opt) => {
+                        const selected = range === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleRangeChange(opt.id)}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition",
+                              selected
+                                ? "bg-indigo-500/20 text-indigo-200"
+                                : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && (
+                              <Check className="h-3.5 w-3.5 text-indigo-400" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div
                 className={cn(
-                  "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 transition-opacity",
+                  "grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3",
                   refreshingRange && "opacity-60"
                 )}
               >
-                {/* Managed Gross Collected */}
                 <Card className="border-indigo-500/25 bg-indigo-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-indigo-300">
                     <span>Managed Gross Collected ({activeRangeLabel})</span>
@@ -597,7 +735,6 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                {/* EPS Pay Breakdown */}
                 <Card className="border-cyan-500/25 bg-cyan-500/[0.05] p-5">
                   <div className="flex items-center justify-between text-xs text-cyan-300">
                     <span>EPS Pay ({activeRangeLabel})</span>
@@ -616,7 +753,6 @@ function AdminDashboardContent() {
                   </div>
                 </Card>
 
-                {/* SSLCommerz Breakdown */}
                 <Card className="border-violet-500/25 bg-violet-500/[0.05] p-5">
                   <div className="flex items-center justify-between text-xs text-violet-300">
                     <span>SSLCommerz ({activeRangeLabel})</span>
@@ -636,7 +772,6 @@ function AdminDashboardContent() {
                   </div>
                 </Card>
 
-                {/* Total 1% Platform Profit */}
                 <Card className="border-emerald-500/25 bg-emerald-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-emerald-300">
                     <span>Your 1% Managed Profit ({activeRangeLabel})</span>
@@ -650,7 +785,6 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                {/* Pending Payout Due (All Time) */}
                 <Card className="border-amber-500/25 bg-amber-500/[0.06] p-5">
                   <div className="flex items-center justify-between text-xs text-amber-300">
                     <span>Pending Payout Due to Academies</span>
@@ -668,7 +802,6 @@ function AdminDashboardContent() {
                   </button>
                 </Card>
 
-                {/* SaaS Subscription Revenue (Separate from 1% course profit) */}
                 <Card className="p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>SaaS Subscription Revenue ({activeRangeLabel})</span>
@@ -685,7 +818,6 @@ function AdminDashboardContent() {
               </div>
             </section>
 
-            {/* 6-Month Platform Revenue Chart */}
             <Card className="p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
@@ -709,7 +841,8 @@ function AdminDashboardContent() {
           <div className="space-y-5">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
-                Listed Businesses &amp; Academies ({dashboard.businesses.length})
+                Listed Businesses &amp; Academies ({dashboard.businesses.length}
+                )
               </h1>
               <p className="mt-1 text-sm text-zinc-400">
                 All multi-tenant academies hosted on ShikhaiBD, their payment
@@ -817,20 +950,25 @@ function AdminDashboardContent() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-2">
-                            {biz.customDomain && !biz.isCustomDomainVerified && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={actionBusyId === biz._id}
-                                onClick={() => void handleVerifyDomain(biz._id)}
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Verify Domain
-                              </Button>
-                            )}
+                            {biz.customDomain &&
+                              !biz.isCustomDomainVerified && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={actionBusyId === biz._id}
+                                  onClick={() =>
+                                    void handleVerifyDomain(biz._id)
+                                  }
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Verify Domain
+                                </Button>
+                              )}
                             <Button
                               size="sm"
-                              variant={biz.isBlocked ? "outline" : "destructive"}
+                              variant={
+                                biz.isBlocked ? "outline" : "destructive"
+                              }
                               disabled={actionBusyId === biz._id}
                               onClick={() =>
                                 void handleToggleBlock(biz._id, !biz.isBlocked)
@@ -879,29 +1017,18 @@ function AdminDashboardContent() {
                   SSLCommerz.
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-                {(
-                  [
-                    { id: "all", label: "All" },
-                    { id: "platform", label: "Managed Gateway" },
-                    { id: "tenant", label: "Own Gateway" },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setPaymentOwnerFilter(item.id)}
-                    className={cn(
-                      "rounded-lg px-3 py-1 text-xs font-medium transition",
-                      paymentOwnerFilter === item.id
-                        ? "bg-indigo-600 text-white"
-                        : "text-zinc-400 hover:text-white"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <select
+                aria-label="Filter payments by gateway mode"
+                value={paymentOwnerFilter}
+                onChange={(e) =>
+                  setPaymentOwnerFilter(e.target.value as PaymentOwnerFilter)
+                }
+                className="h-9 rounded-xl border border-white/15 bg-zinc-950 px-3 text-xs font-medium text-white outline-none focus:border-indigo-500"
+              >
+                <option value="all">All Gateway Modes</option>
+                <option value="platform">ShikhaiBD Managed Only</option>
+                <option value="tenant">Own Gateway Only</option>
+              </select>
             </div>
 
             <Card className="overflow-x-auto">
@@ -1008,19 +1135,47 @@ function AdminDashboardContent() {
         {/* ==================== ENROLLMENTS SECTION ==================== */}
         {!loading && !error && dashboard && activeSection === "enrollments" && (
           <div className="space-y-5">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                Recent Enrollments ({dashboard.ecosystem.totalEnrollments})
-              </h1>
-              <p className="mt-1 text-sm text-zinc-400">
-                Live course enrollments across all multi-tenant academies.
-              </p>
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">
+                  Recent Enrollments ({filteredEnrollments.length})
+                </h1>
+                <p className="mt-1 text-sm text-zinc-400">
+                  Filter by academy or search by academy, student, or course.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                  <input
+                    value={enrollmentSearch}
+                    onChange={(e) => setEnrollmentSearch(e.target.value)}
+                    placeholder="Search academy, student, or course..."
+                    className="h-9 w-full rounded-xl border border-white/15 bg-zinc-950 pl-9 pr-3 text-xs text-white outline-none focus:border-indigo-500 sm:w-64"
+                  />
+                </div>
+                <select
+                  aria-label="Filter enrollments by academy"
+                  value={enrollmentAcademyFilter}
+                  onChange={(e) => setEnrollmentAcademyFilter(e.target.value)}
+                  className="h-9 rounded-xl border border-white/15 bg-zinc-950 px-3 text-xs font-medium text-white outline-none focus:border-indigo-500"
+                >
+                  <option value="all">All Academies</option>
+                  {academyOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <Card className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left text-sm">
+              <table className="w-full min-w-[780px] text-left text-sm">
                 <thead className="border-b border-white/10 text-xs uppercase text-zinc-400">
                   <tr>
+                    <th className="px-4 py-3">Academy</th>
                     <th className="px-4 py-3">Student</th>
                     <th className="px-4 py-3">Course</th>
                     <th className="px-4 py-3">Amount</th>
@@ -1029,18 +1184,25 @@ function AdminDashboardContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
-                  {dashboard.recentEnrollments.length === 0 ? (
+                  {filteredEnrollments.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="px-4 py-10 text-center text-zinc-400"
                       >
-                        No enrollments yet.
+                        No enrollments match your filter.
                       </td>
                     </tr>
                   ) : (
-                    dashboard.recentEnrollments.map((enr) => (
+                    filteredEnrollments.map((enr) => (
                       <tr key={enr._id} className="hover:bg-white/[0.02]">
+                        <td className="px-4 py-3">
+                          <span className="font-semibold text-cyan-300">
+                            {enr.instructorId?.academyName ||
+                              enr.instructorId?.name ||
+                              "—"}
+                          </span>
+                        </td>
                         <td className="px-4 py-3">
                           <p className="font-medium text-white">
                             {enr.studentId?.name || "Student"}
@@ -1087,36 +1249,39 @@ function AdminDashboardContent() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">
-                  Users &amp; 5-Role RBAC ({filteredUsers.length})
+                  Platform Team &amp; Academy Accounts ({filteredUsers.length})
                 </h1>
                 <p className="mt-1 text-sm text-zinc-400">
-                  Manage internal platform staff, academy owners, and student
-                  accounts.
+                  Manage ShikhaiBD Super Admins/Staff, Academy Owners, and
+                  Academy Support staff. Tenant students &amp; teachers remain
+                  private to each academy.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-                {(
-                  [
-                    { id: "all", label: "All Users" },
-                    { id: "platform_team", label: "Platform Team" },
-                    { id: "academies", label: "Academy Owners" },
-                    { id: "students", label: "Students" },
-                  ] as const
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setUserFilter(t.id)}
-                    className={cn(
-                      "rounded-lg px-3 py-1 text-xs font-medium transition",
-                      userFilter === t.id
-                        ? "bg-indigo-600 text-white"
-                        : "text-zinc-400 hover:text-white"
-                    )}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter governance accounts"
+                  value={userFilter}
+                  onChange={(e) =>
+                    setUserFilter(e.target.value as UserFilterOption)
+                  }
+                  className="h-9 rounded-xl border border-white/15 bg-zinc-950 px-3 text-xs font-medium text-white outline-none focus:border-indigo-500"
+                >
+                  <option value="all">All Governance Accounts</option>
+                  <option value="platform_team">ShikhaiBD Platform Team</option>
+                  <option value="academies">Academy Owners</option>
+                  <option value="academy_staff">
+                    Academy Support / Moderators
+                  </option>
+                </select>
+                <Button
+                  size="sm"
+                  variant="animated"
+                  onClick={() => setStaffModalOpen(true)}
+                  className="gap-1.5"
+                >
+                  <UserPlus className="h-4 w-4" />
+                  Add Platform Staff
+                </Button>
               </div>
             </div>
 
@@ -1125,8 +1290,8 @@ function AdminDashboardContent() {
                 <thead className="border-b border-white/10 text-xs uppercase text-zinc-400">
                   <tr>
                     <th className="px-4 py-3">User</th>
-                    <th className="px-4 py-3">Role (5-Role RBAC)</th>
-                    <th className="px-4 py-3">Academy / Domain</th>
+                    <th className="px-4 py-3">Role</th>
+                    <th className="px-4 py-3">Scope / Academy</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
@@ -1138,96 +1303,124 @@ function AdminDashboardContent() {
                         colSpan={5}
                         className="px-4 py-10 text-center text-zinc-400"
                       >
-                        No users found in this category.
+                        No accounts found in this category.
                       </td>
                     </tr>
                   ) : (
-                    filteredUsers.map((u) => (
-                      <tr key={u._id} className="hover:bg-white/[0.02]">
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-white">{u.name}</p>
-                          <p className="text-xs text-zinc-400">{u.email}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <select
-                            aria-label={`Change role for ${u.email}`}
-                            value={u.role}
-                            disabled={actionBusyId === u._id}
-                            onChange={(e) =>
-                              void handleRoleChange(
-                                u._id,
-                                e.target.value as AdminUserRecord["role"]
-                              )
-                            }
-                            className="h-8 rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs text-white outline-none focus:border-indigo-500"
-                          >
-                            <option value="student">student</option>
-                            <option value="instructor">instructor</option>
-                            <option value="moderator">moderator</option>
-                            <option value="support">support</option>
-                            <option value="admin">admin</option>
-                          </select>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-zinc-300">
-                          {u.customDomain ? (
+                    filteredUsers.map((u) => {
+                      const isSelf = currentUser?.id === u._id;
+                      const isPlatformAccount =
+                        !u.tenantScope || u.tenantScope === "platform";
+                      const parentAcademy =
+                        u.tenantInstructorId &&
+                        typeof u.tenantInstructorId === "object"
+                          ? u.tenantInstructorId.academyName ||
+                            u.tenantInstructorId.academySlug
+                          : null;
+
+                      return (
+                        <tr key={u._id} className="hover:bg-white/[0.02]">
+                          <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <Globe className="h-3.5 w-3.5 text-cyan-400" />
-                              <span>{u.customDomain}</span>
-                              <Badge
-                                variant={
-                                  u.isCustomDomainVerified
-                                    ? "success"
-                                    : "warning"
-                                }
-                              >
-                                {u.isCustomDomainVerified
-                                  ? "Verified"
-                                  : "Pending"}
-                              </Badge>
+                              <p className="font-medium text-white">{u.name}</p>
+                              {isSelf && <Badge variant="cyan">You</Badge>}
                             </div>
-                          ) : (
-                            <span>
-                              {u.academySlug
-                                ? `${u.academySlug}.shikhaibd.com`
-                                : "—"}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            variant={u.isBlocked ? "destructive" : "success"}
-                          >
-                            {u.isBlocked ? "Blocked" : "Active"}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            {u.customDomain && !u.isCustomDomainVerified && (
+                            <p className="text-xs text-zinc-400">{u.email}</p>
+                          </td>
+                          <td className="px-4 py-3">
+                            {isPlatformAccount ? (
+                              <select
+                                aria-label={`Change role for ${u.email}`}
+                                value={u.role}
+                                disabled={actionBusyId === u._id || isSelf}
+                                onChange={(e) =>
+                                  void handleRoleChange(
+                                    u._id,
+                                    e.target.value as AdminUserRecord["role"]
+                                  )
+                                }
+                                className="h-8 rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs text-white outline-none focus:border-indigo-500 disabled:opacity-50"
+                              >
+                                <option value="admin">admin (Super Admin)</option>
+                                <option value="moderator">moderator</option>
+                                <option value="support">support</option>
+                                <option value="instructor">
+                                  instructor (Academy Owner)
+                                </option>
+                              </select>
+                            ) : (
+                              <Badge variant="default" className="capitalize">
+                                {u.role} (Tenant Staff)
+                              </Badge>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-zinc-300">
+                            {u.customDomain ? (
+                              <div className="flex items-center gap-2">
+                                <Globe className="h-3.5 w-3.5 text-cyan-400" />
+                                <span>{u.customDomain}</span>
+                                <Badge
+                                  variant={
+                                    u.isCustomDomainVerified
+                                      ? "success"
+                                      : "warning"
+                                  }
+                                >
+                                  {u.isCustomDomainVerified
+                                    ? "Verified"
+                                    : "Pending"}
+                                </Badge>
+                              </div>
+                            ) : u.academySlug ? (
+                              <span>{u.academySlug}.shikhaibd.com</span>
+                            ) : parentAcademy ? (
+                              <span className="text-cyan-300">
+                                {parentAcademy}
+                              </span>
+                            ) : (
+                              <span className="text-zinc-500">
+                                ShikhaiBD Platform
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Badge
+                              variant={u.isBlocked ? "destructive" : "success"}
+                            >
+                              {u.isBlocked ? "Blocked" : "Active"}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              {u.customDomain && !u.isCustomDomainVerified && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={actionBusyId === u._id}
+                                  onClick={() => void handleVerifyDomain(u._id)}
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Verify Domain
+                                </Button>
+                              )}
                               <Button
                                 size="sm"
-                                variant="outline"
-                                disabled={actionBusyId === u._id}
-                                onClick={() => void handleVerifyDomain(u._id)}
+                                variant={
+                                  u.isBlocked ? "outline" : "destructive"
+                                }
+                                disabled={actionBusyId === u._id || isSelf}
+                                onClick={() =>
+                                  void handleToggleBlock(u._id, !u.isBlocked)
+                                }
                               >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Verify Domain
+                                <ShieldAlert className="h-3.5 w-3.5" />
+                                {u.isBlocked ? "Unblock" : "Block"}
                               </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant={u.isBlocked ? "outline" : "destructive"}
-                              disabled={actionBusyId === u._id}
-                              onClick={() =>
-                                void handleToggleBlock(u._id, !u.isBlocked)
-                              }
-                            >
-                              <ShieldAlert className="h-3.5 w-3.5" />
-                              {u.isBlocked ? "Unblock" : "Block"}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -1240,16 +1433,18 @@ function AdminDashboardContent() {
           <div className="space-y-5">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
-                Support Desk ({tickets.length})
+                Platform Support Desk ({tickets.length})
               </h1>
               <p className="mt-1 text-sm text-zinc-400">
-                Respond to academy owners and resolve platform tickets.
+                Support tickets submitted by Academy Owners &amp; Moderators.
+                Student tickets are routed directly to each academy&apos;s own
+                support inbox.
               </p>
             </div>
 
             {tickets.length === 0 ? (
               <Card className="p-10 text-center text-sm text-zinc-400">
-                No support tickets have been submitted yet.
+                No academy support tickets right now.
               </Card>
             ) : (
               <div className="space-y-4">
@@ -1259,8 +1454,11 @@ function AdminDashboardContent() {
                       <div>
                         <p className="font-semibold text-white">{t.subject}</p>
                         <p className="text-xs text-zinc-400">
-                          From {t.userId?.name || "User"} ({t.userId?.email}) •{" "}
-                          {t.category} •{" "}
+                          From {t.userId?.name || "Academy"}
+                          {t.userId?.academyName
+                            ? ` (${t.userId.academyName})`
+                            : ""}{" "}
+                          • {t.userId?.email} • {t.category} •{" "}
                           {new Date(t.createdAt).toLocaleDateString("en-GB")}
                         </p>
                       </div>
@@ -1291,7 +1489,7 @@ function AdminDashboardContent() {
                             [t._id]: e.target.value,
                           }))
                         }
-                        placeholder="Write admin/support reply..."
+                        placeholder="Write platform support reply..."
                         className="h-9 flex-1 rounded-xl border border-white/15 bg-black/60 px-3 text-xs text-white outline-none focus:border-indigo-500"
                       />
                       <Button
@@ -1323,6 +1521,119 @@ function AdminDashboardContent() {
           </div>
         )}
       </div>
+
+      {/* Add Platform Staff Modal */}
+      {staffModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-zinc-950 p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white">
+                Add Platform Staff
+              </h2>
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-zinc-400">
+              Create a ShikhaiBD Super Admin, Platform Moderator, or Support
+              Agent account.
+            </p>
+
+            <form
+              onSubmit={handleCreatePlatformStaff}
+              className="mt-5 space-y-4"
+            >
+              <div>
+                <Label htmlFor="staffName">Full Name</Label>
+                <Input
+                  id="staffName"
+                  required
+                  minLength={2}
+                  value={staffName}
+                  onChange={(e) => setStaffName(e.target.value)}
+                  placeholder="e.g. Mahmudul Hasan"
+                  className="mt-1.5"
+                />
+              </div>
+              <div>
+                <Label htmlFor="staffEmail">Email Address</Label>
+                <Input
+                  id="staffEmail"
+                  type="email"
+                  required
+                  value={staffEmail}
+                  onChange={(e) => setStaffEmail(e.target.value)}
+                  placeholder="staff@shikhaibd.com"
+                  className="mt-1.5"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="staffRole">Platform Role</Label>
+                  <select
+                    id="staffRole"
+                    value={staffRole}
+                    onChange={(e) =>
+                      setStaffRole(
+                        e.target.value as "admin" | "moderator" | "support"
+                      )
+                    }
+                    className="mt-1.5 h-10 w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-white outline-none focus:border-indigo-500"
+                  >
+                    <option value="admin">Super Admin</option>
+                    <option value="moderator">Moderator</option>
+                    <option value="support">Support Staff</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="staffPhone">Phone (Optional)</Label>
+                  <Input
+                    id="staffPhone"
+                    value={staffPhone}
+                    onChange={(e) => setStaffPhone(e.target.value)}
+                    placeholder="017XXXXXXXX"
+                    className="mt-1.5"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="staffPassword">Temporary Password</Label>
+                <Input
+                  id="staffPassword"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={staffPassword}
+                  onChange={(e) => setStaffPassword(e.target.value)}
+                  placeholder="Min 8 characters"
+                  className="mt-1.5"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStaffModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="animated"
+                  disabled={creatingStaff}
+                >
+                  {creatingStaff ? "Creating..." : "Create Staff Account"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </WorkspaceShell>
   );
 }
