@@ -59,6 +59,8 @@ import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuil
 import AcademyPaymentSettings from "@/components/dashboard/AcademyPaymentSettings";
 import AcademyStudentSupportInbox from "@/components/dashboard/AcademyStudentSupportInbox";
 import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
+import AcademyStudentDetailView from "@/components/dashboard/AcademyStudentDetailView";
+import AcademyStaffDetailView from "@/components/dashboard/AcademyStaffDetailView";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -169,6 +171,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     router.replace(qs ? `/dashboard?${qs}` : "/dashboard", { scroll: false });
   };
   const [range, setRange] = useState<AdminDateRange>("all");
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
   const rangeMenuRef = useRef<HTMLDivElement | null>(null);
   const [data, setData] = useState<InstructorDashboardData | null>(null);
@@ -1783,12 +1787,26 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {tab === "students" && hasAcademySetup && hasCourses && (
+          {tab === "students" &&
+            hasAcademySetup &&
+            hasCourses &&
+            selectedStudentId && (
+              <AcademyStudentDetailView
+                studentId={selectedStudentId}
+                onBack={() => setSelectedStudentId(null)}
+              />
+            )}
+
+          {tab === "students" &&
+            hasAcademySetup &&
+            hasCourses &&
+            !selectedStudentId && (
             <div className="space-y-4">
               <div>
                 <h2 className="text-xl font-bold">Students &amp; Enrollments</h2>
                 <p className="text-xs text-zinc-400">
-                  Review paid student enrollments and grant or update access.
+                  Click any student to inspect their full 360° purchase history,
+                  abandoned checkouts, and engagement.
                 </p>
               </div>
 
@@ -1821,14 +1839,32 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             : null;
                         const busy = updatingEnrollmentId === enr._id;
                         return (
-                          <tr key={enr._id} className="hover:bg-white/[0.02]">
+                          <tr
+                            key={enr._id}
+                            className="transition-colors hover:bg-indigo-500/[0.06]"
+                          >
                             <td className="px-4 py-3">
-                              <p className="font-medium text-white">
-                                {student?.name || "Student"}
-                              </p>
-                              <p className="text-xs text-zinc-400">
-                                {student?.email || "—"}
-                              </p>
+                              {student?._id ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedStudentId(student._id)}
+                                  className="group cursor-pointer text-left"
+                                >
+                                  <p className="font-medium text-white group-hover:text-indigo-300 group-hover:underline">
+                                    {student.name || "Student"}
+                                  </p>
+                                  <p className="text-xs text-zinc-400">
+                                    {student.email || "—"}
+                                  </p>
+                                </button>
+                              ) : (
+                                <>
+                                  <p className="font-medium text-white">
+                                    Student
+                                  </p>
+                                  <p className="text-xs text-zinc-400">—</p>
+                                </>
+                              )}
                             </td>
                             <td className="px-4 py-3 text-zinc-300">
                               {course?.title || "Course"}
@@ -1917,7 +1953,14 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {isOwner && tab === "team" && hasAcademySetup && (
+          {isOwner && tab === "team" && selectedStaffId && (
+            <AcademyStaffDetailView
+              memberId={selectedStaffId}
+              onBack={() => setSelectedStaffId(null)}
+            />
+          )}
+
+          {isOwner && tab === "team" && hasAcademySetup && !selectedStaffId && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-bold">
@@ -2053,10 +2096,23 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                       </thead>
                       <tbody className="divide-y divide-white/10">
                         {team.map((m) => (
-                          <tr key={m._id} className="hover:bg-white/[0.02]">
+                          <tr
+                            key={m._id}
+                            className="transition-colors hover:bg-indigo-500/[0.06]"
+                          >
                             <td className="px-4 py-3">
-                              <p className="font-medium text-white">{m.name}</p>
-                              <p className="text-xs text-zinc-400">{m.email}</p>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedStaffId(m._id)}
+                                className="group cursor-pointer text-left"
+                              >
+                                <p className="font-medium text-white group-hover:text-indigo-300 group-hover:underline">
+                                  {m.name}
+                                </p>
+                                <p className="text-xs text-zinc-400">
+                                  {m.email}
+                                </p>
+                              </button>
                             </td>
                             <td className="px-4 py-3">
                               <Badge variant="default">
@@ -2068,7 +2124,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                               </Badge>
                             </td>
                             <td className="px-4 py-3 font-mono text-xs text-cyan-300">
-                              {m.role === "instructor" ? "/studio" : "/desk"}
+                              /dashboard
                             </td>
                             <td className="px-4 py-3">
                               <Badge
@@ -2079,6 +2135,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             </td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="animated"
+                                  onClick={() => setSelectedStaffId(m._id)}
+                                >
+                                  Activity
+                                </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
