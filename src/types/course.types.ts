@@ -21,6 +21,12 @@ export interface CourseLessonPreview {
   durationMinutes: number;
   isFreePreview: boolean;
   videoUrl?: string;
+  textContent?: string;
+  attachments?: {
+    title: string;
+    fileUrl: string;
+    fileType?: string;
+  }[];
 }
 
 export interface CourseModulePreview {
