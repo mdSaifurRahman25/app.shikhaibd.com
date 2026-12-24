@@ -45,6 +45,7 @@ export interface CourseItem {
   price: number;
   currency: "BDT";
   seatLimit: number;
+  isUnlimitedSeats?: boolean;
   enrolledCount: number;
   instructorId: CourseInstructorSummary | string;
   academySlug?: string;

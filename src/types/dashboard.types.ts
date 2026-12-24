@@ -119,6 +119,22 @@ export interface InstructorAcademySettings {
     fromEmail?: string;
     fromName?: string;
   };
+  paymentConfig?: {
+    mode?: "platform" | "custom";
+    payoutMethod?: "bkash" | "nagad" | "bank";
+    payoutAccountNumber?: string;
+    payoutAccountName?: string;
+    sslcommerz?: {
+      storeId?: string;
+      isLive?: boolean;
+    };
+    eps?: {
+      baseUrl?: string;
+      username?: string;
+      merchantId?: string;
+      storeId?: string;
+    };
+  };
 }
 
 export interface InstructorCourseRecord {

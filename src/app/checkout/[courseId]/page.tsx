@@ -24,10 +24,31 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { CourseDetails } from "@/types/course.types";
 import type { InitPaymentResponse, PaymentProvider } from "@/types/payment.types";
+
+interface FeeQuoteBreakdown {
+  baseAmount: number;
+  gatewayPercent: number;
+  platformPercent: number;
+  totalFeePercent: number;
+  gatewayFeeBDT: number;
+  platformFeeBDT: number;
+  totalFeeBDT: number;
+  totalPayableBDT: number;
+  netPayableBDT: number;
+  gatewayOwner: "platform" | "tenant";
+}
+
+interface CourseFeeQuote {
+  courseId: string;
+  baseAmount: number;
+  sslcommerz: FeeQuoteBreakdown;
+  eps: FeeQuoteBreakdown;
+}
 
 function CheckoutContent() {
   const params = useParams<{ courseId: string }>();
@@ -36,6 +57,7 @@ function CheckoutContent() {
   const courseId = params?.courseId;
 
   const [course, setCourse] = useState<CourseDetails | null>(null);
+  const [feeQuote, setFeeQuote] = useState<CourseFeeQuote | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +65,6 @@ function CheckoutContent() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("Dhaka, Bangladesh");
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!courseId) return;
@@ -53,8 +74,22 @@ function CheckoutContent() {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.get<CourseDetails>(`/courses/${courseId}`);
-        if (active) setCourse(res.data ?? null);
+        const [courseRes, quoteRes] = await Promise.allSettled([
+          api.get<CourseDetails>(`/courses/${courseId}`),
+          api.get<CourseFeeQuote>(
+            `/payments/fee-quote?courseId=${encodeURIComponent(courseId)}`
+          ),
+        ]);
+        if (active) {
+          if (courseRes.status === "fulfilled") {
+            setCourse(courseRes.value.data ?? null);
+          } else {
+            throw courseRes.reason;
+          }
+          if (quoteRes.status === "fulfilled") {
+            setFeeQuote(quoteRes.value.data ?? null);
+          }
+        }
       } catch (err) {
         if (active) {
           setError(
@@ -77,7 +112,6 @@ function CheckoutContent() {
     if (!course) return;
 
     setSubmitting(true);
-    setSubmitError(null);
     try {
       const endpoint =
         provider === "eps" ? "/payments/eps/init" : "/payments/sslcommerz/init";
@@ -93,7 +127,8 @@ function CheckoutContent() {
 
       const data = res.data;
       if (data?.freeEnrollment) {
-        router.push("/dashboard/student");
+        toast.success("Enrolled successfully!");
+        router.push("/portal");
         return;
       }
 
@@ -102,9 +137,9 @@ function CheckoutContent() {
         return;
       }
 
-      setSubmitError("Payment gateway did not return a checkout URL.");
+      toast.error("Payment gateway did not return a checkout URL.");
     } catch (err) {
-      setSubmitError(
+      toast.error(
         err instanceof Error ? err.message : "Could not initialize payment."
       );
     } finally {
@@ -112,7 +147,19 @@ function CheckoutContent() {
     }
   };
 
-  const isFull = course ? course.remainingSeats <= 0 : false;
+  const activeFee = feeQuote
+    ? provider === "eps"
+      ? feeQuote.eps
+      : feeQuote.sslcommerz
+    : null;
+  const totalPayable = activeFee ? activeFee.totalPayableBDT : course?.price ?? 0;
+  const totalFeeBDT = activeFee ? activeFee.totalFeeBDT : 0;
+  const totalFeePercent = activeFee ? activeFee.totalFeePercent : 0;
+
+  const isFull =
+    course && !course.isUnlimitedSeats && course.seatLimit > 0
+      ? course.remainingSeats <= 0
+      : false;
   const instructor =
     course && typeof course.instructorId === "object"
       ? course.instructorId
@@ -231,10 +278,7 @@ function CheckoutContent() {
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setProvider("sslcommerz");
-                        setSubmitError(null);
-                      }}
+                      onClick={() => setProvider("sslcommerz")}
                       className={cn(
                         "flex flex-col items-start rounded-xl border p-4 text-left transition",
                         provider === "sslcommerz"
@@ -255,7 +299,9 @@ function CheckoutContent() {
                         bKash, Nagad, Rocket, Upay, Visa &amp; Mastercard
                       </span>
                       <Badge variant="success" className="mt-2.5 text-[10px]">
-                        Sandbox Ready
+                        {feeQuote
+                          ? `Fee: ${feeQuote.sslcommerz.totalFeePercent}% (+৳${feeQuote.sslcommerz.totalFeeBDT})`
+                          : "Instant Checkout"}
                       </Badge>
                     </button>
 
@@ -282,18 +328,13 @@ function CheckoutContent() {
                         Easy Payment System — Direct MFS &amp; Bank
                       </span>
                       <Badge variant="cyan" className="mt-2.5 text-[10px]">
-                        Sandbox Ready
+                        {feeQuote
+                          ? `Fee: ${feeQuote.eps.totalFeePercent}% (+৳${feeQuote.eps.totalFeeBDT})`
+                          : "Lowest Fee"}
                       </Badge>
                     </button>
                   </div>
                 </Card>
-              )}
-
-              {submitError && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                  <span>{submitError}</span>
-                </div>
               )}
 
               <Button
@@ -315,7 +356,7 @@ function CheckoutContent() {
                 ) : (
                   <>
                     <Lock className="mr-2 h-4 w-4" />
-                    Pay ৳{course.price.toLocaleString("en-BD")} Securely
+                    Pay ৳{totalPayable.toLocaleString("en-BD")} Securely
                   </>
                 )}
               </Button>
@@ -366,15 +407,22 @@ function CheckoutContent() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-zinc-400">
-                    <span>Gateway Charge</span>
-                    <span className="text-emerald-400">৳0</span>
+                    <span>
+                      Gateway &amp; Processing Fee{" "}
+                      {totalFeePercent > 0 ? `(${totalFeePercent}%)` : ""}
+                    </span>
+                    <span className="text-amber-300">
+                      {totalFeeBDT > 0
+                        ? `+৳${totalFeeBDT.toLocaleString("en-BD")}`
+                        : "৳0"}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-white/10 pt-3 text-base font-bold text-white">
                     <span>Total Payable</span>
                     <span>
                       {course.price === 0
                         ? "৳0"
-                        : `৳${course.price.toLocaleString("en-BD")}`}
+                        : `৳${totalPayable.toLocaleString("en-BD")}`}
                     </span>
                   </div>
                 </div>

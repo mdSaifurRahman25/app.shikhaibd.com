@@ -46,6 +46,7 @@ import WorkspaceShell, {
   type WorkspaceNavItem,
 } from "@/components/layout/WorkspaceShell";
 import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuilder";
+import AcademyPaymentSettings from "@/components/dashboard/AcademyPaymentSettings";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -1878,6 +1879,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   Upgrade Plan
                 </Link>
               </Card>
+
+              <AcademyPaymentSettings
+                academy={data.academy}
+                onSaved={loadDashboard}
+              />
             </div>
           )}
 

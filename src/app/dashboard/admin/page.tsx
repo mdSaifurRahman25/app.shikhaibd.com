@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
+import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
@@ -42,7 +43,7 @@ const AdminRevenueChart = dynamic(
   }
 );
 
-type AdminTab = "users" | "enrollments" | "payments" | "support";
+type AdminTab = "users" | "enrollments" | "payments" | "payouts" | "support";
 
 function AdminDashboardContent() {
   const [tab, setTab] = useState<AdminTab>("users");
@@ -270,10 +271,10 @@ function AdminDashboardContent() {
                     Monthly Verified Revenue (Last 6 Months)
                   </h2>
                   <p className="text-xs text-zinc-400">
-                    Aggregated directly from verified MongoDB payment records.
+                    Aggregated directly from verified payment records.
                   </p>
                 </div>
-                <Badge variant="success">Live DB Series</Badge>
+                <Badge variant="success">Live Series</Badge>
               </div>
               <AdminRevenueChart data={dashboard.revenueChart} />
             </Card>
@@ -291,6 +292,7 @@ function AdminDashboardContent() {
                     id: "payments",
                     label: `Payments (${dashboard.recentPayments.length})`,
                   },
+                  { id: "payouts", label: "Academy Payouts" },
                   { id: "support", label: `Support Desk (${tickets.length})` },
                 ] as const
               ).map((item) => (
@@ -496,6 +498,13 @@ function AdminDashboardContent() {
                   </tbody>
                 </table>
               </Card>
+            )}
+
+            {/* TAB: ACADEMY PAYOUTS & DISBURSEMENTS */}
+            {tab === "payouts" && (
+              <div className="mt-6">
+                <AdminPayoutsPanel />
+              </div>
             )}
 
             {/* TAB 4: SUPPORT DESK */}
