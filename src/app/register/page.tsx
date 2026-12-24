@@ -22,7 +22,6 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const passwordRules = [
@@ -39,15 +38,14 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
 
     if (!isPasswordStrong) {
-      setError("Please satisfy all password security requirements.");
+      toast.error("Please satisfy all password security requirements.");
       return;
     }
 
     if (!acceptedTerms) {
-      setError("Please accept the Terms & Conditions and Privacy Policy.");
+      toast.error("Please accept the Terms & Conditions and Privacy Policy.");
       return;
     }
 
@@ -72,7 +70,6 @@ export default function RegisterPage() {
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Registration failed";
-      setError(msg);
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -108,12 +105,6 @@ export default function RegisterPage() {
           <span>OR</span>
           <div className="h-px flex-1 bg-white/10" />
         </div>
-
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

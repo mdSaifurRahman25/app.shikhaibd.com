@@ -20,7 +20,6 @@ function LoginFormContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [needsVerify, setNeedsVerify] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,7 +27,6 @@ function LoginFormContent() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
     setNeedsVerify(false);
     setSubmitting(true);
 
@@ -42,7 +40,6 @@ function LoginFormContent() {
       router.replace(target);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Login failed";
-      setError(msg);
       toast.error(msg);
       if (msg.toLowerCase().includes("verify your email")) {
         setNeedsVerify(true);
@@ -82,17 +79,14 @@ function LoginFormContent() {
           <div className="h-px flex-1 bg-white/10" />
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
-            <p>{error}</p>
-            {needsVerify && email && (
-              <Link
-                href={`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`}
-                className="mt-2 inline-block font-semibold text-cyan-300 underline"
-              >
-                Verify your email now →
-              </Link>
-            )}
+        {needsVerify && email && (
+          <div className="mb-4 text-center text-xs">
+            <Link
+              href={`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`}
+              className="font-semibold text-cyan-300 underline hover:text-cyan-200"
+            >
+              Verify your email now →
+            </Link>
           </div>
         )}
 

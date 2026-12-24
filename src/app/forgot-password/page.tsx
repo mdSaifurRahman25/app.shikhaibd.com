@@ -74,17 +74,6 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-            {error}
-          </div>
-        )}
-        {info && (
-          <div className="mb-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm text-cyan-300">
-            {info}
-          </div>
-        )}
-
         {step === "request" ? (
           <form onSubmit={handleRequestOtp} className="space-y-4">
             <div>

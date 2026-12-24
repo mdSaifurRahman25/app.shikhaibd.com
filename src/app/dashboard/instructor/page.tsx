@@ -408,12 +408,6 @@ function InstructorDashboardContent() {
             {/* TAB 1: MY COURSES */}
             {tab === "courses" && (
               <div className="mt-6 space-y-6">
-                {courseMsg && (
-                  <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-sm text-indigo-200">
-                    {courseMsg}
-                  </div>
-                )}
-
                 {showForm && (
                   <Card className="p-6">
                     <h2 className="text-base font-semibold">
@@ -881,18 +875,6 @@ function InstructorDashboardContent() {
                       className="mt-1.5 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
-
-                  {academyErr && (
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-                      {academyErr}
-                    </div>
-                  )}
-                  {academyMsg && (
-                    <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      <span>{academyMsg}</span>
-                    </div>
-                  )}
 
                   <Button
                     type="submit"
