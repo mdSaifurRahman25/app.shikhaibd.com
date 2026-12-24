@@ -18,14 +18,13 @@ function VerifyEmailContent() {
   const { refreshUser } = useAuth();
 
   const initialEmail = searchParams.get("email") || "";
-  const previewCode = searchParams.get("code") || "";
 
   const [email, setEmail] = useState(initialEmail);
-  const [otp, setOtp] = useState(previewCode);
+  const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(
-    previewCode
-      ? `Verification code generated (pre-SMTP preview): ${previewCode}`
+    initialEmail
+      ? `We sent a 6-digit verification code to ${initialEmail}. Please check your inbox (and Spam folder).`
       : null
   );
   const [verifying, setVerifying] = useState(false);
@@ -55,16 +54,13 @@ function VerifyEmailContent() {
     setError(null);
     setResending(true);
     try {
-      const res = await api.post<{ message: string; devOtp?: string }>(
+      const res = await api.post<{ message: string }>(
         "/auth/resend-verification",
         { email: email.trim().toLowerCase() }
       );
       setInfo(
-        res.data?.devOtp
-          ? `New verification code (pre-SMTP preview): ${res.data.devOtp}`
-          : res.message || "A new verification code has been sent."
+        res.message || "A new 6-digit verification code has been sent to your email."
       );
-      if (res.data?.devOtp) setOtp(res.data.devOtp);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not resend code");
     } finally {

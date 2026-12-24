@@ -52,22 +52,20 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      const res = await api.post<{
-        requiresEmailVerification?: boolean;
-        devOtp?: string;
-      }>("/auth/register", {
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        password,
-        role: "instructor",
-      });
+      await api.post<{ requiresEmailVerification?: boolean }>(
+        "/auth/register",
+        {
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+          role: "instructor",
+        }
+      );
 
-      const query = new URLSearchParams({ email: email.trim().toLowerCase() });
-      if (res.data?.devOtp) {
-        query.set("code", res.data.devOtp);
-      }
-      router.replace(`/verify-email?${query.toString()}`);
+      router.replace(
+        `/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
