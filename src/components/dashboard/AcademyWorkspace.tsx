@@ -68,7 +68,7 @@ type ActiveTab =
   | "support"
   | "profile";
 
-type VideoSourceMode = "embed" | "bunny";
+type VideoSourceMode = "embed" | "upload";
 
 interface TeamMemberRecord {
   _id: string;
@@ -113,7 +113,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE_FORM);
   const [videoMode, setVideoMode] = useState<VideoSourceMode>("embed");
   const [uploadingThumb, setUploadingThumb] = useState(false);
-  const [initializingBunny, setInitializingBunny] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadedVideoName, setUploadedVideoName] = useState("");
   const [savingCourse, setSavingCourse] = useState(false);
 
   // Enrollment state
@@ -319,7 +320,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     try {
       const uploaded = await api.uploadImage(file, "thumbnails");
       setCourseForm((prev) => ({ ...prev, thumbnail: uploaded.url }));
-      toast.success("Thumbnail uploaded & optimized to WebP!");
+      toast.success("Thumbnail uploaded successfully!");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not upload thumbnail."
@@ -330,32 +331,32 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   };
 
-  const handleInitBunnySlot = async () => {
-    setInitializingBunny(true);
+  const handleVideoFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 500 * 1024 * 1024) {
+      toast.error("Video file must be smaller than 500 MB.");
+      return;
+    }
+    setUploadingVideo(true);
     try {
-      const res = await api.post<{ embedUrl: string; videoId: string }>(
-        "/uploads/bunny/init",
-        {
-          title: courseForm.firstLessonTitle || courseForm.title || "Lesson Video",
-        }
+      const uploaded = await api.uploadVideo(
+        file,
+        courseForm.firstLessonTitle || courseForm.title || file.name
       );
-      if (res.data?.embedUrl) {
-        setCourseForm((prev) => ({
-          ...prev,
-          firstLessonVideoUrl: res.data!.embedUrl,
-        }));
-        toast.success(
-          `Bunny Stream video slot created! Embed URL filled automatically.`
-        );
-      }
+      setCourseForm((prev) => ({
+        ...prev,
+        firstLessonVideoUrl: uploaded.embedUrl,
+      }));
+      setUploadedVideoName(file.name);
+      toast.success("Video uploaded and ready for streaming!");
     } catch (err) {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Bunny Stream is not configured yet."
+        err instanceof Error ? err.message : "Could not upload video."
       );
     } finally {
-      setInitializingBunny(false);
+      setUploadingVideo(false);
+      e.target.value = "";
     }
   };
 
@@ -592,7 +593,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       setProfileAvatar(uploaded.url);
       await api.patch("/users/me/profile", { avatar: uploaded.url });
       await refreshUser();
-      toast.success("Profile photo updated & optimized to WebP!");
+      toast.success("Profile photo updated successfully!");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not upload profile photo."
@@ -1107,8 +1108,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             />
                           </label>
                           <p className="text-[11px] text-zinc-400">
-                            Recommended: 1280×720px JPG or PNG. Uploaded
-                            directly to Cloudinary CDN as lightweight WebP.
+                            Recommended: 1280×720px JPG or PNG. Automatically
+                            optimized for fast loading.
                           </p>
                         </div>
                       </div>
@@ -1151,19 +1152,19 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                                   : "text-zinc-400 hover:text-white"
                               )}
                             >
-                              YouTube / Vimeo Embed
+                              YouTube / Vimeo
                             </button>
                             <button
                               type="button"
-                              onClick={() => setVideoMode("bunny")}
+                              onClick={() => setVideoMode("upload")}
                               className={cn(
                                 "rounded-md px-2.5 py-1 font-medium transition",
-                                videoMode === "bunny"
-                                  ? "bg-cyan-500 text-black font-semibold"
+                                videoMode === "upload"
+                                  ? "bg-indigo-500 text-white"
                                   : "text-zinc-400 hover:text-white"
                               )}
                             >
-                              Bunny Stream (Paid)
+                              Upload Video
                             </button>
                           </div>
                         </div>
@@ -1229,43 +1230,44 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             )}
                           </div>
                         ) : (
-                          <div className="space-y-3 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.04] p-3.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="space-y-3 rounded-xl border border-white/10 bg-black/40 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                               <div>
-                                <p className="flex items-center gap-1.5 text-xs font-semibold text-cyan-200">
-                                  <Video className="h-3.5 w-3.5" />
-                                  Bunny.net Stream (Anti-Piracy HLS Hosting)
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                                  <Video className="h-4 w-4 text-indigo-400" />
+                                  Upload Lesson Video
                                 </p>
                                 <p className="mt-0.5 text-[11px] text-zinc-400">
-                                  Usage-based streaming for paid academies
-                                  (domain-locked, non-downloadable HLS).
+                                  MP4, WebM, or MOV (up to 500 MB). Protected
+                                  streaming inside your academy player.
                                 </p>
                               </div>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={initializingBunny}
-                                onClick={() => void handleInitBunnySlot()}
-                              >
-                                {initializingBunny ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25">
+                                {uploadingVideo ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
-                                  <UploadCloud className="h-3.5 w-3.5" />
+                                  <UploadCloud className="h-4 w-4" />
                                 )}
-                                Create Bunny Video Slot
-                              </Button>
+                                {uploadingVideo
+                                  ? "Uploading Video..."
+                                  : uploadedVideoName
+                                    ? "Replace Video"
+                                    : "Upload Video"}
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/webm,video/quicktime,video/x-matroska"
+                                  onChange={handleVideoFileUpload}
+                                  disabled={uploadingVideo}
+                                  className="hidden"
+                                />
+                              </label>
                             </div>
-                            <Input
-                              value={courseForm.firstLessonVideoUrl}
-                              onChange={(e) =>
-                                setCourseForm((p) => ({
-                                  ...p,
-                                  firstLessonVideoUrl: e.target.value,
-                                }))
-                              }
-                              placeholder="https://iframe.mediadelivery.net/embed/{libraryId}/{videoId}"
-                            />
+                            {uploadedVideoName && (
+                              <p className="flex items-center gap-1.5 text-[11px] text-emerald-400">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Uploaded: {uploadedVideoName}
+                              </p>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1274,7 +1276,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     <Button
                       type="submit"
                       variant="animated"
-                      disabled={savingCourse || uploadingThumb}
+                      disabled={savingCourse || uploadingThumb || uploadingVideo}
                     >
                       {savingCourse ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -1764,8 +1766,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </span>
                   </h3>
                   <p className="mt-1 text-xs text-zinc-400">
-                    Upgrade anytime to unlock custom domains, Bunny Stream
-                    anti-piracy video hosting, and dedicated mobile apps.
+                    Upgrade anytime to unlock custom domains, secure anti-piracy
+                    video hosting, and dedicated mobile apps.
                   </p>
                 </div>
                 <Link
@@ -2094,7 +2096,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     />
                   </label>
                   <p className="text-[11px] text-zinc-400">
-                    Auto-cropped &amp; optimized to WebP via Cloudinary CDN.
+                    Square JPG or PNG. Automatically optimized for fast loading.
                   </p>
                 </div>
               </div>

@@ -89,6 +89,41 @@ export async function uploadImageFile(
   return payload.data;
 }
 
+export interface UploadedVideoResponse {
+  videoId: string;
+  embedUrl: string;
+}
+
+export async function uploadVideoFile(
+  file: File,
+  title?: string
+): Promise<UploadedVideoResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (title) formData.append("title", title);
+
+  const response = await fetch(`${API_BASE_URL}/uploads/video`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const payload = (await response.json().catch(() => ({
+    success: false,
+    message: "Video upload failed",
+  }))) as ApiResponse<UploadedVideoResponse>;
+
+  if (!response.ok || !payload.success || !payload.data) {
+    throw new ApiClientError(
+      payload.message || `Video upload failed with status ${response.status}`,
+      response.status,
+      payload.details
+    );
+  }
+
+  return payload.data;
+}
+
 export const api = {
   get: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
@@ -99,4 +134,5 @@ export const api = {
   delete: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "DELETE" }),
   uploadImage: uploadImageFile,
+  uploadVideo: uploadVideoFile,
 };
