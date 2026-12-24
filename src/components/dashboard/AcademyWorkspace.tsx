@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
+  Brain,
   Calendar,
   Camera,
   Check,
@@ -63,6 +64,7 @@ import SupportTicketListView from "@/components/dashboard/SupportTicketListView"
 import AcademyStudentDetailView from "@/components/dashboard/AcademyStudentDetailView";
 import AcademyStaffDetailView from "@/components/dashboard/AcademyStaffDetailView";
 import AcademyAnnouncementsPanel from "@/components/dashboard/AcademyAnnouncementsPanel";
+import AiBrainManager from "@/components/dashboard/AiBrainManager";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,6 +89,7 @@ type ActiveTab =
   | "courses"
   | "students"
   | "announcements"
+  | "ai-brain"
   | "finance"
   | "team"
   | "student_support"
@@ -100,6 +103,7 @@ const VALID_TABS = new Set<ActiveTab>([
   "courses",
   "students",
   "announcements",
+  "ai-brain",
   "finance",
   "team",
   "student_support",
@@ -861,6 +865,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "announcements",
       label: "Announcements",
       icon: <Megaphone className="h-4 w-4" />,
+    },
+    {
+      id: "ai-brain",
+      label: "AI Study Brain",
+      icon: <Brain className="h-4 w-4" />,
     },
     ...(isOwner
       ? [
@@ -2832,6 +2841,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             <div className="editorial-reveal">
               <AcademyAnnouncementsPanel courses={data.courses} />
             </div>
+          )}
+
+          {/* TAB: AI STUDY BRAIN */}
+          {tab === "ai-brain" && (
+            <AiBrainManager mode="academy" courses={data.courses} />
           )}
 
           {/* TAB: MY PROFILE (OPENED FROM TOP-RIGHT AVATAR DROPDOWN) */}

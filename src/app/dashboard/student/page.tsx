@@ -39,6 +39,7 @@ import WorkspaceShell, {
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import StudentAcademicProfileCard from "@/components/dashboard/StudentAcademicProfileCard";
+import StudentAiTutorWidget from "@/components/dashboard/StudentAiTutorWidget";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -1152,6 +1153,18 @@ function StudentDashboardContent() {
           </div>
         )}
       </div>
+
+      {data && (
+        <StudentAiTutorWidget
+          academyName={isTenant ? displayName : "ShikhaiBD"}
+          courses={data.enrollments
+            .filter((e) => typeof e.courseId === "object" && e.courseId)
+            .map((e) => {
+              const c = e.courseId as { _id: string; title: string };
+              return { _id: c._id, title: c.title };
+            })}
+        />
+      )}
     </WorkspaceShell>
   );
 }

@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   BookOpen,
+  Brain,
   Building2,
   Calendar,
   Check,
@@ -54,6 +55,7 @@ import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
 import AdminBusinessDetailView from "@/components/dashboard/AdminBusinessDetailView";
 import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
 import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
+import AiBrainManager from "@/components/dashboard/AiBrainManager";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type {
@@ -81,6 +83,7 @@ type AdminSection =
   | "enrollments"
   | "users"
   | "support"
+  | "ai-brain"
   | "profile";
 
 type UserFilterOption = "all" | "platform_team" | "academies" | "academy_staff";
@@ -94,6 +97,7 @@ const VALID_SECTIONS = new Set<AdminSection>([
   "enrollments",
   "users",
   "support",
+  "ai-brain",
   "profile",
 ]);
 
@@ -436,6 +440,11 @@ function AdminDashboardContent() {
       id: "support",
       label: "Support Desk",
       icon: <LifeBuoy className="h-4 w-4" />,
+    },
+    {
+      id: "ai-brain",
+      label: "AI Brain & Leads",
+      icon: <Brain className="h-4 w-4" />,
     },
     {
       id: "profile",
@@ -1506,6 +1515,9 @@ function AdminDashboardContent() {
             />
           </div>
         )}
+
+        {/* ==================== AI BRAIN & LEADS SECTION ==================== */}
+        {activeSection === "ai-brain" && <AiBrainManager mode="admin" />}
 
         {/* ==================== PROFILE SECTION ==================== */}
         {activeSection === "profile" && (
