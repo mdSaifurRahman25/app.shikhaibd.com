@@ -193,12 +193,22 @@ export interface RevenueChartPoint {
   transactions: number;
 }
 
+export type AdminDateRange =
+  | "today"
+  | "yesterday"
+  | "7d"
+  | "14d"
+  | "28d"
+  | "month"
+  | "all";
+
 export interface AdminUserRecord {
   _id: string;
   name: string;
   email: string;
   phone?: string;
   role: "student" | "instructor" | "moderator" | "support" | "admin";
+  tenantScope?: string;
   isBlocked: boolean;
   academyName?: string;
   academySlug?: string;
@@ -207,6 +217,29 @@ export interface AdminUserRecord {
   subscriptionPlan?: string;
   subscriptionStatus?: string;
   createdAt: string;
+}
+
+export interface AdminBusinessRecord {
+  _id: string;
+  name: string;
+  email: string;
+  academyName: string;
+  academySlug?: string;
+  customDomain?: string;
+  isCustomDomainVerified: boolean;
+  gatewayMode: "platform" | "custom";
+  subscriptionPlan: string;
+  subscriptionStatus: string;
+  coursesCount: number;
+  studentsCount: number;
+  isBlocked: boolean;
+  createdAt: string;
+}
+
+export interface AdminGatewayMetric {
+  collectedBDT: number;
+  profitBDT: number;
+  transactions: number;
 }
 
 export interface AdminDashboardData {
@@ -218,9 +251,37 @@ export interface AdminDashboardData {
     totalRevenueBDT: number;
     openSupportTickets: number;
   };
+  platformTeam: {
+    superAdmins: number;
+    moderators: number;
+    supportStaff: number;
+    openSupportTickets: number;
+  };
+  ecosystem: {
+    totalBusinesses: number;
+    academyTeamStaff: number;
+    totalStudents: number;
+    totalCourses: number;
+    totalEnrollments: number;
+  };
+  financials: {
+    range: AdminDateRange;
+    managedGrossCollectedBDT: number;
+    managedTransactions: number;
+    managedOwnerPayableBDT: number;
+    managedPlatformProfitBDT: number;
+    eps: AdminGatewayMetric;
+    sslcommerz: AdminGatewayMetric;
+    saasSubscriptionRevenueBDT: number;
+    saasSubscriptionCount: number;
+    pendingPayoutDueAllTimeBDT: number;
+  };
+  businesses: AdminBusinessRecord[];
   revenueChart: RevenueChartPoint[];
   recentEnrollments: InstructorEnrollmentRecord[];
   recentPayments: (PaymentReceipt & {
+    gatewayOwner?: "platform" | "tenant";
     userId?: { _id: string; name: string; email: string };
+    instructorId?: { _id: string; name: string; academyName?: string; academySlug?: string };
   })[];
 }
