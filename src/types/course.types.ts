@@ -61,4 +61,5 @@ export interface CourseDetails extends CourseItem {
 
 export interface CoursesMeta extends PaginationMeta {
   categories: string[];
+  academyName?: string;
 }

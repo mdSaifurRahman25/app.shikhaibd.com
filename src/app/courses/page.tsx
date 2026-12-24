@@ -1,10 +1,13 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
@@ -14,15 +17,22 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import CourseCard from "@/components/courses/CourseCard";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { detectTenantHost, type TenantHostInfo } from "@/lib/tenant";
 import type { CourseItem, CoursesMeta } from "@/types/course.types";
 
 function CoursesMarketplaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [tenantReady, setTenantReady] = useState(false);
+  const [tenantInfo, setTenantInfo] = useState<TenantHostInfo>({
+    isTenant: false,
+  });
 
   const [q, setQ] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "all");
@@ -43,6 +53,11 @@ function CoursesMarketplaceContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setTenantInfo(detectTenantHost());
+    setTenantReady(true);
+  }, []);
+
   const buildQueryString = useCallback(
     (overrides?: { page?: number }) => {
       const params = new URLSearchParams();
@@ -61,11 +76,17 @@ function CoursesMarketplaceContent() {
   );
 
   const fetchCourses = useCallback(async () => {
+    if (!tenantInfo.isTenant) return;
     setLoading(true);
     setError(null);
     try {
-      const qs = buildQueryString();
-      const res = await api.get<CourseItem[]>(`/courses?${qs}`);
+      const params = new URLSearchParams(buildQueryString());
+      if (tenantInfo.tenantSlug) {
+        params.set("academySlug", tenantInfo.tenantSlug);
+      } else if (tenantInfo.tenantHost) {
+        params.set("tenantHost", tenantInfo.tenantHost);
+      }
+      const res = await api.get<CourseItem[]>(`/courses?${params.toString()}`);
       setCourses(res.data ?? []);
       if (res.meta) {
         setMeta(res.meta as unknown as CoursesMeta);
@@ -79,10 +100,11 @@ function CoursesMarketplaceContent() {
     } finally {
       setLoading(false);
     }
-  }, [buildQueryString]);
+  }, [buildQueryString, tenantInfo]);
 
-  // Debounce search & sync filters to URL searchParams
+  // Debounce search & sync filters to URL searchParams (only inside tenant academies)
   useEffect(() => {
+    if (!tenantReady || !tenantInfo.isTenant) return;
     const timer = setTimeout(() => {
       const qs = buildQueryString();
       const urlParams = new URLSearchParams(qs);
@@ -95,7 +117,7 @@ function CoursesMarketplaceContent() {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [buildQueryString, fetchCourses, router]);
+  }, [buildQueryString, fetchCourses, router, tenantReady, tenantInfo.isTenant]);
 
   const handleReset = () => {
     setQ("");
@@ -107,18 +129,67 @@ function CoursesMarketplaceContent() {
     setPage(1);
   };
 
+  if (!tenantReady) {
+    return (
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <div className="h-44 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />
+      </main>
+    );
+  }
+
+  // Central SaaS domain (app.shikhaibd.com) does NOT expose a global cross-tenant marketplace.
+  if (!tenantInfo.isTenant) {
+    return (
+      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-16 sm:px-6">
+        <div className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400">
+            <Building2 className="h-7 w-7" />
+          </div>
+          <Badge variant="cyan" className="mt-4">
+            White-Label Multi-Tenant SaaS
+          </Badge>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Courses Live Inside Each Academy Portal
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+            ShikhaiBD is a white-label LMS platform — every academy hosts its own
+            isolated course catalog, search, filters, and checkout on its dedicated
+            subdomain or custom domain.
+          </p>
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/login"
+              className={cn(buttonVariants({ variant: "animated" }), "gap-2")}
+            >
+              Sign In to Workspace
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/pricing"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              View BDT Pricing Plans
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const academyTitle = meta.academyName || "Academy";
+
   return (
     <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
         <Badge variant="cyan" className="mb-3">
-          Course Marketplace
+          {academyTitle} Catalog
         </Badge>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Explore Live &amp; Recorded Courses
+          Explore {academyTitle} Courses
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          Server-side search, filtering, sorting, and real-time seat availability
-          across all ShikhaiBD academies.
+          Search, filter by category, level, or price, and enroll with instant
+          seat confirmation.
         </p>
       </div>
 

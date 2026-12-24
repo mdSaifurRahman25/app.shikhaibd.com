@@ -1,8 +1,18 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
+import { detectTenantHost } from "@/lib/tenant";
 
 export default function Footer() {
+  const [isTenant, setIsTenant] = useState(false);
+
+  useEffect(() => {
+    setIsTenant(detectTenantHost().isTenant);
+  }, []);
+
   return (
     <footer className="relative z-10 border-t border-white/10 bg-black/90">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -28,28 +38,47 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-white">Platform</h4>
+            <h4 className="text-sm font-semibold text-white">
+              {isTenant ? "Academy" : "Platform"}
+            </h4>
             <ul className="mt-3 space-y-2 text-sm text-zinc-400">
-              <li>
-                <Link href="/courses" className="hover:text-white">
-                  Browse Courses
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="hover:text-white">
-                  BDT Pricing Plans
-                </Link>
-              </li>
-              <li>
-                <Link href="/register" className="hover:text-white">
-                  Become an Instructor
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-white">
-                  Unified Login
-                </Link>
-              </li>
+              {isTenant ? (
+                <>
+                  <li>
+                    <Link href="/courses" className="hover:text-white">
+                      Browse Courses
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/login" className="hover:text-white">
+                      Student Login
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/register" className="hover:text-white">
+                      Create Student Account
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link href="/pricing" className="hover:text-white">
+                      BDT Pricing Plans
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/register" className="hover:text-white">
+                      Launch Your Academy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/login" className="hover:text-white">
+                      Workspace Login
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 

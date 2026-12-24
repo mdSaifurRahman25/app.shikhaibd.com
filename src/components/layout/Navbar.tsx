@@ -10,12 +10,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { detectTenantHost } from "@/lib/tenant";
 
-const PLATFORM_NAV_LINKS = [
-  { href: "/courses", label: "Courses" },
-  { href: "/pricing", label: "Pricing" },
-];
+const PLATFORM_NAV_LINKS = [{ href: "/pricing", label: "Pricing" }];
 
-const TENANT_NAV_LINKS = [{ href: "/", label: "Courses" }];
+const TENANT_NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/courses", label: "Courses" },
+];
 
 export default function Navbar() {
   const router = useRouter();

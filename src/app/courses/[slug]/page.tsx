@@ -24,6 +24,7 @@ import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { detectTenantHost } from "@/lib/tenant";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
 import type { CourseDetails, CourseLessonPreview } from "@/types/course.types";
 
@@ -45,7 +46,12 @@ function CourseDetailsContent() {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.get<CourseDetails>(`/courses/${slug}`);
+        const tenant = detectTenantHost();
+        const query = new URLSearchParams();
+        if (tenant.tenantSlug) query.set("academySlug", tenant.tenantSlug);
+        else if (tenant.tenantHost) query.set("tenantHost", tenant.tenantHost);
+        const qs = query.toString() ? `?${query.toString()}` : "";
+        const res = await api.get<CourseDetails>(`/courses/${slug}${qs}`);
         if (active) setCourse(res.data ?? null);
       } catch (err) {
         if (active) {
