@@ -159,6 +159,14 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [tagline, setTagline] = useState("");
   const [bio, setBio] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [smtpEnabled, setSmtpEnabled] = useState(false);
+  const [smtpHost, setSmtpHost] = useState("");
+  const [smtpPort, setSmtpPort] = useState("587");
+  const [smtpSecure, setSmtpSecure] = useState(false);
+  const [smtpUser, setSmtpUser] = useState("");
+  const [smtpPass, setSmtpPass] = useState("");
+  const [smtpFromEmail, setSmtpFromEmail] = useState("");
+  const [smtpFromName, setSmtpFromName] = useState("");
   const [savingAcademy, setSavingAcademy] = useState(false);
 
   // Support Tickets state (Owner only)
@@ -202,6 +210,14 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         setTagline(payload.academy.academyBrand?.tagline || "");
         setBio(payload.academy.academyBrand?.bio || "");
         setWhatsapp(payload.academy.academyBrand?.whatsapp || "");
+        setSmtpEnabled(Boolean(payload.academy.customSmtp?.enabled));
+        setSmtpHost(payload.academy.customSmtp?.host || "");
+        setSmtpPort(String(payload.academy.customSmtp?.port || 587));
+        setSmtpSecure(Boolean(payload.academy.customSmtp?.secure));
+        setSmtpUser(payload.academy.customSmtp?.user || "");
+        setSmtpFromEmail(payload.academy.customSmtp?.fromEmail || "");
+        setSmtpFromName(payload.academy.customSmtp?.fromName || "");
+        setSmtpPass("");
       }
     } catch (err) {
       toast.error(
@@ -571,6 +587,16 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           tagline: tagline.trim() || undefined,
           bio: bio.trim() || undefined,
           whatsapp: whatsapp.trim() || undefined,
+        },
+        customSmtp: {
+          enabled: smtpEnabled,
+          host: smtpHost.trim(),
+          port: Number(smtpPort) || 587,
+          secure: smtpSecure,
+          user: smtpUser.trim(),
+          ...(smtpPass.trim() ? { pass: smtpPass.trim() } : {}),
+          fromEmail: smtpFromEmail.trim(),
+          fromName: smtpFromName.trim(),
         },
       });
       toast.success("Academy settings & subdomain saved!");
@@ -1983,6 +2009,118 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     placeholder="Share your teaching mission and track record..."
                     className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
                   />
+                </div>
+
+                {/* Optional White-Label Custom Email (SMTP) */}
+                <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-white">
+                        Custom Email Server (Optional White-Label SMTP)
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-400">
+                        By default, student verification &amp; reset emails are
+                        sent automatically with your Academy Name and Reply-To.
+                        Enable this only if you want to send from your own mail
+                        server.
+                      </p>
+                    </div>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-200">
+                      <input
+                        type="checkbox"
+                        checked={smtpEnabled}
+                        onChange={(e) => setSmtpEnabled(e.target.checked)}
+                        className="h-4 w-4 accent-indigo-500"
+                      />
+                      Enable Custom SMTP
+                    </label>
+                  </div>
+
+                  {smtpEnabled && (
+                    <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                      <div>
+                        <Label htmlFor="smtp-host">SMTP Host</Label>
+                        <Input
+                          id="smtp-host"
+                          value={smtpHost}
+                          onChange={(e) => setSmtpHost(e.target.value)}
+                          placeholder="mail.youracademy.com"
+                          className="mt-1"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label htmlFor="smtp-port">Port</Label>
+                          <Input
+                            id="smtp-port"
+                            type="number"
+                            value={smtpPort}
+                            onChange={(e) => setSmtpPort(e.target.value)}
+                            placeholder="587"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div className="flex items-end pb-2">
+                          <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+                            <input
+                              type="checkbox"
+                              checked={smtpSecure}
+                              onChange={(e) => setSmtpSecure(e.target.checked)}
+                              className="h-4 w-4 accent-indigo-500"
+                            />
+                            SSL/TLS (465)
+                          </label>
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="smtp-user">SMTP Username</Label>
+                        <Input
+                          id="smtp-user"
+                          value={smtpUser}
+                          onChange={(e) => setSmtpUser(e.target.value)}
+                          placeholder="noreply@youracademy.com"
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="smtp-pass">
+                          SMTP Password{" "}
+                          <span className="text-[10px] text-zinc-400">
+                            (Encrypted • Leave blank to keep saved)
+                          </span>
+                        </Label>
+                        <Input
+                          id="smtp-pass"
+                          type="password"
+                          value={smtpPass}
+                          onChange={(e) => setSmtpPass(e.target.value)}
+                          placeholder="••••••••••••"
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="smtp-from-email">From Email</Label>
+                        <Input
+                          id="smtp-from-email"
+                          type="email"
+                          value={smtpFromEmail}
+                          onChange={(e) => setSmtpFromEmail(e.target.value)}
+                          placeholder="noreply@youracademy.com"
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="smtp-from-name">From Name</Label>
+                        <Input
+                          id="smtp-from-name"
+                          value={smtpFromName}
+                          onChange={(e) => setSmtpFromName(e.target.value)}
+                          placeholder={academyName || "Your Academy Name"}
+                          className="mt-1"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <Button

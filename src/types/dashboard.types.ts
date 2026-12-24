@@ -110,6 +110,15 @@ export interface InstructorAcademySettings {
     facebookUrl?: string;
     youtubeUrl?: string;
   };
+  customSmtp?: {
+    enabled?: boolean;
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    user?: string;
+    fromEmail?: string;
+    fromName?: string;
+  };
 }
 
 export interface InstructorCourseRecord {
