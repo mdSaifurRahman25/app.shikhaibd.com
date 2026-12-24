@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Loader2,
   Download,
-  Mail,
   ShieldCheck,
   ArrowRight,
   Clock,
@@ -33,7 +32,6 @@ function PaymentSuccessContent() {
   const [loading, setLoading] = useState(Boolean(tranId));
   const [polling, setPolling] = useState(isPendingParam);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const [sendingEmail, setSendingEmail] = useState(false);
 
   useEffect(() => {
     if (!tranId) return;
@@ -146,26 +144,6 @@ function PaymentSuccessContent() {
     }
   };
 
-  const handleResendInvoiceEmail = async () => {
-    if (!activeTranId) return;
-    setSendingEmail(true);
-    try {
-      const res = await api.post<{ sentTo: string; academyName: string }>(
-        `/payments/${encodeURIComponent(activeTranId)}/resend-invoice`
-      );
-      toast.success(
-        res.message ||
-          `Invoice PDF emailed to ${res.data?.sentTo || "your email"}.`
-      );
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to email invoice PDF."
-      );
-    } finally {
-      setSendingEmail(false);
-    }
-  };
-
   return (
     <div className="relative flex min-h-screen flex-col bg-black text-white">
       <SoftBackdrop />
@@ -262,7 +240,7 @@ function PaymentSuccessContent() {
 
           {canDownloadInvoice && receipt?.studentEmail && (
             <p className="mt-4 text-xs text-zinc-400">
-              A PDF copy of this invoice has also been emailed to{" "}
+              An official invoice copy has also been emailed to{" "}
               <span className="font-medium text-zinc-200">
                 {receipt.studentEmail}
               </span>
@@ -270,7 +248,7 @@ function PaymentSuccessContent() {
             </p>
           )}
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center print:hidden">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center print:hidden">
             <Link
               href={isSubscription ? "/dashboard/instructor" : "/dashboard/student"}
               className={cn(buttonVariants({ variant: "animated" }), "gap-2")}
@@ -291,20 +269,6 @@ function PaymentSuccessContent() {
                 <Download className="h-4 w-4" />
               )}
               Download PDF Invoice
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!canDownloadInvoice || sendingEmail}
-              onClick={() => void handleResendInvoiceEmail()}
-              className="gap-2"
-            >
-              {sendingEmail ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Mail className="h-4 w-4" />
-              )}
-              Email Invoice PDF
             </Button>
           </div>
         </Card>
