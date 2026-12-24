@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import type { AuthUser } from "@/types/auth.types";
 
@@ -34,6 +35,8 @@ function GoogleCallbackContent() {
         const role = res.data?.user?.role || "student";
         router.replace(getDashboardPathByRole(role));
       } catch (err) {
+        // Clear Better Auth session if the backend rejected the Google login (e.g. email/password account conflict)
+        void authClient.signOut().catch(() => {});
         if (!active) return;
         setError(
           err instanceof Error
