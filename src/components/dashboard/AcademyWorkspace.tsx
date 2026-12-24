@@ -1295,72 +1295,94 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   publish your first batch!
                 </Card>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {data.courses.map((course) => {
                     const isUnlimited = Boolean(
                       course.isUnlimitedSeats || course.seatLimit <= 0
                     );
                     return (
-                      <Card key={course._id} className="p-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Badge
-                                variant={
-                                  course.isPublished ? "success" : "warning"
-                                }
-                              >
-                                {course.isPublished ? "Published" : "Draft"}
-                              </Badge>
-                              <Badge variant="default">{course.category}</Badge>
+                      <Card
+                        key={course._id}
+                        className="flex flex-col overflow-hidden p-0 transition hover:border-indigo-500/40"
+                      >
+                        {/* Course Thumbnail */}
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-900">
+                          {course.thumbnail ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={course.thumbnail}
+                              alt={course.title}
+                              className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-zinc-600">
+                              <ImageIcon className="h-10 w-10" />
                             </div>
-                            <h3 className="mt-2 truncate text-base font-semibold">
-                              {course.title}
-                            </h3>
-                            <p className="mt-1 text-xs text-zinc-400">
-                              ৳{course.price.toLocaleString("en-BD")} •{" "}
-                              {isUnlimited
-                                ? `${course.enrolledCount} enrolled (Unlimited seats)`
-                                : `${course.enrolledCount}/${course.seatLimit} seats`}
-                            </p>
+                          )}
+                          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                            <Badge
+                              variant={
+                                course.isPublished ? "success" : "warning"
+                              }
+                            >
+                              {course.isPublished ? "Published" : "Draft"}
+                            </Badge>
+                            <Badge variant="default">{course.category}</Badge>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => startEditCourse(course)}
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            Edit
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => void handleTogglePublish(course)}
-                          >
-                            {course.isPublished ? "Unpublish" : "Publish"}
-                          </Button>
-                          <Link
-                            href={`/courses/${course.slug}`}
-                            className={cn(
-                              buttonVariants({ variant: "ghost", size: "sm" })
-                            )}
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Preview
-                          </Link>
-                          {isOwner && (
+                        {/* Card Content */}
+                        <div className="flex flex-1 flex-col p-4">
+                          <h3 className="line-clamp-2 text-base font-semibold text-white">
+                            {course.title}
+                          </h3>
+                          <p className="mt-1.5 text-xs font-medium text-cyan-300">
+                            ৳{course.price.toLocaleString("en-BD")}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-zinc-400">
+                            {isUnlimited
+                              ? `${course.enrolledCount} enrolled • Unlimited seats`
+                              : `${course.enrolledCount}/${course.seatLimit} seats filled`}
+                          </p>
+
+                          <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5 mt-4">
                             <Button
                               size="sm"
-                              variant="ghost"
-                              onClick={() => void handleDeleteCourse(course._id)}
-                              className="ml-auto text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                              variant="outline"
+                              onClick={() => startEditCourse(course)}
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Edit3 className="h-3.5 w-3.5" />
+                              Edit
                             </Button>
-                          )}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void handleTogglePublish(course)}
+                            >
+                              {course.isPublished ? "Unpublish" : "Publish"}
+                            </Button>
+                            <Link
+                              href={`/courses/${course.slug}`}
+                              className={cn(
+                                buttonVariants({ variant: "ghost", size: "sm" })
+                              )}
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              Preview
+                            </Link>
+                            {isOwner && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  void handleDeleteCourse(course._id)
+                                }
+                                className="ml-auto text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </Card>
                     );
