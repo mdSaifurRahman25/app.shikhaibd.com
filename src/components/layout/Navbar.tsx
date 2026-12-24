@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, LayoutDashboard, LogOut, GraduationCap } from "lucide-react";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,6 +19,7 @@ const TENANT_NAV_LINKS = [
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { isTenant, brand, displayName } = useTenantBrand();
@@ -70,16 +71,26 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex">
-          {navLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-[#57534E] transition hover:text-[#16181D]"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-1.5 md:flex">
+          {navLinks.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200",
+                  isActive
+                    ? "bg-[#E7F3EC] font-semibold text-[#166534]"
+                    : "text-[#57534E] hover:bg-[#EFECE6] hover:text-[#16181D]"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Desktop Auth Actions */}
