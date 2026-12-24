@@ -1,19 +1,34 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  Eye,
+  EyeOff,
+  GraduationCap,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { detectTenantHost, type TenantHostInfo } from "@/lib/tenant";
 
 const WEBSITE_URL =
   process.env.NEXT_PUBLIC_WEBSITE_URL || "https://shikhaibd.com";
 
+interface TenantMeta {
+  academyName?: string;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
+
+  const [tenant, setTenant] = useState<TenantHostInfo>({ isTenant: false });
+  const [tenantMeta, setTenantMeta] = useState<TenantMeta | null>(null);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,6 +38,30 @@ export default function RegisterPage() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const info = detectTenantHost();
+    setTenant(info);
+    if (!info.isTenant) return;
+
+    const endpoint = info.tenantSlug
+      ? `/courses/academy/${encodeURIComponent(info.tenantSlug)}`
+      : info.tenantHost
+        ? `/tenants/resolve?host=${encodeURIComponent(info.tenantHost)}`
+        : null;
+
+    if (!endpoint) return;
+    api
+      .get<{ academy?: TenantMeta }>(endpoint)
+      .then((res) => {
+        if (res.data?.academy) {
+          setTenantMeta(res.data.academy);
+        }
+      })
+      .catch(() => {
+        // Fallback silently
+      });
+  }, []);
 
   const passwordRules = [
     { label: "At least 8 characters", ok: password.length >= 8 },
@@ -58,7 +97,9 @@ export default function RegisterPage() {
           email: email.trim(),
           phone: phone.trim(),
           password,
-          role: "instructor",
+          role: tenant.isTenant ? "student" : "instructor",
+          tenantSlug: tenant.tenantSlug,
+          tenantHost: tenant.tenantHost,
         }
       );
 
@@ -76,35 +117,53 @@ export default function RegisterPage() {
     }
   };
 
+  const academyTitle =
+    tenantMeta?.academyName ||
+    (tenant.tenantSlug
+      ? `${tenant.tenantSlug.replace(/-/g, " ")} Academy`
+      : "Academy Portal");
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4 py-10 text-white">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
-          <div className="inline-flex justify-center">
-            <Image
-              src="/brand/logo-dark.svg"
-              alt="ShikhaiBD"
-              width={156}
-              height={42}
-              priority
-              className="h-10 w-auto"
-            />
-          </div>
+          {tenant.isTenant ? (
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+          ) : (
+            <div className="inline-flex justify-center">
+              <Image
+                src="/brand/logo-dark.svg"
+                alt="ShikhaiBD"
+                width={156}
+                height={42}
+                priority
+                className="h-10 w-auto"
+              />
+            </div>
+          )}
           <h1 className="mt-4 text-2xl font-bold tracking-tight">
-            Create your account
+            {tenant.isTenant ? "Create Student Account" : "Create your account"}
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
-            Launch your branded academy, courses &amp; student portal in minutes
+            {tenant.isTenant
+              ? `Join ${academyTitle} to enroll in courses and access lessons`
+              : "Launch your branded academy, courses & student portal in minutes"}
           </p>
         </div>
 
-        <GoogleAuthButton label="Sign up with Google" />
+        {!tenant.isTenant && (
+          <>
+            <GoogleAuthButton label="Sign up with Google" />
 
-        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
-          <div className="h-px flex-1 bg-white/10" />
-          <span>OR</span>
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
+            <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
+              <div className="h-px flex-1 bg-white/10" />
+              <span>OR</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -251,7 +310,11 @@ export default function RegisterPage() {
             disabled={submitting || !isPasswordStrong || !acceptedTerms}
             className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Creating account..." : "Create Account"}
+            {submitting
+              ? "Creating account..."
+              : tenant.isTenant
+                ? "Create Student Account"
+                : "Create Account"}
           </button>
         </form>
 
@@ -266,13 +329,23 @@ export default function RegisterPage() {
         </p>
 
         <div className="mt-5 border-t border-white/10 pt-4 text-center">
-          <a
-            href={WEBSITE_URL}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Website (shikhaibd.com)
-          </a>
+          {tenant.isTenant ? (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Academy Storefront
+            </Link>
+          ) : (
+            <a
+              href={WEBSITE_URL}
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Website (shikhaibd.com)
+            </a>
+          )}
         </div>
       </div>
     </main>

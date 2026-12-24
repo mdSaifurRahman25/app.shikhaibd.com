@@ -12,6 +12,7 @@ import {
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { detectTenantHost } from "@/lib/tenant";
 import type {
   AuthUser,
   LoginPayload,
@@ -30,19 +31,37 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export const getDashboardPathByRole = (role: UserRole): string => {
+export const getDashboardPathByRole = (
+  role: UserRole,
+  options?: { isTenant?: boolean }
+): string => {
+  const isTenant = options?.isTenant ?? detectTenantHost().isTenant;
+
+  if (isTenant) {
+    switch (role) {
+      case "instructor":
+      case "admin":
+        return "/studio";
+      case "moderator":
+      case "support":
+        return "/desk";
+      case "student":
+      default:
+        return "/portal";
+    }
+  }
+
   switch (role) {
     case "admin":
-      return "/dashboard/admin";
+      return "/admin";
     case "instructor":
-      return "/dashboard/instructor";
+      return "/dashboard";
     case "moderator":
-      return "/dashboard/moderator";
     case "support":
-      return "/dashboard/support-desk";
+      return "/desk";
     case "student":
     default:
-      return "/dashboard/student";
+      return "/portal";
   }
 };
 

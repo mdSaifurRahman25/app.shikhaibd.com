@@ -1,21 +1,31 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, GraduationCap } from "lucide-react";
 import toast from "react-hot-toast";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { detectTenantHost, type TenantHostInfo } from "@/lib/tenant";
+import { api } from "@/lib/api";
 
 const WEBSITE_URL =
   process.env.NEXT_PUBLIC_WEBSITE_URL || "https://shikhaibd.com";
+
+interface TenantMeta {
+  academyName?: string;
+  academySlug?: string;
+}
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
+
+  const [tenant, setTenant] = useState<TenantHostInfo>({ isTenant: false });
+  const [tenantMeta, setTenantMeta] = useState<TenantMeta | null>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,18 +35,47 @@ function LoginFormContent() {
 
   const redirectTo = searchParams.get("redirect");
 
+  useEffect(() => {
+    const info = detectTenantHost();
+    setTenant(info);
+    if (!info.isTenant) return;
+
+    const endpoint = info.tenantSlug
+      ? `/courses/academy/${encodeURIComponent(info.tenantSlug)}`
+      : info.tenantHost
+        ? `/tenants/resolve?host=${encodeURIComponent(info.tenantHost)}`
+        : null;
+
+    if (!endpoint) return;
+    api
+      .get<{ academy?: TenantMeta }>(endpoint)
+      .then((res) => {
+        if (res.data?.academy) {
+          setTenantMeta(res.data.academy);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to slug display
+      });
+  }, []);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNeedsVerify(false);
     setSubmitting(true);
 
     try {
-      const user = await login({ email, password });
+      const user = await login({
+        email,
+        password,
+        tenantSlug: tenant.tenantSlug,
+        tenantHost: tenant.tenantHost,
+      });
       toast.success(`Welcome back, ${user.name}!`);
       const target =
         redirectTo && redirectTo.startsWith("/")
           ? redirectTo
-          : getDashboardPathByRole(user.role);
+          : getDashboardPathByRole(user.role, { isTenant: tenant.isTenant });
       router.replace(target);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Login failed";
@@ -49,35 +88,53 @@ function LoginFormContent() {
     }
   };
 
+  const academyTitle =
+    tenantMeta?.academyName ||
+    (tenant.tenantSlug
+      ? `${tenant.tenantSlug.replace(/-/g, " ")} Academy`
+      : "Academy Portal");
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
-          <div className="inline-flex justify-center">
-            <Image
-              src="/brand/logo-dark.svg"
-              alt="ShikhaiBD"
-              width={156}
-              height={42}
-              priority
-              className="h-10 w-auto"
-            />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">
-            Sign in to your account
+          {tenant.isTenant ? (
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+          ) : (
+            <div className="inline-flex justify-center">
+              <Image
+                src="/brand/logo-dark.svg"
+                alt="ShikhaiBD"
+                width={156}
+                height={42}
+                priority
+                className="h-10 w-auto"
+              />
+            </div>
+          )}
+          <h1 className="mt-4 text-2xl font-bold tracking-tight capitalize">
+            {tenant.isTenant ? `Sign in to ${academyTitle}` : "Sign in to your account"}
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
-            Access your ShikhaiBD workspace &amp; academy dashboard
+            {tenant.isTenant
+              ? "Unified login for Students, Teachers & Academy Staff"
+              : "Access your ShikhaiBD workspace & academy dashboard"}
           </p>
         </div>
 
-        <GoogleAuthButton redirectTo={redirectTo || undefined} />
+        {!tenant.isTenant && (
+          <>
+            <GoogleAuthButton redirectTo={redirectTo || undefined} />
 
-        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
-          <div className="h-px flex-1 bg-white/10" />
-          <span>OR</span>
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
+            <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
+              <div className="h-px flex-1 bg-white/10" />
+              <span>OR</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+          </>
+        )}
 
         {needsVerify && email && (
           <div className="mb-4 text-center text-xs">
@@ -164,18 +221,28 @@ function LoginFormContent() {
             href="/register"
             className="font-medium text-indigo-400 hover:text-indigo-300"
           >
-            Create an account
+            {tenant.isTenant ? "Create a student account" : "Create an account"}
           </Link>
         </p>
 
         <div className="mt-5 border-t border-white/10 pt-4 text-center">
-          <a
-            href={WEBSITE_URL}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Website (shikhaibd.com)
-          </a>
+          {tenant.isTenant ? (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Academy Storefront
+            </Link>
+          ) : (
+            <a
+              href={WEBSITE_URL}
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Website (shikhaibd.com)
+            </a>
+          )}
         </div>
       </div>
     </main>

@@ -26,6 +26,8 @@ export interface AuthUser {
 export interface LoginPayload {
   email: string;
   password: string;
+  tenantSlug?: string;
+  tenantHost?: string;
 }
 
 export interface RegisterPayload {
@@ -36,6 +38,8 @@ export interface RegisterPayload {
   role?: "student" | "instructor";
   academyName?: string;
   academySlug?: string;
+  tenantSlug?: string;
+  tenantHost?: string;
 }
 
 export interface ResetPasswordPayload {

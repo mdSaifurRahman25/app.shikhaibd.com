@@ -1,23 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Menu, X, LayoutDashboard, LogOut } from "lucide-react";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { detectTenantHost } from "@/lib/tenant";
 
-const NAV_LINKS = [
+const PLATFORM_NAV_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/academy/jahangirkabir", label: "Demo Academy" },
-  { href: "/register?role=instructor", label: "For Teachers" },
 ];
 
+const TENANT_NAV_LINKS = [{ href: "/", label: "Courses" }];
+
 export default function Navbar() {
+  const router = useRouter();
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isTenant, setIsTenant] = useState(false);
+
+  useEffect(() => {
+    setIsTenant(detectTenantHost().isTenant);
+  }, []);
+
+  const navLinks = isTenant ? TENANT_NAV_LINKS : PLATFORM_NAV_LINKS;
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/login");
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-md">
@@ -35,7 +50,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -51,7 +66,7 @@ export default function Navbar() {
           {user ? (
             <>
               <Link
-                href={getDashboardPathByRole(user.role)}
+                href={getDashboardPathByRole(user.role, { isTenant })}
                 className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
               >
                 <LayoutDashboard className="h-4 w-4" />
@@ -59,7 +74,7 @@ export default function Navbar() {
               </Link>
               <button
                 type="button"
-                onClick={() => void logout()}
+                onClick={() => void handleLogout()}
                 className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
               >
                 <LogOut className="h-4 w-4" />
@@ -78,7 +93,7 @@ export default function Navbar() {
                 href="/register"
                 className={cn(buttonVariants({ variant: "animated", size: "sm" }))}
               >
-                Launch Academy
+                {isTenant ? "Join Academy" : "Get Started"}
               </Link>
             </>
           )}
@@ -99,7 +114,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="border-t border-white/10 bg-black/95 px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-2">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -115,17 +130,17 @@ export default function Navbar() {
             {user ? (
               <>
                 <Link
-                  href={getDashboardPathByRole(user.role)}
+                  href={getDashboardPathByRole(user.role, { isTenant })}
                   onClick={() => setMobileOpen(false)}
                   className={cn(buttonVariants({ variant: "default" }), "w-full")}
                 >
-                  Go to Dashboard ({user.role})
+                  Go to Workspace
                 </Link>
                 <button
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    void logout();
+                    void handleLogout();
                   }}
                   className={cn(buttonVariants({ variant: "outline" }), "w-full")}
                 >
@@ -146,7 +161,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className={cn(buttonVariants({ variant: "animated" }), "w-full")}
                 >
-                  Launch Your Academy
+                  {isTenant ? "Join Academy" : "Get Started"}
                 </Link>
               </>
             )}
