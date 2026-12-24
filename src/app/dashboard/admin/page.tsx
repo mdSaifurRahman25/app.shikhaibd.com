@@ -31,6 +31,7 @@ import {
   ShieldAlert,
   Sparkles,
   TrendingUp,
+  User as UserIcon,
   UserCheck,
   UserPlus,
   Users,
@@ -50,6 +51,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
+import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type {
@@ -76,7 +78,8 @@ type AdminSection =
   | "payments"
   | "enrollments"
   | "users"
-  | "support";
+  | "support"
+  | "profile";
 
 type UserFilterOption = "all" | "platform_team" | "academies" | "academy_staff";
 type PaymentOwnerFilter = "all" | "platform" | "tenant";
@@ -89,6 +92,7 @@ const VALID_SECTIONS = new Set<AdminSection>([
   "enrollments",
   "users",
   "support",
+  "profile",
 ]);
 
 const DATE_RANGE_OPTIONS: Array<{ id: AdminDateRange; label: string }> = [
@@ -387,10 +391,6 @@ function AdminDashboardContent() {
     enrollmentAcademyFilter,
   ]);
 
-  const openTicketCount =
-    dashboard?.platformTeam.openSupportTickets ??
-    tickets.filter((t) => t.status !== "Resolved").length;
-
   const navItems: WorkspaceNavItem[] = [
     {
       id: "overview",
@@ -401,7 +401,6 @@ function AdminDashboardContent() {
       id: "businesses",
       label: "Businesses",
       icon: <Building2 className="h-4 w-4" />,
-      badge: dashboard?.ecosystem.totalBusinesses ?? 0,
     },
     {
       id: "payouts",
@@ -412,25 +411,26 @@ function AdminDashboardContent() {
       id: "payments",
       label: "Payments",
       icon: <CreditCard className="h-4 w-4" />,
-      badge: dashboard?.recentPayments.length ?? 0,
     },
     {
       id: "enrollments",
       label: "Enrollments",
       icon: <GraduationCap className="h-4 w-4" />,
-      badge: dashboard?.ecosystem.totalEnrollments ?? 0,
     },
     {
       id: "users",
       label: "Users & Roles",
       icon: <Users className="h-4 w-4" />,
-      badge: users.length,
     },
     {
       id: "support",
       label: "Support Desk",
       icon: <LifeBuoy className="h-4 w-4" />,
-      badge: openTicketCount > 0 ? openTicketCount : undefined,
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      icon: <UserIcon className="h-4 w-4" />,
     },
   ];
 
@@ -444,6 +444,7 @@ function AdminDashboardContent() {
       navItems={navItems}
       activeId={activeSection}
       onSelect={(id) => setSection(id as AdminSection)}
+      onOpenProfile={() => setSection("profile")}
       headerActions={
         <Button
           type="button"
@@ -1518,6 +1519,19 @@ function AdminDashboardContent() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ==================== PROFILE SECTION ==================== */}
+        {activeSection === "profile" && (
+          <div className="space-y-5">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">My Profile</h1>
+              <p className="mt-1 text-sm text-zinc-400">
+                Manage your Super Admin / Platform Staff profile information.
+              </p>
+            </div>
+            <ProfileEditorCard />
           </div>
         )}
       </div>

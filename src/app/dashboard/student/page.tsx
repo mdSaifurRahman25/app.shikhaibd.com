@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   PlayCircle,
   Receipt,
+  User as UserIcon,
   XCircle,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -118,6 +119,16 @@ function StudentDashboardContent() {
             >
               <LifeBuoy className="h-4 w-4" />
               Help &amp; Support
+            </Link>
+            <Link
+              href="/profile"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "gap-1.5"
+              )}
+            >
+              <UserIcon className="h-4 w-4" />
+              Profile
             </Link>
           </div>
         </div>

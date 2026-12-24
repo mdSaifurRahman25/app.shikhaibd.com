@@ -702,13 +702,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "courses",
       label: "Courses",
       icon: <BookOpen className="h-4 w-4" />,
-      badge: data?.courses.length ?? 0,
     },
     {
       id: "students",
       label: "Students",
       icon: <Users className="h-4 w-4" />,
-      badge: data?.enrollments.length ?? 0,
     },
     ...(isOwner
       ? [
@@ -716,7 +714,6 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "team",
             label: "Team",
             icon: <ShieldCheck className="h-4 w-4" />,
-            badge: team.length,
           },
           {
             id: "billing",
@@ -728,14 +725,18 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             label: "Academy & Domain",
             icon: <Globe className="h-4 w-4" />,
           },
-          {
-            id: "support",
-            label: "Support",
-            icon: <HelpCircle className="h-4 w-4" />,
-            badge: tickets.length,
-          },
         ]
       : []),
+    {
+      id: "support",
+      label: "Support",
+      icon: <HelpCircle className="h-4 w-4" />,
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      icon: <UserIcon className="h-4 w-4" />,
+    },
   ];
 
   const headerActions = (
