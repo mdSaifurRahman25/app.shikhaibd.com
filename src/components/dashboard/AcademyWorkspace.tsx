@@ -714,6 +714,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "team",
             label: "Team",
             icon: <ShieldCheck className="h-4 w-4" />,
+            dividerBefore: true,
           },
           {
             id: "billing",
@@ -731,11 +732,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "support",
       label: "Support",
       icon: <HelpCircle className="h-4 w-4" />,
+      dividerBefore: !isOwner,
     },
     {
       id: "profile",
       label: "Profile",
       icon: <UserIcon className="h-4 w-4" />,
+      dividerBefore: true,
     },
   ];
 

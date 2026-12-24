@@ -411,6 +411,7 @@ function AdminDashboardContent() {
       id: "payments",
       label: "Payments",
       icon: <CreditCard className="h-4 w-4" />,
+      dividerBefore: true,
     },
     {
       id: "enrollments",
@@ -431,6 +432,7 @@ function AdminDashboardContent() {
       id: "profile",
       label: "Profile",
       icon: <UserIcon className="h-4 w-4" />,
+      dividerBefore: true,
     },
   ];
 
@@ -451,7 +453,11 @@ function AdminDashboardContent() {
           variant="outline"
           size="sm"
           disabled={loading || refreshingRange}
-          onClick={() => void loadAll(range, false)}
+          onClick={() => {
+            void loadAll(range, false).then(() => {
+              toast.success("Dashboard data refreshed.");
+            });
+          }}
           className="gap-1.5"
         >
           <RefreshCw
@@ -519,7 +525,7 @@ function AdminDashboardContent() {
                 </button>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Super Admins</span>
                     <Shield className="h-4 w-4 text-rose-400" />
@@ -532,7 +538,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Platform Moderators</span>
                     <UserCheck className="h-4 w-4 text-indigo-400" />
@@ -545,7 +551,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Support Staff</span>
                     <LifeBuoy className="h-4 w-4 text-cyan-400" />
@@ -607,7 +613,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Academy Team / Teachers</span>
                     <Users className="h-4 w-4 text-violet-400" />
@@ -620,7 +626,7 @@ function AdminDashboardContent() {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Total Students</span>
                     <GraduationCap className="h-4 w-4 text-cyan-400" />
@@ -803,7 +809,7 @@ function AdminDashboardContent() {
                   </button>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-5 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>SaaS Subscription Revenue ({activeRangeLabel})</span>
                     <Building2 className="h-4 w-4 text-indigo-400" />
@@ -876,7 +882,7 @@ function AdminDashboardContent() {
                     </tr>
                   ) : (
                     dashboard.businesses.map((biz) => (
-                      <tr key={biz._id} className="hover:bg-white/[0.02]">
+                      <tr key={biz._id} className="transition-colors hover:bg-indigo-500/[0.06]">
                         <td className="px-4 py-3">
                           <p className="font-semibold text-white">
                             {biz.academyName}
@@ -1059,7 +1065,7 @@ function AdminDashboardContent() {
                     filteredPayments.map((p) => {
                       const isTenantDirect = p.gatewayOwner === "tenant";
                       return (
-                        <tr key={p._id} className="hover:bg-white/[0.02]">
+                        <tr key={p._id} className="transition-colors hover:bg-indigo-500/[0.06]">
                           <td className="px-4 py-3 font-mono text-xs text-zinc-200">
                             {p.transactionId}
                           </td>
@@ -1196,7 +1202,7 @@ function AdminDashboardContent() {
                     </tr>
                   ) : (
                     filteredEnrollments.map((enr) => (
-                      <tr key={enr._id} className="hover:bg-white/[0.02]">
+                      <tr key={enr._id} className="transition-colors hover:bg-indigo-500/[0.06]">
                         <td className="px-4 py-3">
                           <span className="font-semibold text-cyan-300">
                             {enr.instructorId?.academyName ||
@@ -1320,7 +1326,7 @@ function AdminDashboardContent() {
                           : null;
 
                       return (
-                        <tr key={u._id} className="hover:bg-white/[0.02]">
+                        <tr key={u._id} className="transition-colors hover:bg-indigo-500/[0.06]">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               <p className="font-medium text-white">{u.name}</p>
@@ -1450,7 +1456,7 @@ function AdminDashboardContent() {
             ) : (
               <div className="space-y-4">
                 {tickets.map((t) => (
-                  <Card key={t._id} className="p-5">
+                  <Card key={t._id} className="p-5 hover:-translate-y-0.5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold text-white">{t.subject}</p>

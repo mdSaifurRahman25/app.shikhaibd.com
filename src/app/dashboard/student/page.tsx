@@ -158,7 +158,7 @@ function StudentDashboardContent() {
           <>
             {/* 4 Real Database Stats */}
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="p-5">
+              <Card className="p-5 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
                   <span>Enrolled Courses</span>
                   <BookOpen className="h-4 w-4 text-indigo-400" />
@@ -171,7 +171,7 @@ function StudentDashboardContent() {
                 </p>
               </Card>
 
-              <Card className="p-5">
+              <Card className="p-5 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
                   <span>Completed</span>
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -184,7 +184,7 @@ function StudentDashboardContent() {
                 </p>
               </Card>
 
-              <Card className="p-5">
+              <Card className="p-5 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
                   <span>Pending Checkout</span>
                   <Clock className="h-4 w-4 text-amber-400" />
@@ -197,7 +197,7 @@ function StudentDashboardContent() {
                 </p>
               </Card>
 
-              <Card className="p-5">
+              <Card className="p-5 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
                   <span>Total Paid (BDT)</span>
                   <CreditCard className="h-4 w-4 text-cyan-400" />
