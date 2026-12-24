@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
+import { detectTenantHost } from "@/lib/tenant";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -23,9 +24,14 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
 
     try {
+      const tenant = detectTenantHost();
       const res = await api.post<{ message: string }>(
         "/auth/forgot-password",
-        { email: email.trim() }
+        {
+          email: email.trim(),
+          tenantSlug: tenant.tenantSlug,
+          tenantHost: tenant.tenantHost,
+        }
       );
       setInfo(res.message);
       toast.success("Password reset OTP sent! Please check your email.");
@@ -45,10 +51,13 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
 
     try {
+      const tenant = detectTenantHost();
       await api.post("/auth/reset-password", {
         email: email.trim(),
         otp: otp.trim(),
         newPassword,
+        tenantSlug: tenant.tenantSlug,
+        tenantHost: tenant.tenantHost,
       });
       toast.success("Password reset successfully! You can sign in now.");
       router.replace("/login");

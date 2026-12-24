@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, MailCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
+import { detectTenantHost } from "@/lib/tenant";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import type { AuthUser } from "@/types/auth.types";
 
@@ -36,14 +37,17 @@ function VerifyEmailContent() {
     setError(null);
     setVerifying(true);
     try {
+      const tenant = detectTenantHost();
       const res = await api.post<{ user: AuthUser }>("/auth/verify-email", {
         email: email.trim().toLowerCase(),
         otp: otp.trim(),
+        tenantSlug: tenant.tenantSlug,
+        tenantHost: tenant.tenantHost,
       });
       await refreshUser();
-      toast.success("Email verified successfully! Welcome to ShikhaiBD.");
-      const role = res.data?.user?.role || "instructor";
-      router.replace(getDashboardPathByRole(role));
+      toast.success("Email verified successfully!");
+      const role = res.data?.user?.role || (tenant.isTenant ? "student" : "instructor");
+      router.replace(getDashboardPathByRole(role, { isTenant: tenant.isTenant }));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Verification failed";
       setError(msg);
@@ -58,9 +62,14 @@ function VerifyEmailContent() {
     setError(null);
     setResending(true);
     try {
+      const tenant = detectTenantHost();
       const res = await api.post<{ message: string }>(
         "/auth/resend-verification",
-        { email: email.trim().toLowerCase() }
+        {
+          email: email.trim().toLowerCase(),
+          tenantSlug: tenant.tenantSlug,
+          tenantHost: tenant.tenantHost,
+        }
       );
       const msg =
         res.message || "A new 6-digit verification code has been sent to your email.";
