@@ -109,14 +109,21 @@ export default function WorkspaceShell({
       {/* Desktop Sidebar */}
       <aside className="sticky top-0 z-30 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-black/80 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
-          <Image
-            src="/brand/logo-dark.svg"
-            alt="ShikhaiBD"
-            width={132}
-            height={36}
-            priority
-            className="h-8 w-auto"
-          />
+          <button
+            type="button"
+            onClick={() => (onSelect ? onSelect("overview") : router.push("/dashboard"))}
+            className="flex items-center focus:outline-none"
+            aria-label="Go to workspace overview"
+          >
+            <Image
+              src="/brand/logo-dark.svg"
+              alt="ShikhaiBD"
+              width={132}
+              height={36}
+              priority
+              className="h-8 w-auto"
+            />
+          </button>
         </div>
 
         <div className="border-b border-white/10 px-4 py-3">

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
+import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import { detectTenantHost, type TenantHostInfo } from "@/lib/tenant";
 
@@ -26,9 +27,18 @@ interface TenantMeta {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { user, isLoading } = useAuth();
 
   const [tenant, setTenant] = useState<TenantHostInfo>({ isTenant: false });
   const [tenantMeta, setTenantMeta] = useState<TenantMeta | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace(
+        getDashboardPathByRole(user.role, { isTenant: tenant.isTenant })
+      );
+    }
+  }, [isLoading, user, tenant.isTenant, router]);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

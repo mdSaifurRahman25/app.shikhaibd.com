@@ -22,7 +22,7 @@ interface TenantMeta {
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login } = useAuth();
+  const { user, isLoading, login } = useAuth();
 
   const [tenant, setTenant] = useState<TenantHostInfo>({ isTenant: false });
   const [tenantMeta, setTenantMeta] = useState<TenantMeta | null>(null);
@@ -34,6 +34,16 @@ function LoginFormContent() {
   const [submitting, setSubmitting] = useState(false);
 
   const redirectTo = searchParams.get("redirect");
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      const target =
+        redirectTo && redirectTo.startsWith("/")
+          ? redirectTo
+          : getDashboardPathByRole(user.role, { isTenant: tenant.isTenant });
+      router.replace(target);
+    }
+  }, [isLoading, user, redirectTo, tenant.isTenant, router]);
 
   useEffect(() => {
     const info = detectTenantHost();

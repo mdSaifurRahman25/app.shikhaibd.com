@@ -17,6 +17,7 @@ import {
   Loader2,
   Plus,
   Save,
+  Send,
   ShieldCheck,
   Trash2,
   UserPlus,
@@ -36,6 +37,7 @@ import { api } from "@/lib/api";
 import type {
   InstructorCourseRecord,
   InstructorDashboardData,
+  SupportTicketItem,
 } from "@/types/dashboard.types";
 
 type ActiveTab =
@@ -44,7 +46,8 @@ type ActiveTab =
   | "students"
   | "team"
   | "billing"
-  | "settings";
+  | "settings"
+  | "support";
 
 interface TeamMemberRecord {
   _id: string;
@@ -114,6 +117,15 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [whatsapp, setWhatsapp] = useState("");
   const [savingAcademy, setSavingAcademy] = useState(false);
 
+  // Support Tickets state (Owner only)
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [ticketSubject, setTicketSubject] = useState("");
+  const [ticketCategory, setTicketCategory] =
+    useState<SupportTicketItem["category"]>("general");
+  const [ticketMessage, setTicketMessage] = useState("");
+  const [submittingTicket, setSubmittingTicket] = useState(false);
+
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
@@ -155,12 +167,48 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   }, [isOwner]);
 
+  const loadTickets = useCallback(async () => {
+    if (!isOwner) return;
+    setTicketsLoading(true);
+    try {
+      const res = await api.get<SupportTicketItem[]>("/support/my");
+      setTickets(res.data ?? []);
+    } catch {
+      // Ignore quietly on background load
+    } finally {
+      setTicketsLoading(false);
+    }
+  }, [isOwner]);
+
   useEffect(() => {
     void loadDashboard();
     if (isOwner) {
       void loadTeam();
+      void loadTickets();
     }
-  }, [loadDashboard, loadTeam, isOwner]);
+  }, [loadDashboard, loadTeam, loadTickets, isOwner]);
+
+  const handleSubmitTicket = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmittingTicket(true);
+    try {
+      await api.post("/support", {
+        subject: ticketSubject.trim(),
+        category: ticketCategory,
+        message: ticketMessage.trim(),
+      });
+      setTicketSubject("");
+      setTicketMessage("");
+      toast.success("Support ticket submitted! Our team will reply shortly.");
+      await loadTickets();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not submit support ticket."
+      );
+    } finally {
+      setSubmittingTicket(false);
+    }
+  };
 
   const startCreateCourse = () => {
     setEditingCourseId(null);
@@ -420,7 +468,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "support",
             label: "Support",
             icon: <HelpCircle className="h-4 w-4" />,
-            href: "/dashboard/support",
+            badge: tickets.length,
           },
         ]
       : []),
@@ -1338,6 +1386,131 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </Button>
               </form>
             </Card>
+          )}
+
+          {/* TAB: SUPPORT TICKETS (OWNER ONLY - EMBEDDED IN SIDEBAR WORKSPACE) */}
+          {isOwner && tab === "support" && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold">Help &amp; Support</h2>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Need help with billing, custom domains, or academy setup? Open
+                  a ticket below.
+                </p>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-5">
+                <Card className="p-6 lg:col-span-2">
+                  <h3 className="mb-4 text-base font-semibold">
+                    Open a New Ticket
+                  </h3>
+                  <form onSubmit={handleSubmitTicket} className="space-y-4">
+                    <div>
+                      <Label htmlFor="sup-subject">Subject</Label>
+                      <Input
+                        id="sup-subject"
+                        required
+                        minLength={4}
+                        value={ticketSubject}
+                        onChange={(e) => setTicketSubject(e.target.value)}
+                        placeholder="e.g. Custom domain DNS verification"
+                        className="mt-1.5"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sup-cat">Category</Label>
+                      <select
+                        id="sup-cat"
+                        value={ticketCategory}
+                        onChange={(e) =>
+                          setTicketCategory(
+                            e.target.value as SupportTicketItem["category"]
+                          )
+                        }
+                        className="mt-1.5 h-10 w-full rounded-xl border border-white/15 bg-black/60 px-3 text-sm text-white outline-none focus:border-indigo-500"
+                      >
+                        <option value="general">General Support</option>
+                        <option value="billing">Billing &amp; Plan</option>
+                        <option value="technical">Technical &amp; Domain</option>
+                        <option value="course">Courses &amp; Students</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sup-msg">Message</Label>
+                      <textarea
+                        id="sup-msg"
+                        rows={4}
+                        required
+                        minLength={10}
+                        value={ticketMessage}
+                        onChange={(e) => setTicketMessage(e.target.value)}
+                        placeholder="Describe your question or issue in detail..."
+                        className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="animated"
+                      disabled={submittingTicket}
+                      className="w-full"
+                    >
+                      {submittingTicket ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
+                      Submit Ticket
+                    </Button>
+                  </form>
+                </Card>
+
+                <div className="space-y-4 lg:col-span-3">
+                  <h3 className="text-base font-semibold">
+                    My Support Tickets ({tickets.length})
+                  </h3>
+
+                  {ticketsLoading ? (
+                    <Card className="p-8 text-center text-sm text-zinc-400">
+                      Loading your support tickets...
+                    </Card>
+                  ) : tickets.length === 0 ? (
+                    <Card className="p-8 text-center text-sm text-zinc-400">
+                      You have not submitted any support tickets yet.
+                    </Card>
+                  ) : (
+                    tickets.map((t) => (
+                      <Card key={t._id} className="p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="font-semibold text-white">
+                            {t.subject}
+                          </h4>
+                          <Badge
+                            variant={
+                              t.status === "Resolved"
+                                ? "success"
+                                : t.status === "In Progress"
+                                  ? "cyan"
+                                  : "warning"
+                            }
+                          >
+                            {t.status}
+                          </Badge>
+                        </div>
+                        <p className="mt-2 text-sm text-zinc-300">{t.message}</p>
+                        {t.adminReply && (
+                          <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-emerald-200">
+                            <strong>ShikhaiBD Reply:</strong> {t.adminReply}
+                          </div>
+                        )}
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
           )}
         </>
       )}

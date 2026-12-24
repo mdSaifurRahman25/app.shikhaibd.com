@@ -37,7 +37,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center">
+        <Link
+          href={user ? getDashboardPathByRole(user.role, { isTenant }) : "/"}
+          className="flex items-center"
+        >
           <Image
             src="/brand/logo-dark.svg"
             alt="ShikhaiBD"
