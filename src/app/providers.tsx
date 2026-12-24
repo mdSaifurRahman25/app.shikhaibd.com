@@ -13,17 +13,18 @@ export default function Providers({ children }: { children: ReactNode }) {
         toastOptions={{
           duration: 4000,
           style: {
-            background: "#09090b",
-            color: "#ffffff",
-            border: "1px solid rgba(255,255,255,0.14)",
+            background: "#16181D",
+            color: "#FFFFFF",
+            border: "1px solid rgba(255,255,255,0.12)",
             borderRadius: "12px",
             fontSize: "13px",
+            boxShadow: "0 12px 30px -10px rgba(22, 24, 29, 0.35)",
           },
           success: {
-            iconTheme: { primary: "#10b981", secondary: "#09090b" },
+            iconTheme: { primary: "#22C55E", secondary: "#16181D" },
           },
           error: {
-            iconTheme: { primary: "#f43f5e", secondary: "#09090b" },
+            iconTheme: { primary: "#F43F5E", secondary: "#16181D" },
           },
         }}
       />

@@ -4,8 +4,7 @@ export default function SoftBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      <div className="absolute top-16 left-1/2 h-[28rem] w-[58rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-700/30 via-violet-700/20 to-transparent blur-3xl" />
-      <div className="absolute right-8 bottom-10 h-60 w-96 rounded-full bg-gradient-to-bl from-cyan-600/25 to-transparent blur-3xl" />
+      <div className="absolute -top-24 left-1/2 h-[22rem] w-[50rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-[#1B6B44]/[0.05] via-amber-500/[0.03] to-transparent blur-3xl" />
     </div>
   );
 }

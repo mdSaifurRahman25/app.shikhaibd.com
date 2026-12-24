@@ -8,15 +8,16 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  LayoutDashboard,
   LifeBuoy,
   PlayCircle,
   Receipt,
   User as UserIcon,
   XCircle,
 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import WorkspaceShell, {
+  type WorkspaceNavItem,
+} from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useTenantBrand } from "@/hooks/useTenantBrand";
 import type { StudentDashboardData } from "@/types/dashboard.types";
 import type { EnrollmentStatus } from "@/types/enrollment.types";
 
@@ -45,6 +47,7 @@ const statusBadgeVariant = (status: EnrollmentStatus) => {
 
 function StudentDashboardContent() {
   const { user } = useAuth();
+  const { isTenant, brand, displayName } = useTenantBrand();
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,52 +87,65 @@ function StudentDashboardContent() {
     }
   };
 
-  return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
-      <SoftBackdrop />
-      <Navbar />
+  const navItems: WorkspaceNavItem[] = [
+    {
+      id: "overview",
+      label: "My Learning",
+      icon: <LayoutDashboard className="h-4 w-4" />,
+      href: isTenant ? "/portal" : "/dashboard/student",
+      sectionLabel: "Learn",
+    },
+    {
+      id: "courses",
+      label: "Browse Courses",
+      icon: <BookOpen className="h-4 w-4" />,
+      href: "/courses",
+    },
+    {
+      id: "support",
+      label: "Help & Support",
+      icon: <LifeBuoy className="h-4 w-4" />,
+      href: "/dashboard/support",
+      sectionLabel: "Help & Account",
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      icon: <UserIcon className="h-4 w-4" />,
+      href: "/profile",
+    },
+  ];
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+  return (
+    <WorkspaceShell
+      brandTitle={isTenant ? displayName : "Student Portal"}
+      brandSubtitle="Student Learning Workspace"
+      brandLogoUrl={brand?.logoUrl}
+      isWhiteLabel={isTenant}
+      navItems={navItems}
+      activeId="overview"
+      headerActions={
+        <Link
+          href="/courses"
+          className={buttonVariants({ variant: "default", size: "sm" })}
+        >
+          Browse Courses
+        </Link>
+      }
+    >
+      <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Badge variant="default" className="mb-2">
               Student Dashboard
             </Badge>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome back, {user?.name || "Learner"}
             </h1>
-            <p className="mt-1 text-sm text-zinc-400">
+            <p className="mt-1 text-sm text-[#57534E]">
               Track your enrolled courses, lesson progress, and verified payment
               receipts.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/courses"
-              className={buttonVariants({ variant: "animated", size: "sm" })}
-            >
-              Browse Courses
-            </Link>
-            <Link
-              href="/dashboard/support"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "gap-1.5"
-              )}
-            >
-              <LifeBuoy className="h-4 w-4" />
-              Help &amp; Support
-            </Link>
-            <Link
-              href="/profile"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "gap-1.5"
-              )}
-            >
-              <UserIcon className="h-4 w-4" />
-              Profile
-            </Link>
           </div>
         </div>
 
@@ -373,10 +389,8 @@ function StudentDashboardContent() {
             </section>
           </>
         )}
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
 
@@ -384,7 +398,7 @@ export default function StudentDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
           Loading student dashboard...
         </div>
       }

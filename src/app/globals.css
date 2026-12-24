@@ -1,24 +1,37 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif), "Newsreader", Georgia, serif;
+  --font-mono: var(--font-mono), "Geist Mono", ui-monospace, monospace;
+}
+
 :root {
-  color-scheme: dark;
-  --background: #000000;
-  --foreground: #ffffff;
-  --primary: #6366f1;
-  --accent: #06b6d4;
+  color-scheme: light;
+  --background: #f7f5f0;
+  --foreground: #16181d;
+  --surface: #ffffff;
+  --surface-muted: #f2efe9;
+  --border-warm: #e8e4dc;
+  --sidebar-bg: #16181d;
+  --sidebar-surface: #1f2229;
+  --primary: #1b6b44;
+  --primary-hover: #14532d;
+  --accent-emerald: #22c55e;
+  --accent-terracotta: #b8581e;
 }
 
 html {
   min-height: 100%;
-  background-color: #000000;
+  background-color: #f7f5f0;
   scroll-behavior: smooth;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #f7f5f0;
+  color: #16181d;
 }
 
 button,
@@ -32,7 +45,7 @@ a {
   text-decoration: none;
 }
 
-/* Option A Brand Accent: Indigo -> Violet -> Cyan animated gradient */
+/* Editorial Forest Emerald CTA Accent */
 .move-gradient {
   position: relative;
   overflow: hidden;
@@ -47,15 +60,13 @@ a {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    #6366f1 0%,
-    #818cf8 16.66%,
-    #06b6d4 33.33%,
-    #6366f1 50%,
-    #818cf8 66.66%,
-    #06b6d4 83.33%,
-    #6366f1 100%
+    #1b6b44 0%,
+    #166534 25%,
+    #15803d 50%,
+    #166534 75%,
+    #1b6b44 100%
   );
-  animation: move-gradient 5s linear infinite;
+  animation: move-gradient 6s linear infinite;
   will-change: transform;
 }
 
@@ -68,11 +79,11 @@ a {
   }
 }
 
-/* Smooth Shimmer Skeleton System (Zero Layout Shift) */
+/* Smooth Shimmer Skeleton System (Warm Cream Light Theme) */
 .shimmer-skeleton {
   position: relative;
   overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: #ebe7de;
 }
 
 .shimmer-skeleton::after {
@@ -83,8 +94,8 @@ a {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(99, 102, 241, 0.12) 55%,
+    rgba(255, 255, 255, 0.7) 45%,
+    rgba(27, 107, 68, 0.08) 55%,
     transparent 100%
   );
   animation: shikhai-shimmer 1.6s ease-in-out infinite;
@@ -97,27 +108,115 @@ a {
   }
 }
 
-/* Vibrant Interactive KPI Card Hover (Background + Font + Icon shift) */
+/* Interactive KPI Card Hover (Editorial Forest Emerald Flip + Subtle Zoom) */
 .kpi-card {
-  transition: transform 200ms ease, background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 200ms ease;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    color 200ms ease;
 }
 
 .kpi-card:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(
-    135deg,
-    rgba(79, 70, 229, 0.92),
-    rgba(124, 58, 237, 0.88)
-  ) !important;
-  border-color: rgba(165, 180, 252, 0.65) !important;
-  box-shadow: 0 14px 32px -10px rgba(99, 102, 241, 0.45);
+  transform: translateY(-2px) scale(1.012);
+  background: linear-gradient(135deg, #1b6b44 0%, #14532d 100%) !important;
+  border-color: #166534 !important;
+  box-shadow: 0 14px 28px -10px rgba(27, 107, 68, 0.38);
 }
 
 .kpi-card:hover * {
   color: #ffffff !important;
 }
 
+.kpi-card:hover .kpi-icon-tile {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
 .kpi-card:hover svg {
   transform: scale(1.1);
   transition: transform 200ms ease;
+}
+
+/*
+ * Editorial Light Canvas Compatibility Bridge:
+ * Ensures any deep dashboard cards, tables, modals, or inputs rendered inside
+ * `.editorial-canvas` automatically adopt warm cream & pure white surfaces
+ * with crisp charcoal typography and emerald accents.
+ */
+.editorial-canvas {
+  background-color: #f7f5f0;
+  color: #16181d;
+}
+
+.editorial-canvas :where(h1, h2) {
+  font-family: var(--font-serif), "Newsreader", Georgia, serif;
+}
+
+/* Neutralize legacy dark surface tokens inside editorial canvas (except explicit dark banners) */
+.editorial-canvas :where([class*="bg-zinc-950"], [class*="bg-zinc-900"], [class*="bg-[#09090b]"], [class*="bg-[#0a0a0c]"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  background-color: #ffffff;
+  color: #16181d;
+}
+
+.editorial-canvas :where([class*="bg-white/[0.02]"], [class*="bg-white/[0.03]"], [class*="bg-white/[0.04]"], [class*="bg-white/[0.05]"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  background-color: #faf8f5;
+}
+
+.editorial-canvas :where([class*="bg-black/40"], [class*="bg-black/30"], [class*="bg-black/50"], [class*="bg-black/60"]):not(.dark-banner):not(.dark-banner *):not(.modal-backdrop):not(.dark-surface):not(.dark-surface *) {
+  background-color: #faf8f5;
+}
+
+.editorial-canvas :where([class*="border-white/10"], [class*="border-white/15"], [class*="border-white/20"], [class*="border-white/[0.08]"], [class*="border-white/[0.07]"], [class*="border-white/[0.06]"], [class*="border-zinc-800"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  border-color: #e8e4dc;
+}
+
+.editorial-canvas :where(.text-white):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *):not(.kpi-card:hover *) {
+  color: #16181d;
+}
+
+.editorial-canvas :where(.text-zinc-100, .text-zinc-200):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *) {
+  color: #292524;
+}
+
+.editorial-canvas :where(.text-zinc-300):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *) {
+  color: #44403c;
+}
+
+.editorial-canvas :where(.text-zinc-400):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *) {
+  color: #57534e;
+}
+
+.editorial-canvas :where(.text-zinc-500):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *) {
+  color: #78716c;
+}
+
+/* Crisp pastel status & accent remaps on light canvas */
+.editorial-canvas :where(.text-emerald-300, .text-emerald-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #166534;
+}
+.editorial-canvas :where(.text-cyan-300, .text-cyan-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #0369a1;
+}
+.editorial-canvas :where(.text-indigo-200, .text-indigo-300, .text-indigo-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #1b6b44;
+}
+.editorial-canvas :where(.text-violet-300, .text-violet-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #6d28d9;
+}
+.editorial-canvas :where(.text-amber-200, .text-amber-300, .text-amber-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #b45309;
+}
+.editorial-canvas :where(.text-rose-200, .text-rose-300, .text-rose-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #be123c;
+}
+.editorial-canvas :where(.text-sky-300, .text-sky-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+  color: #0369a1;
+}
+
+/* Light theme native select options */
+.editorial-canvas select option {
+  background-color: #ffffff;
+  color: #16181d;
 }

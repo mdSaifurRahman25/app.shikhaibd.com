@@ -8,19 +8,20 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
+  BookOpen,
   ImagePlus,
+  LayoutDashboard,
   LifeBuoy,
   Loader2,
   Send,
+  User as UserIcon,
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import WorkspaceShell, {
+  type WorkspaceNavItem,
+} from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
 import { Badge } from "@/components/ui/badge";
@@ -29,11 +30,13 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import { useTenantBrand } from "@/hooks/useTenantBrand";
 import type { SupportTicketItem } from "@/types/dashboard.types";
 
 function SupportDeskContent() {
-  const { isTenant, displayName } = useTenantBrand();
+  const { user } = useAuth();
+  const { isTenant, brand, displayName } = useTenantBrand();
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -114,27 +117,64 @@ function SupportDeskContent() {
     }
   };
 
+  const backPath = user
+    ? getDashboardPathByRole(user.role, { isTenant })
+    : isTenant
+      ? "/portal"
+      : "/dashboard/student";
+
+  const navItems: WorkspaceNavItem[] = [
+    {
+      id: "overview",
+      label: user?.role === "student" ? "My Learning" : "Dashboard",
+      icon: <LayoutDashboard className="h-4 w-4" />,
+      href: backPath,
+      sectionLabel: user?.role === "student" ? "Learn" : "Workspace",
+    },
+    ...(user?.role === "student"
+      ? [
+          {
+            id: "courses",
+            label: "Browse Courses",
+            icon: <BookOpen className="h-4 w-4" />,
+            href: "/courses",
+          },
+        ]
+      : []),
+    {
+      id: "support",
+      label: "Help & Support",
+      icon: <LifeBuoy className="h-4 w-4" />,
+      href: "/dashboard/support",
+      sectionLabel: "Help & Account",
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      icon: <UserIcon className="h-4 w-4" />,
+      href: "/profile",
+    },
+  ];
+
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
-      <SoftBackdrop />
-      <Navbar />
-
-      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <Link
-          href={isTenant ? "/portal" : "/dashboard/student"}
-          className="mb-5 inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
-        </Link>
-
-        <div className="mb-8">
-          <Badge variant="cyan" className="mb-2">
+    <WorkspaceShell
+      brandTitle={isTenant ? displayName : "ShikhaiBD"}
+      brandSubtitle="Help & Support"
+      brandLogoUrl={brand?.logoUrl}
+      isWhiteLabel={isTenant}
+      navItems={navItems}
+      activeId="support"
+    >
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="mb-6">
+          <Badge variant="default" className="mb-2">
             <LifeBuoy className="mr-1 h-3.5 w-3.5" />
             {isTenant ? `${displayName} Support` : "ShikhaiBD Support Desk"}
           </Badge>
-          <h1 className="text-2xl font-bold sm:text-3xl">Help &amp; Support</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="font-serif text-2xl font-bold sm:text-3xl">
+            Help &amp; Support
+          </h1>
+          <p className="mt-1 text-sm text-[#57534E]">
             {isTenant
               ? "Need help with course enrollment, lessons, or payment receipts? Open a ticket or attach screenshots below."
               : "Need help with billing, custom domains, or course access? Open a ticket below."}
@@ -284,10 +324,8 @@ function SupportDeskContent() {
             )}
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
 
@@ -298,7 +336,7 @@ export default function SupportPage() {
     >
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+          <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
             Loading support desk...
           </div>
         }

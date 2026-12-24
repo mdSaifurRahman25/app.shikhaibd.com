@@ -25,20 +25,20 @@ export default function AdminRevenueChart({ data }: AdminRevenueChartProps) {
         >
           <defs>
             <linearGradient id="shikhaiRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.5} />
-              <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#1B6B44" stopOpacity={0.28} />
+              <stop offset="95%" stopColor="#1B6B44" stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#E8E4DC" />
           <XAxis
             dataKey="month"
-            stroke="#71717a"
+            stroke="#78716C"
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
-            stroke="#71717a"
+            stroke="#78716C"
             fontSize={12}
             tickLine={false}
             axisLine={false}
@@ -46,7 +46,7 @@ export default function AdminRevenueChart({ data }: AdminRevenueChartProps) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#09090b",
+              backgroundColor: "#16181D",
               borderColor: "rgba(255,255,255,0.12)",
               borderRadius: "12px",
               color: "#fff",
@@ -60,7 +60,7 @@ export default function AdminRevenueChart({ data }: AdminRevenueChartProps) {
           <Area
             type="monotone"
             dataKey="revenue"
-            stroke="#818cf8"
+            stroke="#1B6B44"
             strokeWidth={2.5}
             fillOpacity={1}
             fill="url(#shikhaiRevenueGrad)"

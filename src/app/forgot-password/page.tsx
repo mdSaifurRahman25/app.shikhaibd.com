@@ -72,11 +72,13 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+    <main className="editorial-canvas flex min-h-screen items-center justify-center bg-[#F7F5F0] px-4 py-12 text-[#16181D]">
+      <div className="w-full max-w-md rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-semibold">Reset your password</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="font-serif text-2xl font-bold text-[#16181D]">
+            Reset your password
+          </h1>
+          <p className="mt-1 text-sm text-[#57534E]">
             {step === "request"
               ? "Enter your email to receive a 6-digit verification OTP."
               : "Enter the 6-digit OTP and choose a new password."}

@@ -108,8 +108,8 @@ function LoginFormContent() {
       : "Academy Portal");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+    <main className="editorial-canvas flex min-h-screen items-center justify-center bg-[#F7F5F0] px-4 py-12 text-[#16181D]">
+      <div className="w-full max-w-md rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
           {tenant.isTenant ? (
             tenantMeta?.academyBrand?.logoUrl ? (
@@ -118,30 +118,30 @@ function LoginFormContent() {
                 <img
                   src={tenantMeta.academyBrand.logoUrl}
                   alt={academyTitle}
-                  className="h-12 w-12 rounded-2xl border border-white/15 object-cover"
+                  className="h-12 w-12 rounded-2xl border border-[#E8E4DC] object-cover"
                 />
               </div>
             ) : (
-              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
+              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B6B44] text-white shadow-sm">
                 <GraduationCap className="h-6 w-6" />
               </div>
             )
           ) : (
-            <div className="inline-flex justify-center">
+            <div className="inline-flex justify-center rounded-xl bg-[#16181D] px-4 py-2">
               <Image
                 src="/brand/logo-dark.svg"
                 alt="ShikhaiBD"
                 width={156}
                 height={42}
                 priority
-                className="h-10 w-auto"
+                className="h-8 w-auto"
               />
             </div>
           )}
-          <h1 className="mt-4 text-2xl font-bold tracking-tight capitalize">
+          <h1 className="mt-4 font-serif text-2xl font-bold tracking-tight capitalize text-[#16181D]">
             {tenant.isTenant ? `Sign in to ${academyTitle}` : "Sign in to your account"}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#57534E]">
             {tenant.isTenant
               ? `Sign in to continue to ${academyTitle}`
               : "Access your ShikhaiBD workspace & academy dashboard"}
@@ -150,10 +150,10 @@ function LoginFormContent() {
 
         <GoogleAuthButton redirectTo={redirectTo || undefined} />
 
-        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
-          <div className="h-px flex-1 bg-white/10" />
+        <div className="my-5 flex items-center gap-3 text-xs text-[#78716C]">
+          <div className="h-px flex-1 bg-[#E8E4DC]" />
           <span>OR</span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-[#E8E4DC]" />
         </div>
 
         {needsVerify && email && (

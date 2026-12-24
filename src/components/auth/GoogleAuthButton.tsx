@@ -44,7 +44,7 @@ export default function GoogleAuthButton({
         type="button"
         onClick={handleGoogleSignIn}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#DDD8CE] bg-white px-4 py-2.5 text-sm font-medium text-[#16181D] shadow-xs transition hover:border-[#1B6B44]/40 hover:bg-[#FAF8F5] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {/* Official 4-Color Google "G" Icon */}
         <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">

@@ -404,6 +404,7 @@ function AdminDashboardContent() {
       id: "overview",
       label: "Overview",
       icon: <LayoutDashboard className="h-4 w-4" />,
+      sectionLabel: "Platform",
     },
     {
       id: "businesses",
@@ -419,7 +420,7 @@ function AdminDashboardContent() {
       id: "payments",
       label: "Payments",
       icon: <CreditCard className="h-4 w-4" />,
-      dividerBefore: true,
+      sectionLabel: "Operations",
     },
     {
       id: "enrollments",
@@ -440,7 +441,7 @@ function AdminDashboardContent() {
       id: "profile",
       label: "Profile",
       icon: <UserIcon className="h-4 w-4" />,
-      dividerBefore: true,
+      sectionLabel: "Account",
     },
   ];
 
@@ -687,20 +688,20 @@ function AdminDashboardContent() {
                     type="button"
                     disabled={refreshingRange}
                     onClick={() => setRangeMenuOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-white/[0.08]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#DDD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#16181D] shadow-xs transition hover:border-[#1B6B44]/50 hover:bg-[#FAF8F5]"
                   >
-                    <Calendar className="h-3.5 w-3.5 text-indigo-400" />
+                    <Calendar className="h-3.5 w-3.5 text-[#1B6B44]" />
                     <span>{activeRangeLabel}</span>
                     <ChevronDown
                       className={cn(
-                        "h-3.5 w-3.5 text-zinc-400 transition-transform",
+                        "h-3.5 w-3.5 text-[#78716C] transition-transform",
                         rangeMenuOpen && "rotate-180"
                       )}
                     />
                   </button>
 
                   {rangeMenuOpen && (
-                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-white/15 bg-zinc-950 p-1.5 shadow-2xl">
+                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-[#E8E4DC] bg-white p-1.5 shadow-xl shadow-black/10">
                       {DATE_RANGE_OPTIONS.map((opt) => {
                         const selected = range === opt.id;
                         return (
@@ -709,15 +710,15 @@ function AdminDashboardContent() {
                             type="button"
                             onClick={() => handleRangeChange(opt.id)}
                             className={cn(
-                              "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition",
+                              "flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition",
                               selected
-                                ? "bg-indigo-500/20 text-indigo-200"
-                                : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                                ? "bg-[#E7F3EC] text-[#166534] font-semibold"
+                                : "text-[#44403C] hover:bg-[#F7F5F0] hover:text-[#16181D]"
                             )}
                           >
                             <span>{opt.label}</span>
                             {selected && (
-                              <Check className="h-3.5 w-3.5 text-indigo-400" />
+                              <Check className="h-3.5 w-3.5 text-[#1B6B44]" />
                             )}
                           </button>
                         );
@@ -733,54 +734,60 @@ function AdminDashboardContent() {
                   refreshingRange && "opacity-60"
                 )}
               >
-                <Card className="kpi-card border-indigo-500/25 bg-indigo-500/[0.06] p-5">
-                  <div className="flex items-center justify-between text-xs text-indigo-300">
+                <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>Managed Gross Collected ({activeRangeLabel})</span>
-                    <TrendingUp className="h-4 w-4 text-indigo-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#166534]">
+                      <TrendingUp className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-white">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {formatBDT(dashboard.financials.managedGrossCollectedBDT)}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-xs text-[#57534E]">
                     {dashboard.financials.managedTransactions} verified course
                     sales • Owner Payable:{" "}
-                    <span className="font-medium text-zinc-200">
+                    <span className="font-semibold text-[#16181D]">
                       {formatBDT(dashboard.financials.managedOwnerPayableBDT)}
                     </span>
                   </p>
                 </Card>
 
-                <Card className="kpi-card border-cyan-500/25 bg-cyan-500/[0.05] p-5">
-                  <div className="flex items-center justify-between text-xs text-cyan-300">
+                <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>EPS Pay ({activeRangeLabel})</span>
-                    <CreditCard className="h-4 w-4 text-cyan-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                      <CreditCard className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-white">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {formatBDT(dashboard.financials.eps.collectedBDT)}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">
+                    <span className="text-[#57534E]">
                       {dashboard.financials.eps.transactions} txns
                     </span>
-                    <span className="font-semibold text-emerald-400">
+                    <span className="font-semibold text-[#166534]">
                       1% Profit: {formatBDT(dashboard.financials.eps.profitBDT)}
                     </span>
                   </div>
                 </Card>
 
-                <Card className="kpi-card border-violet-500/25 bg-violet-500/[0.05] p-5">
-                  <div className="flex items-center justify-between text-xs text-violet-300">
+                <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>SSLCommerz ({activeRangeLabel})</span>
-                    <CreditCard className="h-4 w-4 text-violet-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                      <CreditCard className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-white">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {formatBDT(dashboard.financials.sslcommerz.collectedBDT)}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">
+                    <span className="text-[#57534E]">
                       {dashboard.financials.sslcommerz.transactions} txns
                     </span>
-                    <span className="font-semibold text-emerald-400">
+                    <span className="font-semibold text-[#166534]">
                       1% Profit:{" "}
                       {formatBDT(dashboard.financials.sslcommerz.profitBDT)}
                     </span>

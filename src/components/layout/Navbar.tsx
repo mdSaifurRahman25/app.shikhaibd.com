@@ -31,7 +31,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E8E4DC] bg-white/95 text-[#16181D] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href={isTenant ? "/" : user ? getDashboardPathByRole(user.role, { isTenant }) : "/"}
@@ -44,26 +44,28 @@ export default function Navbar() {
                 <img
                   src={brand.logoUrl}
                   alt={displayName}
-                  className="h-9 w-9 rounded-xl border border-white/15 object-cover"
+                  className="h-9 w-9 rounded-xl border border-[#E8E4DC] object-cover"
                 />
               ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-sm">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B6B44] text-white shadow-xs">
                   <GraduationCap className="h-5 w-5" />
                 </span>
               )}
-              <span className="max-w-[180px] truncate text-base font-bold tracking-tight text-white sm:max-w-[260px]">
+              <span className="max-w-[180px] truncate text-base font-bold tracking-tight text-[#16181D] sm:max-w-[260px]">
                 {displayName}
               </span>
             </>
           ) : (
-            <Image
-              src="/brand/logo-dark.svg"
-              alt="ShikhaiBD"
-              width={150}
-              height={40}
-              priority
-              className="h-9 w-auto"
-            />
+            <span className="inline-flex items-center rounded-lg bg-[#16181D] px-3 py-1.5">
+              <Image
+                src="/brand/logo-dark.svg"
+                alt="ShikhaiBD"
+                width={136}
+                height={36}
+                priority
+                className="h-7 w-auto"
+              />
+            </span>
           )}
         </Link>
 
@@ -73,7 +75,7 @@ export default function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-zinc-300 transition hover:text-white"
+              className="text-sm font-medium text-[#57534E] transition hover:text-[#16181D]"
             >
               {item.label}
             </Link>

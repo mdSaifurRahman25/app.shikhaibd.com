@@ -87,8 +87,8 @@ function VerifyEmailContent() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 py-12 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+    <main className="editorial-canvas flex min-h-screen items-center justify-center bg-[#F7F5F0] px-4 py-12 text-[#16181D]">
+      <div className="w-full max-w-md rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
           {isTenant ? (
             brand?.logoUrl ? (
@@ -97,33 +97,33 @@ function VerifyEmailContent() {
                 <img
                   src={brand.logoUrl}
                   alt={displayName}
-                  className="h-12 w-12 rounded-2xl border border-white/15 object-cover"
+                  className="h-12 w-12 rounded-2xl border border-[#E8E4DC] object-cover"
                 />
               </div>
             ) : (
-              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
+              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B6B44] text-white shadow-sm">
                 <GraduationCap className="h-6 w-6" />
               </div>
             )
           ) : (
-            <div className="inline-flex justify-center">
+            <div className="inline-flex justify-center rounded-xl bg-[#16181D] px-4 py-2">
               <Image
                 src="/brand/logo-dark.svg"
                 alt="ShikhaiBD"
                 width={156}
                 height={42}
                 priority
-                className="h-10 w-auto"
+                className="h-8 w-auto"
               />
             </div>
           )}
-          <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-cyan-300">
+          <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E7F3EC] text-[#166534]">
             <MailCheck className="h-6 w-6" />
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight">
+          <h1 className="mt-3 font-serif text-2xl font-bold tracking-tight text-[#16181D]">
             Verify your email
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#57534E]">
             Enter the 6-digit verification code sent to your email address to
             activate your {isTenant ? displayName : "ShikhaiBD"} account.
           </p>

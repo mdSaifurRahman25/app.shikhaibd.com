@@ -1,10 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import {
+  BookOpen,
+  LayoutDashboard,
+  LifeBuoy,
+  User as UserIcon,
+} from "lucide-react";
+import WorkspaceShell, {
+  type WorkspaceNavItem,
+} from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
@@ -12,30 +16,57 @@ import { useTenantBrand } from "@/hooks/useTenantBrand";
 
 function ProfilePageContent() {
   const { user } = useAuth();
-  const { isTenant } = useTenantBrand();
+  const { isTenant, brand, displayName } = useTenantBrand();
   const backPath = user
     ? getDashboardPathByRole(user.role, { isTenant })
     : "/portal";
 
+  const navItems: WorkspaceNavItem[] = [
+    {
+      id: "overview",
+      label: user?.role === "student" ? "My Learning" : "Dashboard",
+      icon: <LayoutDashboard className="h-4 w-4" />,
+      href: backPath,
+      sectionLabel: user?.role === "student" ? "Learn" : "Workspace",
+    },
+    ...(user?.role === "student"
+      ? [
+          {
+            id: "courses",
+            label: "Browse Courses",
+            icon: <BookOpen className="h-4 w-4" />,
+            href: "/courses",
+          },
+        ]
+      : []),
+    {
+      id: "support",
+      label: "Help & Support",
+      icon: <LifeBuoy className="h-4 w-4" />,
+      href: "/dashboard/support",
+      sectionLabel: "Help & Account",
+    },
+    {
+      id: "profile",
+      label: "Profile",
+      icon: <UserIcon className="h-4 w-4" />,
+      href: "/profile",
+    },
+  ];
+
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
-      <SoftBackdrop />
-      <Navbar />
-
-      <main className="relative z-10 mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <Link
-          href={backPath}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm text-zinc-400 transition hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
-        </Link>
-
+    <WorkspaceShell
+      brandTitle={isTenant ? displayName : "ShikhaiBD"}
+      brandSubtitle="Account Profile"
+      brandLogoUrl={brand?.logoUrl}
+      isWhiteLabel={isTenant}
+      navItems={navItems}
+      activeId="profile"
+    >
+      <div className="mx-auto max-w-4xl">
         <ProfileEditorCard />
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
 

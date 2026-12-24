@@ -841,6 +841,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "overview",
       label: "Overview",
       icon: <LayoutDashboard className="h-4 w-4" />,
+      sectionLabel: "Workspace",
     },
     {
       id: "courses",
@@ -858,7 +859,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "finance",
             label: "Finance & Payouts",
             icon: <Wallet className="h-4 w-4" />,
-            dividerBefore: true,
+            sectionLabel: "Management",
           },
           {
             id: "team",
@@ -871,7 +872,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "student_support",
       label: "Student Support",
       icon: <LifeBuoy className="h-4 w-4" />,
-      dividerBefore: !isOwner,
+      sectionLabel: !isOwner ? "Support" : undefined,
     },
     ...(isOwner
       ? [
@@ -879,7 +880,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "settings",
             label: "Academy Settings",
             icon: <Globe className="h-4 w-4" />,
-            dividerBefore: true,
+            sectionLabel: "Configuration",
           },
           {
             id: "billing",
@@ -892,7 +893,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "platform_support",
       label: "ShikhaiBD Support",
       icon: <HelpCircle className="h-4 w-4" />,
-      dividerBefore: !isOwner,
+      sectionLabel: "Help & Account",
     },
     {
       id: "profile",
@@ -968,19 +969,19 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   <button
                     type="button"
                     onClick={() => setRangeMenuOpen((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white transition hover:border-indigo-500/40 hover:bg-indigo-500/10"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#DDD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#16181D] shadow-xs transition hover:border-[#1B6B44]/50 hover:bg-[#FAF8F5]"
                   >
-                    <Calendar className="h-3.5 w-3.5 text-indigo-400" />
+                    <Calendar className="h-3.5 w-3.5 text-[#1B6B44]" />
                     <span>{activeRangeLabel}</span>
                     <ChevronDown
                       className={cn(
-                        "h-3.5 w-3.5 text-zinc-400 transition-transform",
+                        "h-3.5 w-3.5 text-[#78716C] transition-transform",
                         rangeMenuOpen && "rotate-180"
                       )}
                     />
                   </button>
                   {rangeMenuOpen && (
-                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-white/15 bg-zinc-950 p-1.5 shadow-2xl">
+                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-[#E8E4DC] bg-white p-1.5 shadow-xl shadow-black/10">
                       {DATE_RANGE_OPTIONS.map((opt) => {
                         const selected = range === opt.id;
                         return (
@@ -991,13 +992,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition",
                               selected
-                                ? "bg-indigo-500/20 text-indigo-200"
-                                : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                                ? "bg-[#E7F3EC] text-[#166534] font-semibold"
+                                : "text-[#44403C] hover:bg-[#F7F5F0] hover:text-[#16181D]"
                             )}
                           >
                             <span>{opt.label}</span>
                             {selected && (
-                              <Check className="h-3.5 w-3.5 text-indigo-400" />
+                              <Check className="h-3.5 w-3.5 text-[#1B6B44]" />
                             )}
                           </button>
                         );
@@ -1008,58 +1009,81 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="kpi-card p-5">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
+                <Card
+                  className="kpi-card cursor-pointer p-5"
+                  onClick={() => setTab("courses")}
+                >
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>Total Courses</span>
-                    <BookOpen className="h-4 w-4 text-indigo-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#166534]">
+                      <BookOpen className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {data.stats.totalCourses}
                   </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-xs text-[#78716C]">
                     {data.stats.publishedCourses} published
                   </p>
                 </Card>
 
-                <Card className="kpi-card p-5">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
+                <Card
+                  className="kpi-card cursor-pointer p-5"
+                  onClick={() => setTab("students")}
+                >
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>Enrolled Students</span>
-                    <Users className="h-4 w-4 text-cyan-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                      <Users className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {data.stats.totalStudents}
                   </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-xs text-[#78716C]">
                     Paid &amp; approved seats
                   </p>
                 </Card>
 
-                <Card className="kpi-card p-5">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
+                <Card
+                  className="kpi-card cursor-pointer p-5"
+                  onClick={() => setTab("students")}
+                >
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>Awaiting Approval</span>
-                    <Clock className="h-4 w-4 text-amber-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                      <Clock className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     {data.stats.pendingApprovals}
                   </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-xs text-[#78716C]">
                     Paid enrollments to review
                   </p>
                 </Card>
 
-                <Card className="kpi-card p-5">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
+                <Card
+                  className={cn(
+                    "kpi-card p-5",
+                    isOwner && "cursor-pointer"
+                  )}
+                  onClick={isOwner ? () => setTab("finance") : undefined}
+                >
+                  <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                     <span>Total Earnings ({activeRangeLabel})</span>
-                    <DollarSign className="h-4 w-4 text-emerald-400" />
+                    <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                      <DollarSign className="h-4 w-4" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold">
+                  <p className="mt-2 font-serif text-[26px] font-bold text-[#16181D]">
                     ৳
                     {(
                       data.financials?.rangeEarningsBDT ??
                       data.stats.totalEarningsBDT
                     ).toLocaleString("en-BD")}
                   </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
+                  <p className="mt-1 text-xs text-[#78716C]">
                     Plan:{" "}
                     {(data.academy?.subscriptionPlan || "free").toUpperCase()}
                   </p>
@@ -1068,47 +1092,53 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
               {isOwner && data.financials && (
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <Card className="kpi-card border-cyan-500/25 bg-cyan-500/[0.05] p-5">
-                    <div className="flex items-center justify-between text-xs text-cyan-300">
+                  <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                       <span>EPS Pay ({activeRangeLabel})</span>
-                      <TrendingUp className="h-4 w-4 text-cyan-400" />
+                      <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                        <TrendingUp className="h-4 w-4" />
+                      </span>
                     </div>
-                    <p className="mt-2 text-xl font-bold text-white">
+                    <p className="mt-2 font-serif text-2xl font-bold text-[#16181D]">
                       ৳{data.financials.epsEarningsBDT.toLocaleString("en-BD")}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-xs text-[#78716C]">
                       Net academy sales via EPS
                     </p>
                   </Card>
 
-                  <Card className="kpi-card border-violet-500/25 bg-violet-500/[0.05] p-5">
-                    <div className="flex items-center justify-between text-xs text-violet-300">
+                  <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                       <span>SSLCommerz ({activeRangeLabel})</span>
-                      <CreditCard className="h-4 w-4 text-violet-400" />
+                      <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                        <CreditCard className="h-4 w-4" />
+                      </span>
                     </div>
-                    <p className="mt-2 text-xl font-bold text-white">
+                    <p className="mt-2 font-serif text-2xl font-bold text-[#16181D]">
                       ৳{data.financials.sslEarningsBDT.toLocaleString("en-BD")}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-xs text-[#78716C]">
                       Net academy sales via SSLCommerz
                     </p>
                   </Card>
 
                   <Card
-                    className="kpi-card cursor-pointer border-amber-500/25 bg-amber-500/[0.06] p-5"
+                    className="kpi-card cursor-pointer border-[#E8E4DC] bg-white p-5"
                     onClick={() => setTab("finance")}
                   >
-                    <div className="flex items-center justify-between text-xs text-amber-300">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
                       <span>Pending Payout Due</span>
-                      <Wallet className="h-4 w-4 text-amber-400" />
+                      <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-[#FDF2E9] text-[#B8581E]">
+                        <Wallet className="h-4 w-4" />
+                      </span>
                     </div>
-                    <p className="mt-2 text-xl font-bold text-amber-300">
+                    <p className="mt-2 font-serif text-2xl font-bold text-[#B8581E]">
                       ৳
                       {data.financials.pendingPayoutDueBDT.toLocaleString(
                         "en-BD"
                       )}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-xs text-[#78716C]">
                       Disbursed: ৳
                       {data.financials.totalDisbursedBDT.toLocaleString("en-BD")}{" "}
                       • Open Finance →
@@ -1119,22 +1149,22 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
               {/* Academy Setup CTA OR Live Storefront Card */}
               {isOwner && !savedAcademySlug ? (
-                <Card className="flex flex-col justify-between gap-4 border-indigo-500/35 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-cyan-500/10 p-6 sm:flex-row sm:items-center">
+                <Card className="dark-banner flex flex-col justify-between gap-4 border-[#1F3D2E] bg-gradient-to-r from-[#122019] via-[#15281F] to-[#193326] p-6 text-white sm:flex-row sm:items-center">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-300">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#4ADE80]">
                       <Rocket className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
                         Step 1: Launch Your Branded Storefront
                       </p>
-                      <h2 className="mt-1 text-lg font-bold text-white">
+                      <h2 className="mt-1 font-serif text-xl font-bold text-white">
                         Set Up Your Academy &amp; Claim Your Subdomain
                       </h2>
                       <p className="mt-1 text-xs text-zinc-300">
                         Add your academy name, address, and choose an available
                         subdomain (e.g.{" "}
-                        <span className="font-mono text-cyan-300">
+                        <span className="font-mono text-[#86EFAC]">
                           youracademy.shikhaibd.com
                         </span>
                         ) so your students &amp; teachers can access your
@@ -1143,24 +1173,24 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </div>
                   </div>
                   <Button
-                    variant="animated"
+                    variant="default"
                     onClick={() => setTab("settings")}
-                    className="shrink-0"
+                    className="shrink-0 bg-[#22C55E] text-[#0A140F] font-semibold hover:bg-[#16A34A] hover:text-white"
                   >
                     Set Up Academy
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Card>
               ) : savedAcademySlug ? (
-                <Card className="flex flex-col justify-between gap-4 border-indigo-500/25 bg-indigo-500/[0.05] p-5 sm:flex-row sm:items-center">
+                <Card className="dark-banner flex flex-col justify-between gap-4 border-[#1F3D2E] bg-gradient-to-r from-[#122019] via-[#15281F] to-[#193326] p-6 text-white sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
                       Your Live Academy Website
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-white">
+                    <p className="mt-1 font-serif text-lg font-bold text-white">
                       {academyPortalUrl}
                     </p>
-                    <p className="mt-0.5 text-xs text-zinc-400">
+                    <p className="mt-0.5 text-xs text-zinc-300">
                       Your students, teachers, and staff can visit your branded
                       storefront directly at this address.
                     </p>
@@ -1173,6 +1203,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                         void navigator.clipboard.writeText(academyPortalUrl);
                         toast.success("Academy website URL copied!");
                       }}
+                      className="border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                     >
                       <Copy className="h-3.5 w-3.5" />
                       Copy URL
@@ -1182,7 +1213,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={cn(
-                        buttonVariants({ variant: "default", size: "sm" })
+                        buttonVariants({ variant: "default", size: "sm" }),
+                        "bg-[#22C55E] text-[#0A140F] font-semibold hover:bg-[#16A34A] hover:text-white"
                       )}
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
