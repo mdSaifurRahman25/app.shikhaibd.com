@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
@@ -63,11 +64,16 @@ export default function RegisterPage() {
         }
       );
 
+      toast.success(
+        "Verification code sent! Please check your email inbox."
+      );
       router.replace(
         `/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      const msg = err instanceof Error ? err.message : "Registration failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

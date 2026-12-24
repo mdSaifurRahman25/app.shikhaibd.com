@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, MailCheck } from "lucide-react";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import type { AuthUser } from "@/types/auth.types";
@@ -40,10 +41,13 @@ function VerifyEmailContent() {
         otp: otp.trim(),
       });
       await refreshUser();
+      toast.success("Email verified successfully! Welcome to ShikhaiBD.");
       const role = res.data?.user?.role || "instructor";
       router.replace(getDashboardPathByRole(role));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
+      const msg = err instanceof Error ? err.message : "Verification failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setVerifying(false);
     }
@@ -58,11 +62,14 @@ function VerifyEmailContent() {
         "/auth/resend-verification",
         { email: email.trim().toLowerCase() }
       );
-      setInfo(
-        res.message || "A new 6-digit verification code has been sent to your email."
-      );
+      const msg =
+        res.message || "A new 6-digit verification code has been sent to your email.";
+      setInfo(msg);
+      toast.success(msg);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend code");
+      const msg = err instanceof Error ? err.message : "Could not resend code";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setResending(false);
     }

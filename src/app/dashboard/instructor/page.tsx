@@ -27,6 +27,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import type {
   InstructorCourseRecord,
@@ -148,6 +149,7 @@ function InstructorDashboardContent() {
           description: courseForm.description.trim(),
         });
         setCourseMsg("Course updated successfully!");
+        toast.success("Course updated successfully!");
       } else {
         await api.post("/courses", {
           title: courseForm.title.trim(),
@@ -176,14 +178,15 @@ function InstructorDashboardContent() {
           ],
         });
         setCourseMsg("New course published successfully!");
+        toast.success("New course published!");
       }
       setShowForm(false);
       setEditingCourseId(null);
       await loadDashboard();
     } catch (err) {
-      setCourseMsg(
-        err instanceof Error ? err.message : "Failed to save course."
-      );
+      const msg = err instanceof Error ? err.message : "Failed to save course.";
+      setCourseMsg(msg);
+      toast.error(msg);
     } finally {
       setSavingCourse(false);
     }
@@ -193,11 +196,12 @@ function InstructorDashboardContent() {
     if (!window.confirm(`Delete "${title}" permanently?`)) return;
     try {
       await api.delete(`/courses/${courseId}`);
+      toast.success(`Deleted "${title}".`);
       await loadDashboard();
     } catch (err) {
-      setCourseMsg(
-        err instanceof Error ? err.message : "Could not delete course."
-      );
+      const msg = err instanceof Error ? err.message : "Could not delete course.";
+      setCourseMsg(msg);
+      toast.error(msg);
     }
   };
 
@@ -208,7 +212,12 @@ function InstructorDashboardContent() {
     setUpdatingEnrollmentId(enrollmentId);
     try {
       await api.patch(`/enrollments/${enrollmentId}/status`, { status });
+      toast.success(`Enrollment marked as ${status}.`);
       await loadDashboard();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update enrollment status."
+      );
     } finally {
       setUpdatingEnrollmentId(null);
     }
@@ -232,11 +241,13 @@ function InstructorDashboardContent() {
         },
       });
       setAcademyMsg("Academy & domain settings saved successfully!");
+      toast.success("Academy settings saved!");
       await loadDashboard();
     } catch (err) {
-      setAcademyErr(
-        err instanceof Error ? err.message : "Could not update academy settings."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Could not update academy settings.";
+      setAcademyErr(msg);
+      toast.error(msg);
     } finally {
       setSavingAcademy(false);
     }

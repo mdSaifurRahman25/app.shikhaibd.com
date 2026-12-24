@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -22,18 +23,17 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
 
     try {
-      const res = await api.post<{ message: string; devOtp?: string }>(
+      const res = await api.post<{ message: string }>(
         "/auth/forgot-password",
         { email: email.trim() }
       );
-      setInfo(
-        res.data?.devOtp
-          ? `${res.message} (Dev OTP: ${res.data.devOtp})`
-          : res.message
-      );
+      setInfo(res.message);
+      toast.success("Password reset OTP sent! Please check your email.");
       setStep("reset");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send OTP.");
+      const msg = err instanceof Error ? err.message : "Could not send OTP.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -50,11 +50,13 @@ export default function ForgotPasswordPage() {
         otp: otp.trim(),
         newPassword,
       });
+      toast.success("Password reset successfully! You can sign in now.");
       router.replace("/login");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to reset password."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Failed to reset password.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

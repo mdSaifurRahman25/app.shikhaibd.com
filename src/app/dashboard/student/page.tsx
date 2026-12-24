@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { StudentDashboardData } from "@/types/dashboard.types";
@@ -70,9 +71,12 @@ function StudentDashboardContent() {
     setCancellingId(enrollmentId);
     try {
       await api.patch(`/enrollments/${enrollmentId}/cancel`);
+      toast.success("Pending enrollment cancelled.");
       await loadDashboard();
-    } catch {
-      // Reload reflects latest state
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not cancel enrollment."
+      );
     } finally {
       setCancellingId(null);
     }

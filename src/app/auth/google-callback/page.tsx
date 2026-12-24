@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
@@ -25,6 +26,7 @@ function GoogleCallbackContent() {
         await refreshUser();
 
         if (!active) return;
+        toast.success("Signed in with Google successfully!");
 
         const redirectParam = searchParams.get("redirect");
         if (redirectParam && redirectParam.startsWith("/")) {
@@ -38,11 +40,12 @@ function GoogleCallbackContent() {
         // Clear Better Auth session if the backend rejected the Google login (e.g. email/password account conflict)
         void authClient.signOut().catch(() => {});
         if (!active) return;
-        setError(
+        const msg =
           err instanceof Error
             ? err.message
-            : "Could not complete Google Sign-In."
-        );
+            : "Could not complete Google Sign-In.";
+        setError(msg);
+        toast.error(msg);
       }
     };
 

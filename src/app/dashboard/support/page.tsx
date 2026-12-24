@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import type { SupportTicketItem } from "@/types/dashboard.types";
 
@@ -62,11 +63,13 @@ function SupportDeskContent() {
       setSubject("");
       setMessage("");
       setSuccess("Your support ticket has been submitted. Our team will reply shortly.");
+      toast.success("Support ticket submitted!");
       await loadTickets();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not submit support ticket."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Could not submit support ticket.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

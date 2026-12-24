@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import type {
   AdminDashboardData,
@@ -84,7 +85,10 @@ function AdminDashboardContent() {
     setActionBusyId(userId);
     try {
       await api.patch(`/users/${userId}/role`, { role });
+      toast.success(`User role updated to ${role}.`);
       await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Role update failed.");
     } finally {
       setActionBusyId(null);
     }
@@ -94,7 +98,10 @@ function AdminDashboardContent() {
     setActionBusyId(userId);
     try {
       await api.patch(`/users/${userId}/block`, { isBlocked });
+      toast.success(isBlocked ? "User blocked." : "User unblocked.");
       await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Action failed.");
     } finally {
       setActionBusyId(null);
     }
@@ -104,7 +111,10 @@ function AdminDashboardContent() {
     setActionBusyId(userId);
     try {
       await api.patch(`/users/${userId}/verify-domain`);
+      toast.success("Custom domain verified!");
       await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Verification failed.");
     } finally {
       setActionBusyId(null);
     }
@@ -115,7 +125,10 @@ function AdminDashboardContent() {
     status: "In Progress" | "Resolved"
   ) => {
     const reply = (replyDrafts[ticketId] || "").trim();
-    if (reply.length < 2) return;
+    if (reply.length < 2) {
+      toast.error("Please enter a reply message first.");
+      return;
+    }
 
     setActionBusyId(ticketId);
     try {
@@ -123,8 +136,11 @@ function AdminDashboardContent() {
         status,
         adminReply: reply,
       });
+      toast.success(`Support ticket marked as ${status}.`);
       setReplyDrafts((prev) => ({ ...prev, [ticketId]: "" }));
       await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send reply.");
     } finally {
       setActionBusyId(null);
     }

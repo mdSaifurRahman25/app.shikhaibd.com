@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
@@ -33,6 +34,7 @@ function LoginFormContent() {
 
     try {
       const user = await login({ email, password });
+      toast.success(`Welcome back, ${user.name}!`);
       const target =
         redirectTo && redirectTo.startsWith("/")
           ? redirectTo
@@ -41,6 +43,7 @@ function LoginFormContent() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Login failed";
       setError(msg);
+      toast.error(msg);
       if (msg.toLowerCase().includes("verify your email")) {
         setNeedsVerify(true);
       }

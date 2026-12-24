@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type {
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async (): Promise<void> => {
     try {
       await Promise.allSettled([api.post("/auth/logout"), authClient.signOut()]);
+      toast.success("Signed out successfully.");
     } finally {
       setUser(null);
     }
