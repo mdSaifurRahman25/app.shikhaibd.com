@@ -6,11 +6,13 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Loader2,
-  Printer,
+  Download,
+  Mail,
   ShieldCheck,
   ArrowRight,
   Clock,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
@@ -18,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { api } from "@/lib/api";
+import { api, API_BASE_URL } from "@/lib/api";
 import type { PaymentReceipt } from "@/types/payment.types";
 
 function PaymentSuccessContent() {
@@ -30,6 +32,8 @@ function PaymentSuccessContent() {
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [loading, setLoading] = useState(Boolean(tranId));
   const [polling, setPolling] = useState(isPendingParam);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   useEffect(() => {
     if (!tranId) return;
@@ -94,6 +98,73 @@ function PaymentSuccessContent() {
       : null;
 
   const isSubscription = receipt?.paymentType === "saas_subscription";
+  const academyLabel = receipt?.academyName?.trim() || "ShikhaiBD";
+  const activeTranId = receipt?.transactionId || tranId;
+  const canDownloadInvoice = Boolean(
+    activeTranId && receipt?.verified && receipt?.status === "completed"
+  );
+
+  const handleDownloadPdf = async () => {
+    if (!activeTranId) return;
+    setDownloadingPdf(true);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/payments/${encodeURIComponent(activeTranId)}/invoice.pdf`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        let message = "Could not download invoice PDF.";
+        try {
+          const errData = (await response.json()) as { message?: string };
+          if (errData?.message) message = errData.message;
+        } catch {
+          // ignore non-json body
+        }
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+      const objectUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = `Invoice-${activeTranId}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(objectUrl);
+      toast.success("Invoice PDF downloaded.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to download PDF."
+      );
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleResendInvoiceEmail = async () => {
+    if (!activeTranId) return;
+    setSendingEmail(true);
+    try {
+      const res = await api.post<{ sentTo: string; academyName: string }>(
+        `/payments/${encodeURIComponent(activeTranId)}/resend-invoice`
+      );
+      toast.success(
+        res.message ||
+          `Invoice PDF emailed to ${res.data?.sentTo || "your email"}.`
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to email invoice PDF."
+      );
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col bg-black text-white">
@@ -134,8 +205,12 @@ function PaymentSuccessContent() {
           ) : (
             <div className="mt-6 space-y-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm print:border-zinc-300 print:bg-zinc-50">
               <div className="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                <span>ShikhaiBD LMS — Official Receipt</span>
-                <span>{receipt?.paidAt ? new Date(receipt.paidAt).toLocaleDateString("en-GB") : ""}</span>
+                <span className="truncate">{academyLabel} — Official Receipt</span>
+                <span className="shrink-0">
+                  {receipt?.paidAt
+                    ? new Date(receipt.paidAt).toLocaleDateString("en-GB")
+                    : ""}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-zinc-400">Transaction ID</span>
@@ -185,7 +260,17 @@ function PaymentSuccessContent() {
             </div>
           )}
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center print:hidden">
+          {canDownloadInvoice && receipt?.studentEmail && (
+            <p className="mt-4 text-xs text-zinc-400">
+              A PDF copy of this invoice has also been emailed to{" "}
+              <span className="font-medium text-zinc-200">
+                {receipt.studentEmail}
+              </span>
+              .
+            </p>
+          )}
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center print:hidden">
             <Link
               href={isSubscription ? "/dashboard/instructor" : "/dashboard/student"}
               className={cn(buttonVariants({ variant: "animated" }), "gap-2")}
@@ -196,11 +281,30 @@ function PaymentSuccessContent() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => window.print()}
+              disabled={!canDownloadInvoice || downloadingPdf}
+              onClick={() => void handleDownloadPdf()}
               className="gap-2"
             >
-              <Printer className="h-4 w-4" />
-              Print / Save Invoice
+              {downloadingPdf ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Download PDF Invoice
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!canDownloadInvoice || sendingEmail}
+              onClick={() => void handleResendInvoiceEmail()}
+              className="gap-2"
+            >
+              {sendingEmail ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Mail className="h-4 w-4" />
+              )}
+              Email Invoice PDF
             </Button>
           </div>
         </Card>

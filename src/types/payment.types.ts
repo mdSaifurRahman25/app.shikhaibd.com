@@ -21,11 +21,14 @@ export interface PaymentReceiptCourse {
 
 export interface PaymentReceipt {
   _id: string;
-  userId: string;
+  userId: string | { _id: string; name?: string; email?: string };
   paymentType: PaymentType;
   subscriptionPlan?: string;
   provider: PaymentProvider;
   transactionId: string;
+  baseAmount?: number;
+  gatewayFeeBDT?: number;
+  platformFeeBDT?: number;
   amount: number;
   currency: "BDT";
   status: PaymentStatus;
@@ -33,4 +36,6 @@ export interface PaymentReceipt {
   paidAt?: string;
   createdAt: string;
   courseId?: PaymentReceiptCourse | string;
+  academyName?: string;
+  studentEmail?: string;
 }
