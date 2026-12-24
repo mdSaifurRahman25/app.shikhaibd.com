@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, GraduationCap } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, GraduationCap, KeyRound, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
@@ -100,6 +100,17 @@ function LoginFormContent() {
       setSubmitting(false);
     }
   };
+
+  const handleAutoFill = (demoEmail: string, demoPassword: string, label: string) => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    setNeedsVerify(false);
+    toast.success(`${label} credentials filled! Click Sign In.`);
+  };
+
+  const showPlatformDemos = !tenant.isTenant;
+  const showJahangirStudentDemo =
+    tenant.isTenant && tenant.tenantSlug?.toLowerCase() === "jahangirkabir";
 
   const academyTitle =
     tenantMeta?.academyName ||
@@ -229,11 +240,162 @@ function LoginFormContent() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-solid w-full cursor-pointer rounded-xl bg-[#1B6B44] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#155636] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+        {(showPlatformDemos || showJahangirStudentDemo) && (
+          <div className="mt-5 rounded-xl border border-[#1B6B44]/20 bg-[#F7F5F0] p-3.5">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1B6B44]">
+                <KeyRound className="h-3.5 w-3.5" />
+                Temporary Demo Access
+              </span>
+              <span className="rounded-full bg-[#1B6B44]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1B6B44]">
+                Click to Auto-Fill
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {showPlatformDemos && (
+                <>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      handleAutoFill("admin@shikhaibd.com", "Admin@1234", "Super Admin")
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleAutoFill("admin@shikhaibd.com", "Admin@1234", "Super Admin");
+                      }
+                    }}
+                    className="group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 text-left transition hover:border-[#1B6B44]/40 hover:bg-[#EDF6F0]/60"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#16181D]">
+                        Super Admin (Platform)
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-[#57534E]">
+                        admin@shikhaibd.com · Admin@1234
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAutoFill("admin@shikhaibd.com", "Admin@1234", "Super Admin");
+                      }}
+                      className="btn-solid inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#1B6B44] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#155636]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Auto-Fill
+                    </button>
+                  </div>
+
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      handleAutoFill(
+                        "instructor@shikhaibd.com",
+                        "Instructor@1234",
+                        "Multi-Tenant Super Admin"
+                      )
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleAutoFill(
+                          "instructor@shikhaibd.com",
+                          "Instructor@1234",
+                          "Multi-Tenant Super Admin"
+                        );
+                      }
+                    }}
+                    className="group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 text-left transition hover:border-[#1B6B44]/40 hover:bg-[#EDF6F0]/60"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#16181D]">
+                        Multi-Tenant Super Admin (Academy Owner)
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-[#57534E]">
+                        instructor@shikhaibd.com · Instructor@1234
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAutoFill(
+                          "instructor@shikhaibd.com",
+                          "Instructor@1234",
+                          "Multi-Tenant Super Admin"
+                        );
+                      }}
+                      className="btn-solid inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#1B6B44] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#155636]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Auto-Fill
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {showJahangirStudentDemo && (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    handleAutoFill(
+                      "developerzonebd123@gmail.com",
+                      "Saifur252627@#",
+                      "Student"
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleAutoFill(
+                        "developerzonebd123@gmail.com",
+                        "Saifur252627@#",
+                        "Student"
+                      );
+                    }
+                  }}
+                  className="group flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#E8E4DC] bg-white px-3 py-2.5 text-left transition hover:border-[#1B6B44]/40 hover:bg-[#EDF6F0]/60"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#16181D]">
+                      Temporary Student Account
+                    </p>
+                    <p className="truncate font-mono text-[11px] text-[#57534E]">
+                      developerzonebd123@gmail.com · Saifur252627@#
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAutoFill(
+                        "developerzonebd123@gmail.com",
+                        "Saifur252627@#",
+                        "Student"
+                      );
+                    }}
+                    className="btn-solid inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#1B6B44] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#155636]"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Auto-Fill
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <p className="mt-5 text-center text-xs text-zinc-400">
           Don&apos;t have an account?{" "}
