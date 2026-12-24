@@ -22,6 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { parseVideoEmbed } from "@/lib/videoEmbed";
 import type {
   LearningCourseData,
   LessonCommentItem,
@@ -29,15 +30,8 @@ import type {
 } from "@/types/dashboard.types";
 
 const toEmbedVideoUrl = (url?: string): string | null => {
-  if (!url) return null;
-  const trimmed = url.trim();
-  const ytMatch = trimmed.match(
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-  );
-  if (ytMatch?.[1]) {
-    return `https://www.youtube.com/embed/${ytMatch[1]}`;
-  }
-  return trimmed;
+  const parsed = parseVideoEmbed(url);
+  return parsed ? parsed.embedUrl : null;
 };
 
 function LessonPlayerContent() {

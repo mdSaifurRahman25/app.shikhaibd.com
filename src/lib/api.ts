@@ -50,6 +50,45 @@ export async function apiRequest<T = unknown>(
   return payload;
 }
 
+export interface UploadedImageResponse {
+  url: string;
+  publicId: string;
+  width: number;
+  height: number;
+  format: string;
+  bytes: number;
+}
+
+export async function uploadImageFile(
+  file: File,
+  folder: "thumbnails" | "avatars" | "academies" | "general" = "general"
+): Promise<UploadedImageResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("folder", folder);
+
+  const response = await fetch(`${API_BASE_URL}/uploads/image`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const payload = (await response.json().catch(() => ({
+    success: false,
+    message: "Image upload failed",
+  }))) as ApiResponse<UploadedImageResponse>;
+
+  if (!response.ok || !payload.success || !payload.data) {
+    throw new ApiClientError(
+      payload.message || `Upload failed with status ${response.status}`,
+      response.status,
+      payload.details
+    );
+  }
+
+  return payload.data;
+}
+
 export const api = {
   get: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
@@ -59,4 +98,5 @@ export const api = {
     apiRequest<T>(path, { ...options, method: "PATCH", body }),
   delete: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "DELETE" }),
+  uploadImage: uploadImageFile,
 };

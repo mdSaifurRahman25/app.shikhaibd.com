@@ -105,6 +105,7 @@ export interface InstructorAcademySettings {
     bannerUrl?: string;
     tagline?: string;
     bio?: string;
+    address?: string;
     whatsapp?: string;
     facebookUrl?: string;
     youtubeUrl?: string;
@@ -120,6 +121,7 @@ export interface InstructorCourseRecord {
   level: "beginner" | "intermediate" | "advanced";
   price: number;
   seatLimit: number;
+  isUnlimitedSeats?: boolean;
   enrolledCount: number;
   thumbnail: string;
   isPublished: boolean;

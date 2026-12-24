@@ -1,9 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   BookOpen,
+  Camera,
   CheckCircle2,
   Clock,
   Copy,
@@ -13,17 +21,26 @@ import {
   ExternalLink,
   Globe,
   HelpCircle,
+  Image as ImageIcon,
+  Infinity as InfinityIcon,
   LayoutDashboard,
   Loader2,
+  PlayCircle,
   Plus,
+  Rocket,
   Save,
   Send,
   ShieldCheck,
   Trash2,
+  UploadCloud,
+  User as UserIcon,
   UserPlus,
   Users,
+  Video,
+  XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import WorkspaceShell, {
   type WorkspaceNavItem,
 } from "@/components/layout/WorkspaceShell";
@@ -34,6 +51,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { parseVideoEmbed } from "@/lib/videoEmbed";
 import type {
   InstructorCourseRecord,
   InstructorDashboardData,
@@ -47,7 +65,10 @@ type ActiveTab =
   | "team"
   | "billing"
   | "settings"
-  | "support";
+  | "support"
+  | "profile";
+
+type VideoSourceMode = "embed" | "bunny";
 
 interface TeamMemberRecord {
   _id: string;
@@ -64,13 +85,13 @@ const EMPTY_COURSE_FORM = {
   category: "Web Development",
   level: "beginner" as "beginner" | "intermediate" | "advanced",
   price: "2500",
+  isUnlimitedSeats: true,
   seatLimit: "50",
-  thumbnail:
-    "https://placehold.co/800x450/0f172a/6366f1?text=ShikhaiBD+LMS+Course",
+  thumbnail: "",
   description: "",
   firstModuleTitle: "Module 1: Getting Started",
   firstLessonTitle: "Welcome & Course Roadmap",
-  firstLessonVideoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  firstLessonVideoUrl: "",
   firstLessonNotes:
     "Welcome to the course! Watch this intro and review the syllabus.",
 };
@@ -81,6 +102,7 @@ interface AcademyWorkspaceProps {
 
 export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const isOwner = mode === "owner";
+  const { user, refreshUser } = useAuth();
   const [tab, setTab] = useState<ActiveTab>("overview");
   const [data, setData] = useState<InstructorDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -89,6 +111,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [showForm, setShowForm] = useState(false);
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE_FORM);
+  const [videoMode, setVideoMode] = useState<VideoSourceMode>("embed");
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [initializingBunny, setInitializingBunny] = useState(false);
   const [savingCourse, setSavingCourse] = useState(false);
 
   // Enrollment state
@@ -111,7 +136,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   // Academy Builder state (Owner only)
   const [academyName, setAcademyName] = useState("");
   const [academySlug, setAcademySlug] = useState("");
+  const [slugCheck, setSlugCheck] = useState<{
+    checking: boolean;
+    available: boolean | null;
+    reason: string;
+  }>({ checking: false, available: null, reason: "" });
   const [customDomain, setCustomDomain] = useState("");
+  const [address, setAddress] = useState("");
   const [tagline, setTagline] = useState("");
   const [bio, setBio] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -126,6 +157,21 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [ticketMessage, setTicketMessage] = useState("");
   const [submittingTicket, setSubmittingTicket] = useState(false);
 
+  // User Profile state
+  const [profileName, setProfileName] = useState("");
+  const [profilePhone, setProfilePhone] = useState("");
+  const [profileAvatar, setProfileAvatar] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setProfileName(user.name || "");
+      setProfilePhone(user.phone || "");
+      setProfileAvatar(user.avatar || "");
+    }
+  }, [user]);
+
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
@@ -139,6 +185,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         setAcademyName(payload.academy.academyName || "");
         setAcademySlug(payload.academy.academySlug || "");
         setCustomDomain(payload.academy.customDomain || "");
+        setAddress(payload.academy.academyBrand?.address || "");
         setTagline(payload.academy.academyBrand?.tagline || "");
         setBio(payload.academy.academyBrand?.bio || "");
         setWhatsapp(payload.academy.academyBrand?.whatsapp || "");
@@ -158,10 +205,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     try {
       const res = await api.get<TeamMemberRecord[]>("/users/me/team");
       setTeam(res.data ?? []);
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not load academy team."
-      );
+    } catch {
+      // Ignore quietly
     } finally {
       setTeamLoading(false);
     }
@@ -174,7 +219,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       const res = await api.get<SupportTicketItem[]>("/support/my");
       setTickets(res.data ?? []);
     } catch {
-      // Ignore quietly on background load
+      // Ignore quietly
     } finally {
       setTicketsLoading(false);
     }
@@ -188,46 +233,64 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   }, [loadDashboard, loadTeam, loadTickets, isOwner]);
 
-  const handleSubmitTicket = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmittingTicket(true);
-    try {
-      await api.post("/support", {
-        subject: ticketSubject.trim(),
-        category: ticketCategory,
-        message: ticketMessage.trim(),
-      });
-      setTicketSubject("");
-      setTicketMessage("");
-      toast.success("Support ticket submitted! Our team will reply shortly.");
-      await loadTickets();
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not submit support ticket."
-      );
-    } finally {
-      setSubmittingTicket(false);
+  // Live Debounced Subdomain Availability Check
+  useEffect(() => {
+    if (tab !== "settings") return;
+    const cleaned = academySlug.trim().toLowerCase();
+    if (!cleaned) {
+      setSlugCheck({ checking: false, available: null, reason: "" });
+      return;
     }
-  };
+
+    let active = true;
+    setSlugCheck((prev) => ({ ...prev, checking: true }));
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.get<{
+          slug: string;
+          available: boolean;
+          reason: string;
+        }>(`/users/check-slug?slug=${encodeURIComponent(cleaned)}`);
+        if (active && res.data) {
+          setSlugCheck({
+            checking: false,
+            available: res.data.available,
+            reason: res.data.reason,
+          });
+        }
+      } catch {
+        if (active) {
+          setSlugCheck({ checking: false, available: null, reason: "" });
+        }
+      }
+    }, 400);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [academySlug, tab]);
 
   const startCreateCourse = () => {
     setEditingCourseId(null);
     setCourseForm(EMPTY_COURSE_FORM);
+    setVideoMode("embed");
     setShowForm(true);
     setTab("courses");
   };
 
   const startEditCourse = (c: InstructorCourseRecord) => {
     setEditingCourseId(c._id);
+    const unlimited = Boolean(c.isUnlimitedSeats || c.seatLimit <= 0);
     setCourseForm({
       title: c.title,
       category: c.category,
       level: c.level,
       price: String(c.price),
-      seatLimit: String(c.seatLimit),
-      thumbnail:
-        c.thumbnail ||
-        "https://placehold.co/800x450/0f172a/6366f1?text=ShikhaiBD+LMS+Course",
+      isUnlimitedSeats: unlimited,
+      seatLimit: unlimited ? "50" : String(c.seatLimit),
+      thumbnail: c.thumbnail || "",
       description: c.description,
       firstModuleTitle: "Module 1",
       firstLessonTitle: "Lesson 1",
@@ -238,18 +301,78 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     setTab("courses");
   };
 
+  const handleThumbnailUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5 MB.");
+      return;
+    }
+    setUploadingThumb(true);
+    try {
+      const uploaded = await api.uploadImage(file, "thumbnails");
+      setCourseForm((prev) => ({ ...prev, thumbnail: uploaded.url }));
+      toast.success("Thumbnail uploaded & optimized to WebP!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not upload thumbnail."
+      );
+    } finally {
+      setUploadingThumb(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleInitBunnySlot = async () => {
+    setInitializingBunny(true);
+    try {
+      const res = await api.post<{ embedUrl: string; videoId: string }>(
+        "/uploads/bunny/init",
+        {
+          title: courseForm.firstLessonTitle || courseForm.title || "Lesson Video",
+        }
+      );
+      if (res.data?.embedUrl) {
+        setCourseForm((prev) => ({
+          ...prev,
+          firstLessonVideoUrl: res.data!.embedUrl,
+        }));
+        toast.success(
+          `Bunny Stream video slot created! Embed URL filled automatically.`
+        );
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Bunny Stream is not configured yet."
+      );
+    } finally {
+      setInitializingBunny(false);
+    }
+  };
+
   const handleSaveCourse = async (e: FormEvent) => {
     e.preventDefault();
+    if (!courseForm.thumbnail) {
+      toast.error("Please upload a course thumbnail image first.");
+      return;
+    }
     setSavingCourse(true);
     try {
+      const seatLimitValue = courseForm.isUnlimitedSeats
+        ? 0
+        : Math.max(1, Number(courseForm.seatLimit) || 50);
+
       if (editingCourseId) {
         await api.patch(`/courses/${editingCourseId}`, {
           title: courseForm.title.trim(),
           category: courseForm.category.trim(),
           level: courseForm.level,
           price: Number(courseForm.price),
-          seatLimit: Number(courseForm.seatLimit),
-          thumbnail: courseForm.thumbnail.trim(),
+          isUnlimitedSeats: courseForm.isUnlimitedSeats,
+          seatLimit: seatLimitValue,
+          thumbnail: courseForm.thumbnail,
           description: courseForm.description.trim(),
         });
         toast.success("Course updated successfully.");
@@ -259,8 +382,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           category: courseForm.category.trim(),
           level: courseForm.level,
           price: Number(courseForm.price),
-          seatLimit: Number(courseForm.seatLimit),
-          thumbnail: courseForm.thumbnail.trim(),
+          isUnlimitedSeats: courseForm.isUnlimitedSeats,
+          seatLimit: seatLimitValue,
+          thumbnail: courseForm.thumbnail,
           description: courseForm.description.trim(),
           isPublished: true,
           modules: [
@@ -271,10 +395,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 {
                   title: courseForm.firstLessonTitle.trim() || "Welcome Lesson",
                   videoUrl: courseForm.firstLessonVideoUrl.trim() || undefined,
-                  readingNotes: courseForm.firstLessonNotes.trim() || undefined,
+                  textContent: courseForm.firstLessonNotes.trim() || "",
                   durationMinutes: 15,
                   isFreePreview: true,
-                  order: 1,
                 },
               ],
             },
@@ -351,7 +474,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         password: newMemberPassword,
         role: newMemberRole,
       });
-      toast.success("Team member added! They can now sign in on your academy URL.");
+      toast.success(
+        "Team member added! They can now sign in on your academy URL."
+      );
       setNewMemberName("");
       setNewMemberEmail("");
       setNewMemberPhone("");
@@ -397,6 +522,10 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
   const handleSaveAcademy = async (e: FormEvent) => {
     e.preventDefault();
+    if (slugCheck.available === false) {
+      toast.error("Please choose an available subdomain slug first.");
+      return;
+    }
     setSavingAcademy(true);
     try {
       await api.patch("/users/me/academy", {
@@ -404,13 +533,14 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         academySlug: academySlug.trim().toLowerCase() || undefined,
         customDomain: customDomain.trim().toLowerCase(),
         academyBrand: {
+          address: address.trim() || undefined,
           tagline: tagline.trim() || undefined,
           bio: bio.trim() || undefined,
           whatsapp: whatsapp.trim() || undefined,
         },
       });
-      toast.success("Academy settings & domain saved!");
-      await loadDashboard();
+      toast.success("Academy settings & subdomain saved!");
+      await Promise.all([loadDashboard(), refreshUser()]);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not save academy settings."
@@ -420,13 +550,81 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   };
 
+  const handleSubmitTicket = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmittingTicket(true);
+    try {
+      await api.post("/support", {
+        subject: ticketSubject.trim(),
+        category: ticketCategory,
+        message: ticketMessage.trim(),
+      });
+      setTicketSubject("");
+      setTicketMessage("");
+      toast.success("Support ticket submitted! Our team will reply shortly.");
+      await loadTickets();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not submit support ticket."
+      );
+    } finally {
+      setSubmittingTicket(false);
+    }
+  };
+
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Profile photo must be smaller than 5 MB.");
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const uploaded = await api.uploadImage(file, "avatars");
+      setProfileAvatar(uploaded.url);
+      await api.patch("/users/me/profile", { avatar: uploaded.url });
+      await refreshUser();
+      toast.success("Profile photo updated & optimized to WebP!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not upload profile photo."
+      );
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleSaveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      await api.patch("/users/me/profile", {
+        name: profileName.trim(),
+        phone: profilePhone.trim(),
+        avatar: profileAvatar.trim(),
+      });
+      await refreshUser();
+      toast.success("Profile updated successfully!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update profile."
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   const academyDisplayTitle =
     data?.academy?.academyName ||
     (isOwner ? "My Academy Workspace" : "Teacher Studio");
-  const academySlugResolved = data?.academy?.academySlug || academySlug;
-  const academyPortalUrl = academySlugResolved
-    ? `https://${academySlugResolved}.shikhaibd.com`
+  const savedAcademySlug = data?.academy?.academySlug || "";
+  const academyPortalUrl = savedAcademySlug
+    ? `https://${savedAcademySlug}.shikhaibd.com`
     : "";
+
+  const parsedVideoPreview = parseVideoEmbed(courseForm.firstLessonVideoUrl);
 
   const navItems: WorkspaceNavItem[] = [
     {
@@ -476,14 +674,14 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
   const headerActions = (
     <>
-      {academySlugResolved && (
+      {savedAcademySlug && (
         <a
           href={academyPortalUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
-            "hidden sm:inline-flex"
+            "hidden md:inline-flex"
           )}
         >
           <Globe className="h-4 w-4" />
@@ -492,7 +690,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       )}
       <Button size="sm" variant="animated" onClick={startCreateCourse}>
         <Plus className="h-4 w-4" />
-        New Course
+        <span className="hidden sm:inline">New Course</span>
       </Button>
     </>
   );
@@ -506,6 +704,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       navItems={navItems}
       activeId={tab}
       onSelect={(id) => setTab(id as ActiveTab)}
+      onOpenProfile={() => setTab("profile")}
+      onOpenSettings={isOwner ? () => setTab("settings") : undefined}
       headerActions={headerActions}
     >
       {loading && (
@@ -521,7 +721,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
       {!loading && data && (
         <>
-          {/* KPI Cards (Always shown on Overview) */}
+          {/* TAB: OVERVIEW */}
           {tab === "overview" && (
             <div className="space-y-6">
               <div>
@@ -586,39 +786,71 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     ৳{data.stats.totalEarningsBDT.toLocaleString("en-BD")}
                   </p>
                   <p className="mt-1 text-[11px] text-zinc-500">
-                    Plan: {(data.academy?.subscriptionPlan || "free").toUpperCase()}
+                    Plan:{" "}
+                    {(data.academy?.subscriptionPlan || "free").toUpperCase()}
                   </p>
                 </Card>
               </div>
 
-              {/* Quick Academy Portal Link Card */}
-              {academySlugResolved && (
+              {/* Academy Setup CTA OR Live Storefront Card */}
+              {isOwner && !savedAcademySlug ? (
+                <Card className="flex flex-col justify-between gap-4 border-indigo-500/35 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-cyan-500/10 p-6 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-300">
+                      <Rocket className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                        Step 1: Launch Your Branded Storefront
+                      </p>
+                      <h2 className="mt-1 text-lg font-bold text-white">
+                        Set Up Your Academy &amp; Claim Your Subdomain
+                      </h2>
+                      <p className="mt-1 text-xs text-zinc-300">
+                        Add your academy name, address, and choose an available
+                        subdomain (e.g.{" "}
+                        <span className="font-mono text-cyan-300">
+                          youracademy.shikhaibd.com
+                        </span>
+                        ) so your students &amp; teachers can access your
+                        portal.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="animated"
+                    onClick={() => setTab("settings")}
+                    className="shrink-0"
+                  >
+                    Set Up Academy
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Card>
+              ) : savedAcademySlug ? (
                 <Card className="flex flex-col justify-between gap-4 border-indigo-500/25 bg-indigo-500/[0.05] p-5 sm:flex-row sm:items-center">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                      Your Multi-Tenant Academy Portal
+                      Your Live Academy Website
                     </p>
-                    <p className="mt-1 text-sm font-medium text-white">
+                    <p className="mt-1 text-sm font-semibold text-white">
                       {academyPortalUrl}
                     </p>
                     <p className="mt-0.5 text-xs text-zinc-400">
-                      Share <span className="text-cyan-300">{academyPortalUrl}/login</span>{" "}
-                      with your students, teachers, moderators &amp; support staff.
+                      Your students, teachers, and staff can visit your branded
+                      storefront directly at this address.
                     </p>
                   </div>
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex shrink-0 flex-wrap gap-2">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        void navigator.clipboard.writeText(
-                          `${academyPortalUrl}/login`
-                        );
-                        toast.success("Academy login URL copied!");
+                        void navigator.clipboard.writeText(academyPortalUrl);
+                        toast.success("Academy website URL copied!");
                       }}
                     >
                       <Copy className="h-3.5 w-3.5" />
-                      Copy Login URL
+                      Copy URL
                     </Button>
                     <a
                       href={academyPortalUrl}
@@ -633,7 +865,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </a>
                   </div>
                 </Card>
-              )}
+              ) : null}
             </div>
           )}
 
@@ -668,7 +900,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </button>
                   </div>
 
-                  <form onSubmit={handleSaveCourse} className="space-y-4">
+                  <form onSubmit={handleSaveCourse} className="space-y-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <Label htmlFor="c-title">Course Title</Label>
@@ -699,7 +931,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                               category: e.target.value,
                             }))
                           }
-                          placeholder="HSC / Admission / Web Dev"
+                          placeholder="HSC / Admission / English / Web Dev"
                           className="mt-1.5"
                         />
                       </div>
@@ -744,38 +976,108 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                           className="mt-1.5"
                         />
                       </div>
+
+                      {/* Seat Limit: Unlimited vs Custom Limit */}
                       <div>
-                        <Label htmlFor="c-seats">Seat Limit</Label>
-                        <Input
-                          id="c-seats"
-                          type="number"
-                          min={1}
-                          required
-                          value={courseForm.seatLimit}
-                          onChange={(e) =>
-                            setCourseForm((p) => ({
-                              ...p,
-                              seatLimit: e.target.value,
-                            }))
-                          }
-                          className="mt-1.5"
-                        />
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="c-seats">Seat Capacity</Label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCourseForm((p) => ({
+                                ...p,
+                                isUnlimitedSeats: !p.isUnlimitedSeats,
+                              }))
+                            }
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition",
+                              courseForm.isUnlimitedSeats
+                                ? "bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40"
+                                : "bg-white/10 text-zinc-300 hover:bg-white/15"
+                            )}
+                          >
+                            <InfinityIcon className="h-3 w-3" />
+                            {courseForm.isUnlimitedSeats
+                              ? "Unlimited"
+                              : "Set Unlimited"}
+                          </button>
+                        </div>
+                        {courseForm.isUnlimitedSeats ? (
+                          <div className="mt-1.5 flex h-10 items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 text-xs font-medium text-cyan-200">
+                            <InfinityIcon className="h-4 w-4" />
+                            Unlimited Enrollments (Recorded)
+                          </div>
+                        ) : (
+                          <Input
+                            id="c-seats"
+                            type="number"
+                            min={1}
+                            required
+                            value={courseForm.seatLimit}
+                            onChange={(e) =>
+                              setCourseForm((p) => ({
+                                ...p,
+                                seatLimit: e.target.value,
+                              }))
+                            }
+                            placeholder="e.g. 50"
+                            className="mt-1.5"
+                          />
+                        )}
                       </div>
                     </div>
 
+                    {/* Direct Course Thumbnail Upload (Auto WebP on Cloudinary) */}
                     <div>
-                      <Label htmlFor="c-thumb">Thumbnail Image URL</Label>
-                      <Input
-                        id="c-thumb"
-                        value={courseForm.thumbnail}
-                        onChange={(e) =>
-                          setCourseForm((p) => ({
-                            ...p,
-                            thumbnail: e.target.value,
-                          }))
-                        }
-                        className="mt-1.5"
-                      />
+                      <Label>
+                        Course Thumbnail{" "}
+                        <span className="text-[11px] font-normal text-zinc-400">
+                          (Auto-optimized to WebP • Max 5MB)
+                        </span>
+                      </Label>
+                      <div className="mt-1.5 flex flex-col gap-4 sm:flex-row sm:items-center">
+                        <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/20 bg-white/[0.02] sm:w-56 shrink-0">
+                          {courseForm.thumbnail ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={courseForm.thumbnail}
+                              alt="Course thumbnail preview"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center gap-1 text-zinc-500">
+                              <ImageIcon className="h-6 w-6" />
+                              <span className="text-[11px]">16:9 Preview</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex-1 space-y-2">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20">
+                            {uploadingThumb ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <UploadCloud className="h-4 w-4" />
+                            )}
+                            {uploadingThumb
+                              ? "Optimizing & Uploading..."
+                              : courseForm.thumbnail
+                                ? "Change Thumbnail Image"
+                                : "Upload Thumbnail Image"}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,image/avif"
+                              onChange={handleThumbnailUpload}
+                              disabled={uploadingThumb}
+                              className="hidden"
+                            />
+                          </label>
+                          <p className="text-[11px] text-zinc-400">
+                            Recommended: 1280×720px JPG or PNG. Uploaded
+                            directly to Cloudinary CDN as lightweight WebP.
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -797,11 +1099,41 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                       />
                     </div>
 
+                    {/* Initial Lesson Video Source: YouTube/Vimeo Embed OR Bunny Stream */}
                     {!editingCourseId && (
-                      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                        <p className="mb-3 text-xs font-semibold text-cyan-300">
-                          Initial Lesson (Module 1)
-                        </p>
+                      <div className="space-y-4 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-cyan-300">
+                            Initial Lesson (Module 1)
+                          </p>
+                          <div className="inline-flex rounded-lg border border-white/10 bg-black/60 p-0.5 text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() => setVideoMode("embed")}
+                              className={cn(
+                                "rounded-md px-2.5 py-1 font-medium transition",
+                                videoMode === "embed"
+                                  ? "bg-indigo-500 text-white"
+                                  : "text-zinc-400 hover:text-white"
+                              )}
+                            >
+                              YouTube / Vimeo Embed
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setVideoMode("bunny")}
+                              className={cn(
+                                "rounded-md px-2.5 py-1 font-medium transition",
+                                videoMode === "bunny"
+                                  ? "bg-cyan-500 text-black font-semibold"
+                                  : "text-zinc-400 hover:text-white"
+                              )}
+                            >
+                              Bunny Stream (Paid)
+                            </button>
+                          </div>
+                        </div>
+
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <Label htmlFor="c-mod">Module Title</Label>
@@ -832,27 +1164,83 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                             />
                           </div>
                         </div>
-                        <div className="mt-3">
-                          <Label htmlFor="c-vid">Video URL (YouTube/MP4)</Label>
-                          <Input
-                            id="c-vid"
-                            value={courseForm.firstLessonVideoUrl}
-                            onChange={(e) =>
-                              setCourseForm((p) => ({
-                                ...p,
-                                firstLessonVideoUrl: e.target.value,
-                              }))
-                            }
-                            className="mt-1"
-                          />
-                        </div>
+
+                        {videoMode === "embed" ? (
+                          <div>
+                            <Label htmlFor="c-vid">
+                              YouTube Unlisted or Vimeo Private Link
+                            </Label>
+                            <Input
+                              id="c-vid"
+                              value={courseForm.firstLessonVideoUrl}
+                              onChange={(e) =>
+                                setCourseForm((p) => ({
+                                  ...p,
+                                  firstLessonVideoUrl: e.target.value,
+                                }))
+                              }
+                              placeholder="https://youtu.be/... or https://vimeo.com/123456789/privatehash"
+                              className="mt-1"
+                            />
+                            {parsedVideoPreview && (
+                              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-emerald-400">
+                                <PlayCircle className="h-3.5 w-3.5" />
+                                Detected{" "}
+                                <span className="uppercase font-semibold">
+                                  {parsedVideoPreview.provider}
+                                </span>{" "}
+                                — will render automatically inside secure iframe
+                                player.
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-3 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.04] p-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-cyan-200">
+                                  <Video className="h-3.5 w-3.5" />
+                                  Bunny.net Stream (Anti-Piracy HLS Hosting)
+                                </p>
+                                <p className="mt-0.5 text-[11px] text-zinc-400">
+                                  Usage-based streaming for paid academies
+                                  (domain-locked, non-downloadable HLS).
+                                </p>
+                              </div>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={initializingBunny}
+                                onClick={() => void handleInitBunnySlot()}
+                              >
+                                {initializingBunny ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <UploadCloud className="h-3.5 w-3.5" />
+                                )}
+                                Create Bunny Video Slot
+                              </Button>
+                            </div>
+                            <Input
+                              value={courseForm.firstLessonVideoUrl}
+                              onChange={(e) =>
+                                setCourseForm((p) => ({
+                                  ...p,
+                                  firstLessonVideoUrl: e.target.value,
+                                }))
+                              }
+                              placeholder="https://iframe.mediadelivery.net/embed/{libraryId}/{videoId}"
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
 
                     <Button
                       type="submit"
                       variant="animated"
-                      disabled={savingCourse}
+                      disabled={savingCourse || uploadingThumb}
                     >
                       {savingCourse ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -872,66 +1260,75 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </Card>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
-                  {data.courses.map((course) => (
-                    <Card key={course._id} className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge
-                              variant={course.isPublished ? "success" : "warning"}
-                            >
-                              {course.isPublished ? "Published" : "Draft"}
-                            </Badge>
-                            <Badge variant="default">{course.category}</Badge>
+                  {data.courses.map((course) => {
+                    const isUnlimited = Boolean(
+                      course.isUnlimitedSeats || course.seatLimit <= 0
+                    );
+                    return (
+                      <Card key={course._id} className="p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge
+                                variant={
+                                  course.isPublished ? "success" : "warning"
+                                }
+                              >
+                                {course.isPublished ? "Published" : "Draft"}
+                              </Badge>
+                              <Badge variant="default">{course.category}</Badge>
+                            </div>
+                            <h3 className="mt-2 truncate text-base font-semibold">
+                              {course.title}
+                            </h3>
+                            <p className="mt-1 text-xs text-zinc-400">
+                              ৳{course.price.toLocaleString("en-BD")} •{" "}
+                              {isUnlimited
+                                ? `${course.enrolledCount} enrolled (Unlimited seats)`
+                                : `${course.enrolledCount}/${course.seatLimit} seats`}
+                            </p>
                           </div>
-                          <h3 className="mt-2 truncate text-base font-semibold">
-                            {course.title}
-                          </h3>
-                          <p className="mt-1 text-xs text-zinc-400">
-                            ৳{course.price.toLocaleString("en-BD")} •{" "}
-                            {course.enrolledCount}/{course.seatLimit} seats
-                          </p>
                         </div>
-                      </div>
 
-                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => startEditCourse(course)}
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void handleTogglePublish(course)}
-                        >
-                          {course.isPublished ? "Unpublish" : "Publish"}
-                        </Button>
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className={cn(
-                            buttonVariants({ variant: "ghost", size: "sm" })
-                          )}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Preview
-                        </Link>
-                        {isOwner && (
+                        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
                           <Button
                             size="sm"
-                            variant="ghost"
-                            onClick={() => void handleDeleteCourse(course._id)}
-                            className="ml-auto text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                            variant="outline"
+                            onClick={() => startEditCourse(course)}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Edit3 className="h-3.5 w-3.5" />
+                            Edit
                           </Button>
-                        )}
-                      </div>
-                    </Card>
-                  ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void handleTogglePublish(course)}
+                          >
+                            {course.isPublished ? "Unpublish" : "Publish"}
+                          </Button>
+                          <Link
+                            href={`/courses/${course.slug}`}
+                            className={cn(
+                              buttonVariants({ variant: "ghost", size: "sm" })
+                            )}
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Preview
+                          </Link>
+                          {isOwner && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => void handleDeleteCourse(course._id)}
+                              className="ml-auto text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1059,13 +1456,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </h2>
                 <p className="mt-1 text-xs text-zinc-400">
                   Add staff members for your academy. They will sign in directly
-                  at{" "}
-                  <span className="font-medium text-cyan-300">
-                    {academyPortalUrl
-                      ? `${academyPortalUrl}/login`
-                      : "your-academy.shikhaibd.com/login"}
-                  </span>{" "}
-                  and automatically land on their role workspace (Studio or Desk).
+                  on your academy domain and land on their role workspace
+                  (Studio or Desk).
                 </p>
               </div>
 
@@ -1272,8 +1664,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </span>
                   </h3>
                   <p className="mt-1 text-xs text-zinc-400">
-                    Upgrade anytime to unlock custom domains, unlimited batches,
-                    and dedicated mobile apps.
+                    Upgrade anytime to unlock custom domains, Bunny Stream
+                    anti-piracy video hosting, and dedicated mobile apps.
                   </p>
                 </div>
                 <Link
@@ -1288,18 +1680,17 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </div>
           )}
 
-          {/* TAB: ACADEMY & CUSTOM DOMAIN (OWNER ONLY) */}
+          {/* TAB: ACADEMY & CUSTOM DOMAIN (OWNER ONLY - WITH LIVE SUBDOMAIN CHECK) */}
           {isOwner && tab === "settings" && (
             <Card className="max-w-3xl p-6">
               <h2 className="text-lg font-semibold">
-                Multi-Tenant Academy &amp; Custom Domain
+                Set Up Your Academy &amp; Subdomain
               </h2>
               <p className="mt-1 text-xs text-zinc-400">
-                Configure your white-label storefront subdomain (
-                <span className="text-cyan-300">
-                  {academySlug || "your-slug"}.shikhaibd.com
-                </span>
-                ) or connect your own custom domain.
+                Choose your academy name, address, and check live availability
+                for your branded{" "}
+                <span className="text-cyan-300">.shikhaibd.com</span> subdomain
+                or connect a custom domain.
               </p>
 
               <form onSubmit={handleSaveAcademy} className="mt-6 space-y-4">
@@ -1308,6 +1699,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     <Label htmlFor="ac-name">Academy Name</Label>
                     <Input
                       id="ac-name"
+                      required
+                      minLength={2}
                       value={academyName}
                       onChange={(e) => setAcademyName(e.target.value)}
                       placeholder="e.g. Jahangir Kabir Academy"
@@ -1316,14 +1709,59 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </div>
                   <div>
                     <Label htmlFor="ac-slug">Subdomain Slug</Label>
-                    <Input
-                      id="ac-slug"
-                      value={academySlug}
-                      onChange={(e) => setAcademySlug(e.target.value)}
-                      placeholder="jahangirkabir"
-                      className="mt-1.5"
-                    />
+                    <div className="mt-1.5 flex items-center rounded-xl border border-white/15 bg-black/50 pr-3 focus-within:border-indigo-500">
+                      <input
+                        id="ac-slug"
+                        required
+                        value={academySlug}
+                        onChange={(e) =>
+                          setAcademySlug(
+                            e.target.value
+                              .toLowerCase()
+                              .replace(/[^a-z0-9-]/g, "")
+                          )
+                        }
+                        placeholder="youracademy"
+                        className="h-10 w-full bg-transparent px-3.5 text-sm text-white outline-none"
+                      />
+                      <span className="shrink-0 text-xs text-zinc-400">
+                        .shikhaibd.com
+                      </span>
+                    </div>
+
+                    {/* Live Subdomain Availability Feedback */}
+                    {academySlug.trim() && (
+                      <div className="mt-1.5 flex items-center gap-1.5 text-[11px]">
+                        {slugCheck.checking ? (
+                          <span className="flex items-center gap-1 text-zinc-400">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Checking availability...
+                          </span>
+                        ) : slugCheck.available === true ? (
+                          <span className="flex items-center gap-1 text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {slugCheck.reason}
+                          </span>
+                        ) : slugCheck.available === false ? (
+                          <span className="flex items-center gap-1 text-rose-400">
+                            <XCircle className="h-3.5 w-3.5" />
+                            {slugCheck.reason}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="ac-address">Academy Address</Label>
+                  <Input
+                    id="ac-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="e.g. House 12, Road 5, Dhanmondi, Dhaka 1205"
+                    className="mt-1.5"
+                  />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1375,7 +1813,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 <Button
                   type="submit"
                   variant="animated"
-                  disabled={savingAcademy}
+                  disabled={savingAcademy || slugCheck.available === false}
                 >
                   {savingAcademy ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1388,7 +1826,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {/* TAB: SUPPORT TICKETS (OWNER ONLY - EMBEDDED IN SIDEBAR WORKSPACE) */}
+          {/* TAB: SUPPORT TICKETS (OWNER ONLY) */}
           {isOwner && tab === "support" && (
             <div className="space-y-6">
               <div>
@@ -1433,7 +1871,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                         <option value="general">General Support</option>
                         <option value="billing">Billing &amp; Plan</option>
                         <option value="technical">Technical &amp; Domain</option>
-                        <option value="course">Courses &amp; Students</option>
+                        <option value="custom_domain">Custom Domain</option>
                       </select>
                     </div>
 
@@ -1511,6 +1949,102 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* TAB: MY PROFILE (OPENED FROM TOP-RIGHT AVATAR DROPDOWN) */}
+          {tab === "profile" && (
+            <Card className="max-w-2xl p-6">
+              <div className="flex items-center gap-3">
+                <UserIcon className="h-5 w-5 text-indigo-400" />
+                <div>
+                  <h2 className="text-lg font-semibold">My Profile</h2>
+                  <p className="text-xs text-zinc-400">
+                    Update your personal details and profile picture.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-5 border-b border-white/10 pb-6">
+                <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-gradient-to-br from-indigo-500 to-cyan-500 text-2xl font-bold text-white">
+                  {profileAvatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profileAvatar}
+                      alt={profileName || "Profile"}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    (profileName || user?.email || "U").charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20">
+                    {uploadingAvatar ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Camera className="h-4 w-4" />
+                    )}
+                    {uploadingAvatar ? "Uploading..." : "Upload Profile Photo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      onChange={handleAvatarUpload}
+                      disabled={uploadingAvatar}
+                      className="hidden"
+                    />
+                  </label>
+                  <p className="text-[11px] text-zinc-400">
+                    Auto-cropped &amp; optimized to WebP via Cloudinary CDN.
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSaveProfile} className="mt-6 space-y-4">
+                <div>
+                  <Label htmlFor="prof-name">Full Name</Label>
+                  <Input
+                    id="prof-name"
+                    required
+                    minLength={2}
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="mt-1.5"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="prof-email">Email Address</Label>
+                  <Input
+                    id="prof-email"
+                    disabled
+                    value={user?.email || ""}
+                    className="mt-1.5 opacity-60"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="prof-phone">Phone Number</Label>
+                  <Input
+                    id="prof-phone"
+                    type="tel"
+                    value={profilePhone}
+                    onChange={(e) => setProfilePhone(e.target.value)}
+                    placeholder="017XXXXXXXX"
+                    className="mt-1.5"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="animated"
+                  disabled={savingProfile}
+                >
+                  {savingProfile ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Save Profile
+                </Button>
+              </form>
+            </Card>
           )}
         </>
       )}
