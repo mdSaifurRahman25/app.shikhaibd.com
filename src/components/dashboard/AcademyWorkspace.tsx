@@ -116,6 +116,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadedVideoName, setUploadedVideoName] = useState("");
   const [savingCourse, setSavingCourse] = useState(false);
+  const [courseToDelete, setCourseToDelete] =
+    useState<InstructorCourseRecord | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState(false);
 
   // Enrollment state
   const [updatingEnrollmentId, setUpdatingEnrollmentId] = useState<
@@ -440,16 +443,30 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   };
 
-  const handleDeleteCourse = async (courseId: string) => {
-    if (!window.confirm("Delete this course permanently?")) return;
+  const handleRequestDeleteCourse = (course: InstructorCourseRecord) => {
+    if (course.enrolledCount > 0) {
+      toast.error(
+        "This course already has enrolled students and cannot be deleted. Please Unpublish it instead."
+      );
+      return;
+    }
+    setCourseToDelete(course);
+  };
+
+  const handleConfirmDeleteCourse = async () => {
+    if (!courseToDelete) return;
+    setDeletingCourse(true);
     try {
-      await api.delete(`/courses/${courseId}`);
-      toast.success("Course deleted.");
+      await api.delete(`/courses/${courseToDelete._id}`);
+      toast.success("Course deleted permanently.");
+      setCourseToDelete(null);
       await loadDashboard();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not delete course."
       );
+    } finally {
+      setDeletingCourse(false);
     }
   };
 
@@ -1374,10 +1391,20 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={() =>
-                                  void handleDeleteCourse(course._id)
+                                title={
+                                  course.enrolledCount > 0
+                                    ? "Sold courses cannot be deleted — Unpublish instead"
+                                    : "Delete course"
                                 }
-                                className="ml-auto text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                                onClick={() =>
+                                  handleRequestDeleteCourse(course)
+                                }
+                                className={cn(
+                                  "ml-auto",
+                                  course.enrolledCount > 0
+                                    ? "cursor-not-allowed text-zinc-600 hover:bg-transparent hover:text-zinc-500"
+                                    : "text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                                )}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
@@ -2171,6 +2198,64 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
         </>
+      )}
+      {/* Course Delete Confirmation Modal */}
+      {courseToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-course-modal-title"
+        >
+          <Card className="w-full max-w-md border-rose-500/30 bg-zinc-950 p-6 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3
+                  id="delete-course-modal-title"
+                  className="text-base font-bold text-white"
+                >
+                  Delete Course?
+                </h3>
+                <p className="mt-1.5 text-sm text-zinc-300">
+                  Are you sure you want to permanently delete{" "}
+                  <span className="font-semibold text-white">
+                    &ldquo;{courseToDelete.title}&rdquo;
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deletingCourse}
+                onClick={() => setCourseToDelete(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={deletingCourse}
+                onClick={() => void handleConfirmDeleteCourse()}
+                className="bg-rose-600 text-white hover:bg-rose-500"
+              >
+                {deletingCourse ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}
+                {deletingCourse ? "Deleting..." : "Confirm Delete"}
+              </Button>
+            </div>
+          </Card>
+        </div>
       )}
     </WorkspaceShell>
   );
