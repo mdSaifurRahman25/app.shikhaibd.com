@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  GraduationCap,
   LogOut,
   Menu,
   Settings,
@@ -28,6 +29,8 @@ export interface WorkspaceNavItem {
 interface WorkspaceShellProps {
   brandTitle: string;
   brandSubtitle?: string;
+  brandLogoUrl?: string;
+  isWhiteLabel?: boolean;
   navItems: WorkspaceNavItem[];
   activeId: string;
   onSelect?: (id: string) => void;
@@ -40,6 +43,8 @@ interface WorkspaceShellProps {
 export default function WorkspaceShell({
   brandTitle,
   brandSubtitle,
+  brandLogoUrl,
+  isWhiteLabel = false,
   navItems,
   activeId,
   onSelect,
@@ -152,17 +157,37 @@ export default function WorkspaceShell({
             onClick={() =>
               onSelect ? onSelect("overview") : router.push("/dashboard")
             }
-            className="flex cursor-pointer items-center focus:outline-none"
+            className="flex min-w-0 cursor-pointer items-center gap-2.5 focus:outline-none"
             aria-label="Go to workspace overview"
           >
-            <Image
-              src="/brand/logo-dark.svg"
-              alt="ShikhaiBD"
-              width={124}
-              height={34}
-              priority
-              className="h-7 w-auto"
-            />
+            {isWhiteLabel ? (
+              <>
+                {brandLogoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={brandLogoUrl}
+                    alt={brandTitle}
+                    className="h-8 w-8 shrink-0 rounded-lg border border-white/15 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/30">
+                    <GraduationCap className="h-4 w-4" />
+                  </span>
+                )}
+                <span className="truncate text-sm font-bold tracking-tight text-white">
+                  {brandTitle}
+                </span>
+              </>
+            ) : (
+              <Image
+                src="/brand/logo-dark.svg"
+                alt="ShikhaiBD"
+                width={124}
+                height={34}
+                priority
+                className="h-7 w-auto"
+              />
+            )}
           </button>
         </div>
 
@@ -188,14 +213,34 @@ export default function WorkspaceShell({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 flex h-full w-64 max-w-[85vw] flex-col border-r border-white/[0.08] bg-[#0a0a12]">
-            <div className="flex h-14 items-center justify-between border-b border-white/[0.08] px-4">
-              <Image
-                src="/brand/logo-dark.svg"
-                alt="ShikhaiBD"
-                width={120}
-                height={32}
-                className="h-7 w-auto"
-              />
+            <div className="flex h-14 items-center justify-between gap-2 border-b border-white/[0.08] px-4">
+              {isWhiteLabel ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  {brandLogoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={brandLogoUrl}
+                      alt={brandTitle}
+                      className="h-7 w-7 shrink-0 rounded-lg border border-white/15 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
+                      <GraduationCap className="h-4 w-4" />
+                    </span>
+                  )}
+                  <span className="truncate text-sm font-bold text-white">
+                    {brandTitle}
+                  </span>
+                </div>
+              ) : (
+                <Image
+                  src="/brand/logo-dark.svg"
+                  alt="ShikhaiBD"
+                  width={120}
+                  height={32}
+                  className="h-7 w-auto"
+                />
+              )}
               <button
                 type="button"
                 aria-label="Close sidebar"

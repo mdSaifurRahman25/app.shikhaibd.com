@@ -8,8 +8,10 @@ import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
 export default function TeacherStudioPage() {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
-      <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-        <AcademyWorkspace mode="teacher" />
+      <ProtectedRoute
+        allowedRoles={["instructor", "moderator", "support", "admin"]}
+      >
+        <AcademyWorkspace mode="owner" />
       </ProtectedRoute>
     </Suspense>
   );

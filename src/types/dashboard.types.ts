@@ -188,9 +188,23 @@ export interface InstructorDashboardData {
     pendingApprovals: number;
     totalEarningsBDT: number;
   };
+  financials?: {
+    range: AdminDateRange;
+    rangeEarningsBDT: number;
+    epsEarningsBDT: number;
+    sslEarningsBDT: number;
+    rangeSalesCount: number;
+    totalDisbursedBDT: number;
+    pendingPayoutDueBDT: number;
+  };
   academy: InstructorAcademySettings | null;
   courses: InstructorCourseRecord[];
   enrollments: InstructorEnrollmentRecord[];
+  recentPayments?: (PaymentReceipt & {
+    gatewayOwner?: "platform" | "tenant";
+    netPayableBDT?: number;
+    userId?: { _id: string; name: string; email: string };
+  })[];
 }
 
 export interface RevenueChartPoint {

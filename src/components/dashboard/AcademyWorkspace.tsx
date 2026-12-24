@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -11,8 +12,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
+  Calendar,
   Camera,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   CreditCard,
@@ -33,11 +37,13 @@ import {
   Send,
   ShieldCheck,
   Trash2,
+  TrendingUp,
   UploadCloud,
   User as UserIcon,
   UserPlus,
   Users,
   Video,
+  Wallet,
   XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -61,6 +67,7 @@ import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
 import type {
+  AdminDateRange,
   InstructorCourseRecord,
   InstructorDashboardData,
   SupportTicketItem,
@@ -70,11 +77,22 @@ type ActiveTab =
   | "overview"
   | "courses"
   | "students"
+  | "finance"
   | "team"
   | "billing"
   | "settings"
   | "support"
   | "profile";
+
+const DATE_RANGE_OPTIONS: Array<{ id: AdminDateRange; label: string }> = [
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 Days" },
+  { id: "14d", label: "Last 14 Days" },
+  { id: "28d", label: "Last 28 Days" },
+  { id: "month", label: "This Month" },
+  { id: "all", label: "All Time" },
+];
 
 type VideoSourceMode = "embed" | "upload";
 
@@ -109,9 +127,16 @@ interface AcademyWorkspaceProps {
 }
 
 export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
-  const isOwner = mode === "owner";
   const { user, refreshUser } = useAuth();
+  const isOwner = Boolean(
+    user &&
+      !user.tenantInstructorId &&
+      (mode === "owner" || user.role === "instructor" || user.role === "admin")
+  );
   const [tab, setTab] = useState<ActiveTab>("overview");
+  const [range, setRange] = useState<AdminDateRange>("all");
+  const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
+  const rangeMenuRef = useRef<HTMLDivElement | null>(null);
   const [data, setData] = useState<InstructorDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -157,6 +182,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     reason: string;
   }>({ checking: false, available: null, reason: "" });
   const [customDomain, setCustomDomain] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [address, setAddress] = useState("");
   const [tagline, setTagline] = useState("");
   const [bio, setBio] = useState("");
@@ -195,40 +222,82 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   }, [user]);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api.get<InstructorDashboardData>(
-        "/dashboard/instructor"
-      );
-      const payload = res.data ?? null;
-      setData(payload);
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        rangeMenuRef.current &&
+        !rangeMenuRef.current.contains(e.target as Node)
+      ) {
+        setRangeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
-      if (payload?.academy) {
-        setAcademyName(payload.academy.academyName || "");
-        setAcademySlug(payload.academy.academySlug || "");
-        setCustomDomain(payload.academy.customDomain || "");
-        setAddress(payload.academy.academyBrand?.address || "");
-        setTagline(payload.academy.academyBrand?.tagline || "");
-        setBio(payload.academy.academyBrand?.bio || "");
-        setWhatsapp(payload.academy.academyBrand?.whatsapp || "");
-        setSmtpEnabled(Boolean(payload.academy.customSmtp?.enabled));
-        setSmtpHost(payload.academy.customSmtp?.host || "");
-        setSmtpPort(String(payload.academy.customSmtp?.port || 587));
-        setSmtpSecure(Boolean(payload.academy.customSmtp?.secure));
-        setSmtpUser(payload.academy.customSmtp?.user || "");
-        setSmtpFromEmail(payload.academy.customSmtp?.fromEmail || "");
-        setSmtpFromName(payload.academy.customSmtp?.fromName || "");
-        setSmtpPass("");
+  const loadDashboard = useCallback(
+    async (selectedRange: AdminDateRange = range) => {
+      setLoading(true);
+      try {
+        const res = await api.get<InstructorDashboardData>(
+          `/dashboard/instructor?range=${encodeURIComponent(selectedRange)}`
+        );
+        const payload = res.data ?? null;
+        setData(payload);
+
+        if (payload?.academy) {
+          setAcademyName(payload.academy.academyName || "");
+          setAcademySlug(payload.academy.academySlug || "");
+          setCustomDomain(payload.academy.customDomain || "");
+          setLogoUrl(payload.academy.academyBrand?.logoUrl || "");
+          setAddress(payload.academy.academyBrand?.address || "");
+          setTagline(payload.academy.academyBrand?.tagline || "");
+          setBio(payload.academy.academyBrand?.bio || "");
+          setWhatsapp(payload.academy.academyBrand?.whatsapp || "");
+          setSmtpEnabled(Boolean(payload.academy.customSmtp?.enabled));
+          setSmtpHost(payload.academy.customSmtp?.host || "");
+          setSmtpPort(String(payload.academy.customSmtp?.port || 587));
+          setSmtpSecure(Boolean(payload.academy.customSmtp?.secure));
+          setSmtpUser(payload.academy.customSmtp?.user || "");
+          setSmtpFromEmail(payload.academy.customSmtp?.fromEmail || "");
+          setSmtpFromName(payload.academy.customSmtp?.fromName || "");
+          setSmtpPass("");
+        }
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Could not load workspace data."
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [range]
+  );
+
+  const handleRangeChange = (nextRange: AdminDateRange) => {
+    setRange(nextRange);
+    setRangeMenuOpen(false);
+    void loadDashboard(nextRange);
+  };
+
+  const handleUploadAcademyLogo = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingLogo(true);
+    try {
+      const uploaded = await api.uploadImage(file);
+      if (uploaded.url) {
+        setLogoUrl(uploaded.url);
+        toast.success("Academy logo uploaded! Click Save Academy Settings to apply.");
       }
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Could not load workspace data."
+        err instanceof Error ? err.message : "Could not upload academy logo."
       );
     } finally {
-      setLoading(false);
+      setUploadingLogo(false);
     }
-  }, []);
+  };
 
   const loadTeam = useCallback(async () => {
     if (!isOwner) return;
@@ -244,7 +313,6 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   }, [isOwner]);
 
   const loadTickets = useCallback(async () => {
-    if (!isOwner) return;
     setTicketsLoading(true);
     try {
       const res = await api.get<SupportTicketItem[]>("/support/my");
@@ -254,7 +322,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     } finally {
       setTicketsLoading(false);
     }
-  }, [isOwner]);
+  }, []);
 
   useEffect(() => {
     void loadDashboard();
@@ -585,6 +653,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         academySlug: academySlug.trim().toLowerCase() || undefined,
         customDomain: customDomain.trim().toLowerCase(),
         academyBrand: {
+          logoUrl: logoUrl.trim() || undefined,
           address: address.trim() || undefined,
           tagline: tagline.trim() || undefined,
           bio: bio.trim() || undefined,
@@ -711,20 +780,15 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     ...(isOwner
       ? [
           {
-            id: "team",
-            label: "Team",
-            icon: <ShieldCheck className="h-4 w-4" />,
+            id: "finance",
+            label: "Finance & Payouts",
+            icon: <Wallet className="h-4 w-4" />,
             dividerBefore: true,
           },
           {
-            id: "billing",
-            label: "Billing & Plan",
-            icon: <CreditCard className="h-4 w-4" />,
-          },
-          {
-            id: "settings",
-            label: "Academy & Domain",
-            icon: <Globe className="h-4 w-4" />,
+            id: "team",
+            label: "Team",
+            icon: <ShieldCheck className="h-4 w-4" />,
           },
         ]
       : []),
@@ -734,11 +798,26 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       icon: <HelpCircle className="h-4 w-4" />,
       dividerBefore: !isOwner,
     },
+    ...(isOwner
+      ? [
+          {
+            id: "settings",
+            label: "Academy Settings",
+            icon: <Globe className="h-4 w-4" />,
+            dividerBefore: true,
+          },
+          {
+            id: "billing",
+            label: "Billing & Plan",
+            icon: <CreditCard className="h-4 w-4" />,
+          },
+        ]
+      : []),
     {
       id: "profile",
       label: "Profile",
       icon: <UserIcon className="h-4 w-4" />,
-      dividerBefore: true,
+      dividerBefore: !isOwner,
     },
   ];
 
@@ -765,12 +844,17 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     </>
   );
 
+  const activeRangeLabel =
+    DATE_RANGE_OPTIONS.find((opt) => opt.id === range)?.label || "All Time";
+
   return (
     <WorkspaceShell
       brandTitle={academyDisplayTitle}
       brandSubtitle={
-        isOwner ? "Academy Owner Workspace" : "Academy Teacher Studio"
+        isOwner ? "Academy Owner Workspace" : "Academy Staff Studio"
       }
+      brandLogoUrl={logoUrl || data?.academy?.academyBrand?.logoUrl}
+      isWhiteLabel={true}
       navItems={navItems}
       activeId={tab}
       onSelect={(id) => setTab(id as ActiveTab)}
@@ -785,17 +869,62 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
           {/* TAB: OVERVIEW */}
           {tab === "overview" && (
             <div className="space-y-6">
-              <div>
-                <Badge variant="cyan">
-                  {isOwner ? "Academy Owner Workspace" : "Teacher Studio"}
-                </Badge>
-                <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                  {academyDisplayTitle}
-                </h1>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Manage your courses, enrolled learners, team staff, and
-                  branded multi-tenant storefront from one place.
-                </p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <Badge variant="cyan">
+                    {isOwner ? "Academy Owner Workspace" : "Academy Staff Studio"}
+                  </Badge>
+                  <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+                    {academyDisplayTitle}
+                  </h1>
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Manage your courses, enrolled learners, team staff, and
+                    branded multi-tenant storefront from one place.
+                  </p>
+                </div>
+
+                {/* Date Range Dropdown Button */}
+                <div className="relative self-start sm:self-auto" ref={rangeMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setRangeMenuOpen((prev) => !prev)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white transition hover:border-indigo-500/40 hover:bg-indigo-500/10"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>{activeRangeLabel}</span>
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 text-zinc-400 transition-transform",
+                        rangeMenuOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  {rangeMenuOpen && (
+                    <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-white/15 bg-zinc-950 p-1.5 shadow-2xl">
+                      {DATE_RANGE_OPTIONS.map((opt) => {
+                        const selected = range === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleRangeChange(opt.id)}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition",
+                              selected
+                                ? "bg-indigo-500/20 text-indigo-200"
+                                : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && (
+                              <Check className="h-3.5 w-3.5 text-indigo-400" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -838,13 +967,17 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </p>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="kpi-card p-5">
                   <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span>Total Earnings</span>
+                    <span>Total Earnings ({activeRangeLabel})</span>
                     <DollarSign className="h-4 w-4 text-emerald-400" />
                   </div>
                   <p className="mt-2 text-2xl font-bold">
-                    ৳{data.stats.totalEarningsBDT.toLocaleString("en-BD")}
+                    ৳
+                    {(
+                      data.financials?.rangeEarningsBDT ??
+                      data.stats.totalEarningsBDT
+                    ).toLocaleString("en-BD")}
                   </p>
                   <p className="mt-1 text-[11px] text-zinc-500">
                     Plan:{" "}
@@ -852,6 +985,57 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </p>
                 </Card>
               </div>
+
+              {isOwner && data.financials && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Card className="kpi-card border-cyan-500/25 bg-cyan-500/[0.05] p-5">
+                    <div className="flex items-center justify-between text-xs text-cyan-300">
+                      <span>EPS Pay ({activeRangeLabel})</span>
+                      <TrendingUp className="h-4 w-4 text-cyan-400" />
+                    </div>
+                    <p className="mt-2 text-xl font-bold text-white">
+                      ৳{data.financials.epsEarningsBDT.toLocaleString("en-BD")}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Net academy sales via EPS
+                    </p>
+                  </Card>
+
+                  <Card className="kpi-card border-violet-500/25 bg-violet-500/[0.05] p-5">
+                    <div className="flex items-center justify-between text-xs text-violet-300">
+                      <span>SSLCommerz ({activeRangeLabel})</span>
+                      <CreditCard className="h-4 w-4 text-violet-400" />
+                    </div>
+                    <p className="mt-2 text-xl font-bold text-white">
+                      ৳{data.financials.sslEarningsBDT.toLocaleString("en-BD")}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Net academy sales via SSLCommerz
+                    </p>
+                  </Card>
+
+                  <Card
+                    className="kpi-card cursor-pointer border-amber-500/25 bg-amber-500/[0.06] p-5"
+                    onClick={() => setTab("finance")}
+                  >
+                    <div className="flex items-center justify-between text-xs text-amber-300">
+                      <span>Pending Payout Due</span>
+                      <Wallet className="h-4 w-4 text-amber-400" />
+                    </div>
+                    <p className="mt-2 text-xl font-bold text-amber-300">
+                      ৳
+                      {data.financials.pendingPayoutDueBDT.toLocaleString(
+                        "en-BD"
+                      )}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Disbursed: ৳
+                      {data.financials.totalDisbursedBDT.toLocaleString("en-BD")}{" "}
+                      • Open Finance →
+                    </p>
+                  </Card>
+                </div>
+              )}
 
               {/* Academy Setup CTA OR Live Storefront Card */}
               {isOwner && !savedAcademySlug ? (
@@ -1884,11 +2068,116 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   Upgrade Plan
                 </Link>
               </Card>
+            </div>
+          )}
+
+          {/* TAB: FINANCE & PAYOUTS (OWNER ONLY) */}
+          {isOwner && tab === "finance" && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold">
+                  Finance, Payments &amp; Payouts
+                </h2>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Track your students&apos; verified payments, manage your
+                  payout account, or connect your own merchant gateway.
+                </p>
+              </div>
 
               <AcademyPaymentSettings
                 academy={data.academy}
                 onSaved={loadDashboard}
               />
+
+              <Card className="overflow-x-auto">
+                <div className="border-b border-white/10 px-5 py-4">
+                  <h3 className="text-base font-semibold text-white">
+                    Recent Student Payments ({data.recentPayments?.length ?? 0})
+                  </h3>
+                  <p className="text-xs text-zinc-400">
+                    All course payments received by {academyDisplayTitle}.
+                  </p>
+                </div>
+                <table className="w-full min-w-[700px] text-left text-sm">
+                  <thead className="border-b border-white/10 text-xs uppercase text-zinc-400">
+                    <tr>
+                      <th className="px-4 py-3">Transaction ID</th>
+                      <th className="px-4 py-3">Student</th>
+                      <th className="px-4 py-3">Course</th>
+                      <th className="px-4 py-3">Gateway</th>
+                      <th className="px-4 py-3">Net Earned</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {!data.recentPayments ||
+                    data.recentPayments.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="px-4 py-10 text-center text-zinc-400"
+                        >
+                          No student payments yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      data.recentPayments.map((p) => (
+                        <tr
+                          key={p._id}
+                          className="transition-colors hover:bg-indigo-500/[0.06]"
+                        >
+                          <td className="px-4 py-3 font-mono text-xs text-zinc-200">
+                            {p.transactionId}
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            <p className="font-medium text-white">
+                              {typeof p.userId === "object"
+                                ? p.userId?.name
+                                : "Student"}
+                            </p>
+                            <p className="text-zinc-400">
+                              {typeof p.userId === "object"
+                                ? p.userId?.email
+                                : ""}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-zinc-200">
+                            {typeof p.courseId === "object"
+                              ? p.courseId?.title
+                              : "Course"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Badge variant="default" className="uppercase">
+                              {p.provider}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-emerald-400">
+                            ৳
+                            {(
+                              p.netPayableBDT ||
+                              p.baseAmount ||
+                              p.amount
+                            ).toLocaleString("en-BD")}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Badge
+                              variant={
+                                p.verified
+                                  ? "success"
+                                  : p.status === "pending"
+                                    ? "warning"
+                                    : "destructive"
+                              }
+                            >
+                              {p.verified ? "Verified" : p.status}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </Card>
             </div>
           )}
 
@@ -1905,7 +2194,49 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 or connect a custom domain.
               </p>
 
-              <form onSubmit={handleSaveAcademy} className="mt-6 space-y-4">
+              <form onSubmit={handleSaveAcademy} className="mt-6 space-y-5">
+                {/* Academy Logo Upload */}
+                <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-indigo-500/25 to-violet-600/25">
+                    {logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={logoUrl}
+                        alt={academyName || "Academy Logo"}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ImageIcon className="h-6 w-6 text-indigo-300" />
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-semibold text-white">
+                      Academy Logo
+                    </p>
+                    <p className="text-xs text-zinc-400">
+                      Displayed across your academy sidebar, student navbar,
+                      footer, and login pages.
+                    </p>
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-indigo-500/40 hover:bg-indigo-500/10">
+                      {uploadingLogo ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <UploadCloud className="h-3.5 w-3.5 text-cyan-400" />
+                      )}
+                      <span>
+                        {uploadingLogo ? "Uploading Logo..." : "Upload Logo"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadingLogo}
+                        onChange={(e) => void handleUploadAcademyLogo(e)}
+                      />
+                    </label>
+                  </div>
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="ac-name">Academy Name</Label>
@@ -2150,24 +2481,24 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {/* TAB: SUPPORT TICKETS (STUDENT INBOX + PLATFORM SUPPORT) */}
+          {/* TAB: SUPPORT TICKETS (STUDENT INBOX + PLATFORM SUPPORT FOR OWNER & STAFF) */}
           {tab === "support" && (
             <div className="space-y-8">
               <AcademyStudentSupportInbox />
 
-              {isOwner && (
-                <div className="space-y-6 border-t border-white/10 pt-8">
-                  <div>
-                    <h2 className="text-xl font-bold">
-                      Platform Support (Contact ShikhaiBD)
-                    </h2>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      Need help with billing, custom domains, or academy setup?
-                      Open a platform ticket directly to ShikhaiBD Admin.
-                    </p>
-                  </div>
+              <div className="space-y-6 border-t border-white/10 pt-8">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    Platform Support (Contact ShikhaiBD)
+                  </h2>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Need help from ShikhaiBD with billing, custom domains, or
+                    technical setup? Open a ticket below — goes straight to
+                    ShikhaiBD Platform Support.
+                  </p>
+                </div>
 
-                  <div className="grid gap-6 lg:grid-cols-5">
+                <div className="grid gap-6 lg:grid-cols-5">
                 <Card className="p-6 lg:col-span-2">
                   <h3 className="mb-4 text-base font-semibold">
                     Open a New Ticket
@@ -2276,8 +2607,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   )}
                 </div>
               </div>
-                </div>
-              )}
+              </div>
             </div>
           )}
 
