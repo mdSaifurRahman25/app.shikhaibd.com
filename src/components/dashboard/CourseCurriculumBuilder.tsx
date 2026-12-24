@@ -584,12 +584,14 @@ export default function CourseCurriculumBuilder({
 
       {/* Focused 3-Step Lesson Editor Modal */}
       {editingTarget && draftLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#0b0b14] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E8E4DC] bg-white p-6 text-[#16181D] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#EFECE6] pb-4">
               <div>
-                <h3 className="text-lg font-bold text-white">Edit Lesson</h3>
-                <p className="text-xs text-zinc-400">
+                <h3 className="font-serif text-xl font-bold text-[#16181D]">
+                  Edit Lesson
+                </h3>
+                <p className="text-xs text-[#57534E]">
                   Complete the 3 clear steps below, then click Done.
                 </p>
               </div>
@@ -599,7 +601,7 @@ export default function CourseCurriculumBuilder({
                   setEditingTarget(null);
                   setDraftLesson(null);
                 }}
-                className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-[#78716C] hover:bg-[#F7F5F0] hover:text-[#16181D]"
               >
                 <X className="h-4 w-4" />
               </button>

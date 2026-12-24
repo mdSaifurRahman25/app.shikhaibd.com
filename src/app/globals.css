@@ -172,10 +172,26 @@ a {
   font-family: var(--font-serif), "Newsreader", Georgia, serif;
 }
 
-/* Neutralize legacy dark surface tokens inside editorial canvas (except explicit dark banners) */
-.editorial-canvas :where([class*="bg-zinc-950"], [class*="bg-zinc-900"], [class*="bg-[#09090b]"], [class*="bg-[#0a0a0c]"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
-  background-color: #ffffff;
+/* Neutralize legacy dark surface tokens & custom dark hexes (like bg-[#0c0c14]) inside editorial canvas */
+.editorial-canvas :where([class*="bg-zinc-950"], [class*="bg-zinc-900"], [class*="bg-[#0"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  background-color: #ffffff !important;
   color: #16181d;
+}
+
+/* Neutralize legacy dark-mode diagonal gradients (via-black / from-black / to-black) */
+.editorial-canvas :where([class*="via-black"], [class*="from-black"], [class*="to-black"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  background-image: none !important;
+  background-color: #ffffff !important;
+  border-color: #e8e4dc !important;
+}
+
+/* Remap legacy solid indigo/violet/cyan pills & toggles to Forest Emerald with crisp white text */
+.editorial-canvas :where(.bg-indigo-600, .bg-indigo-500, .bg-violet-600, .bg-violet-500, .bg-cyan-600):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
+  background-color: #1b6b44 !important;
+  color: #ffffff !important;
+}
+.editorial-canvas :where(.bg-indigo-600, .bg-indigo-500, .bg-violet-600, .bg-violet-500, .bg-cyan-600):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) * {
+  color: #ffffff !important;
 }
 
 .editorial-canvas :where([class*="bg-white/[0.02]"], [class*="bg-white/[0.03]"], [class*="bg-white/[0.04]"], [class*="bg-white/[0.05]"]):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *) {
@@ -190,7 +206,7 @@ a {
   border-color: #e8e4dc;
 }
 
-.editorial-canvas :where(.text-white):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *):not(.kpi-card:hover *) {
+.editorial-canvas :where(.text-white):not(.dark-banner):not(.dark-banner *):not(.dark-surface):not(.dark-surface *):not(.btn-solid):not(.btn-solid *):not(.bg-indigo-600):not(.bg-indigo-500):not(.bg-violet-600):not(.bg-cyan-600):not(.bg-emerald-600):not(.kpi-card:hover *) {
   color: #16181d;
 }
 
@@ -211,10 +227,10 @@ a {
 }
 
 /* Crisp pastel status & accent remaps on light canvas */
-.editorial-canvas :where(.text-emerald-300, .text-emerald-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+.editorial-canvas :where(.text-emerald-200, .text-emerald-300, .text-emerald-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
   color: #166534;
 }
-.editorial-canvas :where(.text-cyan-300, .text-cyan-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
+.editorial-canvas :where(.text-cyan-200, .text-cyan-300, .text-cyan-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
   color: #0369a1;
 }
 .editorial-canvas :where(.text-indigo-200, .text-indigo-300, .text-indigo-400):not(.dark-banner):not(.dark-banner *):not(.btn-solid):not(.btn-solid *) {
