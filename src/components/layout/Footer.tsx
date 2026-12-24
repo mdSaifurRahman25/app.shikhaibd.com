@@ -74,13 +74,13 @@ export default function Footer() {
                 methods:
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-300">
+                <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300">
                   SSLCommerz
                 </span>
-                <span className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300">
+                <span className="rounded-lg border border-sky-400/30 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300">
                   EPS Payment
                 </span>
-                <span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300">
+                <span className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs text-zinc-200">
                   bKash / Nagad / Cards
                 </span>
               </div>

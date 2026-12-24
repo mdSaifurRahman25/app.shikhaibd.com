@@ -42,7 +42,7 @@ export default function SupportTicketListView({
 
   if (selectedTicket) {
     return (
-      <div className="space-y-4">
+      <div key={selectedTicket._id} className="editorial-reveal space-y-4">
         <div className="flex items-center justify-between">
           <Button
             type="button"
@@ -74,7 +74,7 @@ export default function SupportTicketListView({
   }
 
   return (
-    <div className="space-y-2.5">
+    <div key="ticket-list" className="editorial-reveal space-y-2.5">
       {tickets.map((ticket) => {
         const messageCount =
           ticket.messages && ticket.messages.length > 0
