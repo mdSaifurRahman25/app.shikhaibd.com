@@ -154,11 +154,11 @@ export default function RegisterPage() {
             </div>
           )}
           <h1 className="mt-4 text-2xl font-bold tracking-tight">
-            {tenant.isTenant ? "Create Student Account" : "Create your account"}
+            Create your account
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
             {tenant.isTenant
-              ? `Join ${academyTitle} to enroll in courses and access lessons`
+              ? `Sign up to get started with ${academyTitle}`
               : "Launch your branded academy, courses & student portal in minutes"}
           </p>
         </div>
@@ -320,11 +320,7 @@ export default function RegisterPage() {
             disabled={submitting || !isPasswordStrong || !acceptedTerms}
             className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting
-              ? "Creating account..."
-              : tenant.isTenant
-                ? "Create Student Account"
-                : "Create Account"}
+            {submitting ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
@@ -345,7 +341,7 @@ export default function RegisterPage() {
               className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Academy Storefront
+              Back to Home
             </Link>
           ) : (
             <a

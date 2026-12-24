@@ -129,7 +129,7 @@ function LoginFormContent() {
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
             {tenant.isTenant
-              ? "Unified login for Students, Teachers & Academy Staff"
+              ? `Sign in to continue to ${academyTitle}`
               : "Access your ShikhaiBD workspace & academy dashboard"}
           </p>
         </div>
@@ -231,7 +231,7 @@ function LoginFormContent() {
             href="/register"
             className="font-medium text-indigo-400 hover:text-indigo-300"
           >
-            {tenant.isTenant ? "Create a student account" : "Create an account"}
+            Create an account
           </Link>
         </p>
 
@@ -242,7 +242,7 @@ function LoginFormContent() {
               className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Academy Storefront
+              Back to Home
             </Link>
           ) : (
             <a
