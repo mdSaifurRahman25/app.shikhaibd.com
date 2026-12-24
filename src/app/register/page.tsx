@@ -23,6 +23,9 @@ const WEBSITE_URL =
 
 interface TenantMeta {
   academyName?: string;
+  academyBrand?: {
+    logoUrl?: string;
+  };
 }
 
 export default function RegisterPage() {
@@ -138,9 +141,20 @@ export default function RegisterPage() {
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
           {tenant.isTenant ? (
-            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
-              <GraduationCap className="h-6 w-6" />
-            </div>
+            tenantMeta?.academyBrand?.logoUrl ? (
+              <div className="inline-flex justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={tenantMeta.academyBrand.logoUrl}
+                  alt={academyTitle}
+                  className="h-12 w-12 rounded-2xl border border-white/15 object-cover"
+                />
+              </div>
+            ) : (
+              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg">
+                <GraduationCap className="h-6 w-6" />
+              </div>
+            )
           ) : (
             <div className="inline-flex justify-center">
               <Image
@@ -163,17 +177,13 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {!tenant.isTenant && (
-          <>
-            <GoogleAuthButton label="Sign up with Google" />
+        <GoogleAuthButton label="Sign up with Google" />
 
-            <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
-              <div className="h-px flex-1 bg-white/10" />
-              <span>OR</span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
-          </>
-        )}
+        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
+          <div className="h-px flex-1 bg-white/10" />
+          <span>OR</span>
+          <div className="h-px flex-1 bg-white/10" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

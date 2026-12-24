@@ -220,7 +220,7 @@ function StudentDashboardContent() {
                       "mt-4"
                     )}
                   >
-                    Explore Marketplace
+                    Browse Courses
                   </Link>
                 </Card>
               ) : (

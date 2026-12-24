@@ -21,9 +21,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
+import { useTenantBrand } from "@/hooks/useTenantBrand";
 import type { SupportTicketItem } from "@/types/dashboard.types";
 
 function SupportDeskContent() {
+  const { isTenant, displayName } = useTenantBrand();
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -82,7 +84,7 @@ function SupportDeskContent() {
 
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <Link
-          href="/dashboard/student"
+          href={isTenant ? "/portal" : "/dashboard/student"}
           className="mb-5 inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -92,12 +94,13 @@ function SupportDeskContent() {
         <div className="mb-8">
           <Badge variant="cyan" className="mb-2">
             <LifeBuoy className="mr-1 h-3.5 w-3.5" />
-            ShikhaiBD Support Desk
+            {isTenant ? `${displayName} Support` : "ShikhaiBD Support Desk"}
           </Badge>
           <h1 className="text-2xl font-bold sm:text-3xl">Help &amp; Support</h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Need help with billing, custom domains, or course access? Open a
-            ticket below.
+            {isTenant
+              ? "Need help with course enrollment, lessons, or payment receipts? Open a support ticket below."
+              : "Need help with billing, custom domains, or course access? Open a ticket below."}
           </p>
         </div>
 

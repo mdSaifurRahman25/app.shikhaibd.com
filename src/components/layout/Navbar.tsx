@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Menu, X, LayoutDashboard, LogOut } from "lucide-react";
+import { Menu, X, LayoutDashboard, LogOut, GraduationCap } from "lucide-react";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { detectTenantHost } from "@/lib/tenant";
+import { useTenantBrand } from "@/hooks/useTenantBrand";
 
 const PLATFORM_NAV_LINKS = [{ href: "/pricing", label: "Pricing" }];
 
@@ -21,11 +21,7 @@ export default function Navbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isTenant, setIsTenant] = useState(false);
-
-  useEffect(() => {
-    setIsTenant(detectTenantHost().isTenant);
-  }, []);
+  const { isTenant, brand, displayName } = useTenantBrand();
 
   const navLinks = isTenant ? TENANT_NAV_LINKS : PLATFORM_NAV_LINKS;
 
@@ -38,17 +34,37 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          href={user ? getDashboardPathByRole(user.role, { isTenant }) : "/"}
-          className="flex items-center"
+          href={isTenant ? "/" : user ? getDashboardPathByRole(user.role, { isTenant }) : "/"}
+          className="flex items-center gap-2.5"
         >
-          <Image
-            src="/brand/logo-dark.svg"
-            alt="ShikhaiBD"
-            width={150}
-            height={40}
-            priority
-            className="h-9 w-auto"
-          />
+          {isTenant ? (
+            <>
+              {brand?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={brand.logoUrl}
+                  alt={displayName}
+                  className="h-9 w-9 rounded-xl border border-white/15 object-cover"
+                />
+              ) : (
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-sm">
+                  <GraduationCap className="h-5 w-5" />
+                </span>
+              )}
+              <span className="max-w-[180px] truncate text-base font-bold tracking-tight text-white sm:max-w-[260px]">
+                {displayName}
+              </span>
+            </>
+          ) : (
+            <Image
+              src="/brand/logo-dark.svg"
+              alt="ShikhaiBD"
+              width={150}
+              height={40}
+              priority
+              className="h-9 w-auto"
+            />
+          )}
         </Link>
 
         {/* Desktop Nav */}

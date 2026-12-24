@@ -94,13 +94,13 @@ export default function AcademyStorefront({
             </h1>
             <p className="mt-1 text-sm text-rose-200">{error}</p>
             <Link
-              href="/courses"
+              href="/login"
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "mt-5"
               )}
             >
-              Browse All ShikhaiBD Courses
+              Go to Sign In
             </Link>
           </Card>
         )}

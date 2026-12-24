@@ -6,6 +6,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { detectTenantHost } from "@/lib/tenant";
 import { getDashboardPathByRole, useAuth } from "@/context/AuthContext";
 import type { AuthUser } from "@/types/auth.types";
 
@@ -20,8 +21,15 @@ function GoogleCallbackContent() {
 
     const completeBridge = async () => {
       try {
+        const tenant = detectTenantHost();
         const res = await api.post<{ user: AuthUser }>(
-          "/auth/better-auth/bridge"
+          "/auth/better-auth/bridge",
+          tenant.isTenant
+            ? {
+                tenantSlug: tenant.tenantSlug,
+                tenantHost: tenant.tenantHost,
+              }
+            : {}
         );
         await refreshUser();
 
@@ -35,7 +43,9 @@ function GoogleCallbackContent() {
         }
 
         const role = res.data?.user?.role || "student";
-        router.replace(getDashboardPathByRole(role));
+        router.replace(
+          getDashboardPathByRole(role, { isTenant: tenant.isTenant })
+        );
       } catch (err) {
         // Clear Better Auth session if the backend rejected the Google login (e.g. email/password account conflict)
         void authClient.signOut().catch(() => {});
@@ -75,7 +85,7 @@ function GoogleCallbackContent() {
           <div className="flex flex-col items-center gap-3">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
             <p className="text-sm text-zinc-300">
-              Verifying your Google account with ShikhaiBD...
+              Verifying your Google account...
             </p>
           </div>
         )}
