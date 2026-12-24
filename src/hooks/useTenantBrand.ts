@@ -10,6 +10,7 @@ export interface TenantBrandData {
   logoUrl?: string;
   tagline?: string;
   bio?: string;
+  address?: string;
   whatsapp?: string;
 }
 
@@ -22,6 +23,7 @@ interface AcademyApiPayload {
       logoUrl?: string;
       tagline?: string;
       bio?: string;
+      address?: string;
       whatsapp?: string;
     };
   };
@@ -76,6 +78,7 @@ async function fetchTenantBrandOnce(
         logoUrl: academy.academyBrand?.logoUrl || undefined,
         tagline: academy.academyBrand?.tagline || undefined,
         bio: academy.academyBrand?.bio || undefined,
+        address: academy.academyBrand?.address || undefined,
         whatsapp: academy.academyBrand?.whatsapp || undefined,
       };
       cachedBrand = brand;

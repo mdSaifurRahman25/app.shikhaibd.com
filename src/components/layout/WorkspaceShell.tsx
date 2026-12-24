@@ -72,7 +72,7 @@ export default function WorkspaceShell({
   const handleLogout = async () => {
     setProfileMenuOpen(false);
     await logout();
-    router.replace("/login");
+    router.replace(isWhiteLabel ? "/" : "/login");
   };
 
   const userInitial = (user?.name || user?.email || "U")

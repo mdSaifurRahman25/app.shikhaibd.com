@@ -7,6 +7,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import CourseCard from "@/components/courses/CourseCard";
+import AcademyAboutSection from "@/components/academy/AcademyAboutSection";
+import AcademyContactSection from "@/components/academy/AcademyContactSection";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
@@ -184,6 +186,14 @@ export default function AcademyStorefront({
                 </div>
               )}
             </section>
+
+            <div className="mt-12 border-t border-[#E8E4DC]">
+              <AcademyAboutSection compact />
+            </div>
+
+            <div className="border-t border-[#E8E4DC]">
+              <AcademyContactSection compact />
+            </div>
           </>
         )}
       </main>
