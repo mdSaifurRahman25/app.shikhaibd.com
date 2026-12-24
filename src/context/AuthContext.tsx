@@ -41,10 +41,9 @@ export const getDashboardPathByRole = (
     switch (role) {
       case "instructor":
       case "admin":
-        return "/studio";
       case "moderator":
       case "support":
-        return "/desk";
+        return "/dashboard";
       case "student":
       default:
         return "/portal";

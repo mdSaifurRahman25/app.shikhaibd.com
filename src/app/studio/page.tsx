@@ -1,18 +1,18 @@
 "use client";
 
-import { Suspense } from "react";
-import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import AcademyWorkspace from "@/components/dashboard/AcademyWorkspace";
-import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function TeacherStudioPage() {
+export default function LegacyStudioRedirectPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/dashboard");
+  }, [router]);
+
   return (
-    <Suspense fallback={<WorkspaceSkeleton />}>
-      <ProtectedRoute
-        allowedRoles={["instructor", "moderator", "support", "admin"]}
-      >
-        <AcademyWorkspace mode="owner" />
-      </ProtectedRoute>
-    </Suspense>
+    <div className="flex min-h-screen items-center justify-center bg-black text-sm text-zinc-400">
+      Redirecting to Dashboard...
+    </div>
   );
 }

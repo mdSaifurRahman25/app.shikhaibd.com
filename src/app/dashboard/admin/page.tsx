@@ -53,6 +53,7 @@ import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
 import AdminBusinessDetailView from "@/components/dashboard/AdminBusinessDetailView";
 import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
+import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type {
@@ -1496,72 +1497,12 @@ function AdminDashboardContent() {
             ) : (
               <div className="space-y-4">
                 {tickets.map((t) => (
-                  <Card key={t._id} className="kpi-card p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-white">{t.subject}</p>
-                        <p className="text-xs text-zinc-400">
-                          From {t.userId?.name || "Academy"}
-                          {t.userId?.academyName
-                            ? ` (${t.userId.academyName})`
-                            : ""}{" "}
-                          • {t.userId?.email} • {t.category} •{" "}
-                          {new Date(t.createdAt).toLocaleDateString("en-GB")}
-                        </p>
-                      </div>
-                      <Badge
-                        variant={
-                          t.status === "Resolved"
-                            ? "success"
-                            : t.status === "In Progress"
-                              ? "cyan"
-                              : "warning"
-                        }
-                      >
-                        {t.status}
-                      </Badge>
-                    </div>
-                    <p className="mt-3 text-sm text-zinc-300">{t.message}</p>
-                    {t.adminReply && (
-                      <div className="mt-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-                        <strong>Last Admin Reply:</strong> {t.adminReply}
-                      </div>
-                    )}
-                    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                      <input
-                        value={replyDrafts[t._id] || ""}
-                        onChange={(e) =>
-                          setReplyDrafts((prev) => ({
-                            ...prev,
-                            [t._id]: e.target.value,
-                          }))
-                        }
-                        placeholder="Write platform support reply..."
-                        className="h-9 flex-1 rounded-xl border border-white/15 bg-black/60 px-3 text-xs text-white outline-none focus:border-indigo-500"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={actionBusyId === t._id}
-                        onClick={() =>
-                          void handleReplyTicket(t._id, "In Progress")
-                        }
-                      >
-                        In Progress
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="animated"
-                        disabled={actionBusyId === t._id}
-                        onClick={() =>
-                          void handleReplyTicket(t._id, "Resolved")
-                        }
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        Resolve
-                      </Button>
-                    </div>
-                  </Card>
+                  <SupportTicketThreadCard
+                    key={t._id}
+                    ticket={t}
+                    mode="platform_staff"
+                    onUpdated={() => loadAll(range, false)}
+                  />
                 ))}
               </div>
             )}

@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
@@ -26,9 +27,11 @@ import {
   Globe,
   HelpCircle,
   Image as ImageIcon,
+  ImagePlus,
   Infinity as InfinityIcon,
   Layers,
   LayoutDashboard,
+  LifeBuoy,
   Loader2,
   PlayCircle,
   Plus,
@@ -44,6 +47,7 @@ import {
   Users,
   Video,
   Wallet,
+  X,
   XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -54,6 +58,7 @@ import WorkspaceShell, {
 import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuilder";
 import AcademyPaymentSettings from "@/components/dashboard/AcademyPaymentSettings";
 import AcademyStudentSupportInbox from "@/components/dashboard/AcademyStudentSupportInbox";
+import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -79,10 +84,24 @@ type ActiveTab =
   | "students"
   | "finance"
   | "team"
-  | "billing"
+  | "student_support"
   | "settings"
-  | "support"
+  | "billing"
+  | "platform_support"
   | "profile";
+
+const VALID_TABS = new Set<ActiveTab>([
+  "overview",
+  "courses",
+  "students",
+  "finance",
+  "team",
+  "student_support",
+  "settings",
+  "billing",
+  "platform_support",
+  "profile",
+]);
 
 const DATE_RANGE_OPTIONS: Array<{ id: AdminDateRange; label: string }> = [
   { id: "today", label: "Today" },
@@ -127,13 +146,28 @@ interface AcademyWorkspaceProps {
 }
 
 export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, refreshUser } = useAuth();
   const isOwner = Boolean(
     user &&
       !user.tenantInstructorId &&
       (mode === "owner" || user.role === "instructor" || user.role === "admin")
   );
-  const [tab, setTab] = useState<ActiveTab>("overview");
+  const rawSection = searchParams.get("section") as ActiveTab | null;
+  const tab: ActiveTab =
+    rawSection && VALID_TABS.has(rawSection) ? rawSection : "overview";
+
+  const setTab = (nextTab: ActiveTab) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === "overview") {
+      params.delete("section");
+    } else {
+      params.set("section", nextTab);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard?${qs}` : "/dashboard", { scroll: false });
+  };
   const [range, setRange] = useState<AdminDateRange>("all");
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
   const rangeMenuRef = useRef<HTMLDivElement | null>(null);
@@ -205,6 +239,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
   const [ticketCategory, setTicketCategory] =
     useState<SupportTicketItem["category"]>("general");
   const [ticketMessage, setTicketMessage] = useState("");
+  const [ticketImages, setTicketImages] = useState<string[]>([]);
+  const [uploadingTicketImages, setUploadingTicketImages] = useState(false);
   const [submittingTicket, setSubmittingTicket] = useState(false);
 
   // User Profile state
@@ -681,6 +717,39 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     }
   };
 
+  const handleUploadTicketImages = async (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const remaining = Math.max(0, 6 - ticketImages.length);
+    if (remaining === 0) {
+      toast.error("You can attach up to 6 images per ticket.");
+      return;
+    }
+
+    setUploadingTicketImages(true);
+    try {
+      const uploaded: string[] = [];
+      for (const file of files.slice(0, remaining)) {
+        const res = await api.uploadImage(file);
+        if (res.url) uploaded.push(res.url);
+      }
+      if (uploaded.length > 0) {
+        setTicketImages((prev) => [...prev, ...uploaded]);
+        toast.success(`${uploaded.length} image(s) attached.`);
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not upload image."
+      );
+    } finally {
+      setUploadingTicketImages(false);
+      e.target.value = "";
+    }
+  };
+
   const handleSubmitTicket = async (e: FormEvent) => {
     e.preventDefault();
     setSubmittingTicket(true);
@@ -689,10 +758,12 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         subject: ticketSubject.trim(),
         category: ticketCategory,
         message: ticketMessage.trim(),
+        images: ticketImages,
       });
       setTicketSubject("");
       setTicketMessage("");
-      toast.success("Support ticket submitted! Our team will reply shortly.");
+      setTicketImages([]);
+      toast.success("Support ticket submitted! ShikhaiBD will reply shortly.");
       await loadTickets();
     } catch (err) {
       toast.error(
@@ -793,9 +864,9 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         ]
       : []),
     {
-      id: "support",
-      label: "Support",
-      icon: <HelpCircle className="h-4 w-4" />,
+      id: "student_support",
+      label: "Student Support",
+      icon: <LifeBuoy className="h-4 w-4" />,
       dividerBefore: !isOwner,
     },
     ...(isOwner
@@ -814,10 +885,15 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
         ]
       : []),
     {
+      id: "platform_support",
+      label: "ShikhaiBD Support",
+      icon: <HelpCircle className="h-4 w-4" />,
+      dividerBefore: !isOwner,
+    },
+    {
       id: "profile",
       label: "Profile",
       icon: <UserIcon className="h-4 w-4" />,
-      dividerBefore: !isOwner,
     },
   ];
 
@@ -2481,24 +2557,33 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             </Card>
           )}
 
-          {/* TAB: SUPPORT TICKETS (STUDENT INBOX + PLATFORM SUPPORT FOR OWNER & STAFF) */}
-          {tab === "support" && (
-            <div className="space-y-8">
-              <AcademyStudentSupportInbox />
+          {isOwner && tab === "settings" && (
+            <div className="mt-6 max-w-3xl">
+              <AcademyPaymentSettings
+                academy={data.academy}
+                onSaved={loadDashboard}
+              />
+            </div>
+          )}
 
-              <div className="space-y-6 border-t border-white/10 pt-8">
-                <div>
-                  <h2 className="text-xl font-bold">
-                    Platform Support (Contact ShikhaiBD)
-                  </h2>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    Need help from ShikhaiBD with billing, custom domains, or
-                    technical setup? Open a ticket below — goes straight to
-                    ShikhaiBD Platform Support.
-                  </p>
-                </div>
+          {/* TAB: STUDENT SUPPORT (ACADEMY OWNER & STAFF REPLY TO STUDENTS) */}
+          {tab === "student_support" && <AcademyStudentSupportInbox />}
 
-                <div className="grid gap-6 lg:grid-cols-5">
+          {/* TAB: SHIKHAIBD SUPPORT (CONTACT PLATFORM SUPER ADMIN WITH MULTI-IMAGE & CHAT THREAD) */}
+          {tab === "platform_support" && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold">
+                  ShikhaiBD Support (Platform Help)
+                </h2>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Need help from ShikhaiBD with billing, custom domains, or
+                  technical setup? Open a ticket or reply with screenshots
+                  below.
+                </p>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-5">
                 <Card className="p-6 lg:col-span-2">
                   <h3 className="mb-4 text-base font-semibold">
                     Open a New Ticket
@@ -2542,18 +2627,70 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                         id="sup-msg"
                         rows={4}
                         required
-                        minLength={10}
+                        minLength={5}
                         value={ticketMessage}
                         onChange={(e) => setTicketMessage(e.target.value)}
-                        placeholder="Describe your question or issue in detail..."
+                        placeholder="Describe your question or paste helpful links..."
                         className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
                       />
+                    </div>
+
+                    <div>
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-indigo-500/40 hover:bg-indigo-500/10">
+                        {uploadingTicketImages ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <ImagePlus className="h-3.5 w-3.5 text-cyan-400" />
+                        )}
+                        <span>
+                          {uploadingTicketImages
+                            ? "Uploading..."
+                            : "Attach Screenshots (Multiple)"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          disabled={uploadingTicketImages || submittingTicket}
+                          onChange={(e) => void handleUploadTicketImages(e)}
+                        />
+                      </label>
+
+                      {ticketImages.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          {ticketImages.map((url, idx) => (
+                            <div
+                              key={`${url}-${idx}`}
+                              className="relative h-14 w-20 overflow-hidden rounded-lg border border-indigo-500/40"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={url}
+                                alt="Attachment"
+                                className="h-full w-full object-cover"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setTicketImages((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="absolute right-1 top-1 rounded-full bg-black/80 p-0.5 text-white hover:bg-rose-600"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <Button
                       type="submit"
                       variant="animated"
-                      disabled={submittingTicket}
+                      disabled={submittingTicket || uploadingTicketImages}
                       className="w-full"
                     >
                       {submittingTicket ? (
@@ -2568,7 +2705,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
                 <div className="space-y-4 lg:col-span-3">
                   <h3 className="text-base font-semibold">
-                    My Support Tickets ({tickets.length})
+                    My ShikhaiBD Support Tickets ({tickets.length})
                   </h3>
 
                   {ticketsLoading ? (
@@ -2579,34 +2716,15 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                     </Card>
                   ) : (
                     tickets.map((t) => (
-                      <Card key={t._id} className="p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="font-semibold text-white">
-                            {t.subject}
-                          </h4>
-                          <Badge
-                            variant={
-                              t.status === "Resolved"
-                                ? "success"
-                                : t.status === "In Progress"
-                                  ? "cyan"
-                                  : "warning"
-                            }
-                          >
-                            {t.status}
-                          </Badge>
-                        </div>
-                        <p className="mt-2 text-sm text-zinc-300">{t.message}</p>
-                        {t.adminReply && (
-                          <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-emerald-200">
-                            <strong>ShikhaiBD Reply:</strong> {t.adminReply}
-                          </div>
-                        )}
-                      </Card>
+                      <SupportTicketThreadCard
+                        key={t._id}
+                        ticket={t}
+                        mode="author"
+                        onUpdated={loadTickets}
+                      />
                     ))
                   )}
                 </div>
-              </div>
               </div>
             </div>
           )}

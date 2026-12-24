@@ -70,21 +70,35 @@ export interface LessonCommentItem {
   };
 }
 
+export interface SupportMessageItem {
+  _id?: string;
+  senderId: string;
+  senderName: string;
+  senderRole: string;
+  message: string;
+  images?: string[];
+  createdAt: string;
+}
+
 export interface SupportTicketItem {
   _id: string;
   subject: string;
   category: "billing" | "technical" | "custom_domain" | "general";
   message: string;
+  images?: string[];
+  messages?: SupportMessageItem[];
   status: "Open" | "In Progress" | "Resolved";
   adminReply?: string;
   repliedAt?: string;
   createdAt: string;
+  updatedAt?: string;
   userId?: {
     _id: string;
     name: string;
     email: string;
     role: string;
     academyName?: string;
+    academySlug?: string;
   };
 }
 
