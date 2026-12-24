@@ -3,16 +3,11 @@
 import { Suspense } from "react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import AcademyWorkspace from "@/components/dashboard/AcademyWorkspace";
+import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
 
 export default function TeacherStudioPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
-          Loading teacher studio...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProtectedRoute allowedRoles={["instructor", "admin"]}>
         <AcademyWorkspace mode="teacher" />
       </ProtectedRoute>

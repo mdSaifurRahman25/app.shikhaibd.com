@@ -20,6 +20,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { LessonPlayerSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
@@ -147,12 +148,7 @@ function LessonPlayerContent() {
           Back to My Dashboard
         </Link>
 
-        {loading && (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03] lg:col-span-2" />
-            <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />
-          </div>
-        )}
+        {loading && <LessonPlayerSkeleton />}
 
         {!loading && error && (
           <Card className="mx-auto max-w-lg border-amber-500/30 bg-amber-500/10 p-8 text-center">

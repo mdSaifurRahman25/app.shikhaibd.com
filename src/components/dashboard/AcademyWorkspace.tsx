@@ -49,6 +49,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  DashboardContentSkeleton,
+  TableSkeleton,
+} from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
@@ -737,16 +741,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       onOpenSettings={isOwner ? () => setTab("settings") : undefined}
       headerActions={headerActions}
     >
-      {loading && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
-            />
-          ))}
-        </div>
-      )}
+      {loading && <DashboardContentSkeleton />}
 
       {!loading && data && (
         <>
@@ -1715,9 +1710,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
               <Card className="overflow-hidden p-0">
                 {teamLoading ? (
-                  <div className="p-8 text-center text-sm text-zinc-400">
-                    Loading team members...
-                  </div>
+                  <TableSkeleton rows={3} />
                 ) : team.length === 0 ? (
                   <div className="p-8 text-center text-sm text-zinc-400">
                     No team members added yet. Add teachers, moderators, or
@@ -2062,9 +2055,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </h3>
 
                   {ticketsLoading ? (
-                    <Card className="p-8 text-center text-sm text-zinc-400">
-                      Loading your support tickets...
-                    </Card>
+                    <TableSkeleton rows={3} />
                   ) : tickets.length === 0 ? (
                     <Card className="p-8 text-center text-sm text-zinc-400">
                       You have not submitted any support tickets yet.

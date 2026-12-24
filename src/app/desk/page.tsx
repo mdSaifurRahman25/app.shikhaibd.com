@@ -10,6 +10,7 @@ import WorkspaceShell, {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TableSkeleton, WorkspaceSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { InstructorDashboardData } from "@/types/dashboard.types";
 
@@ -123,12 +124,7 @@ function AcademyDeskContent() {
       activeId={tab}
       onSelect={(id) => setTab(id as DeskTab)}
     >
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-zinc-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          Loading academy desk...
-        </div>
-      )}
+      {loading && <TableSkeleton rows={4} />}
 
       {!loading && tab === "enrollments" && (
         <div className="space-y-4">
@@ -293,13 +289,7 @@ function AcademyDeskContent() {
 
 export default function AcademyDeskPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
-          Loading desk...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProtectedRoute allowedRoles={["moderator", "support", "instructor", "admin"]}>
         <AcademyDeskContent />
       </ProtectedRoute>

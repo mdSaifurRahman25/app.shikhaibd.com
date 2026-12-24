@@ -22,6 +22,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
@@ -166,13 +167,8 @@ function AdminDashboardContent() {
         </div>
 
         {loading && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
-              />
-            ))}
+          <div className="mt-8">
+            <DashboardContentSkeleton />
           </div>
         )}
 

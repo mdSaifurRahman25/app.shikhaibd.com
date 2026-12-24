@@ -10,6 +10,7 @@ import CourseCard from "@/components/courses/CourseCard";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { CourseCardSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { CourseInstructorSummary, CourseItem } from "@/types/course.types";
@@ -75,14 +76,11 @@ export default function AcademyStorefront({
 
       <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
         {loading && (
-          <div className="space-y-6">
-            <div className="h-52 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />
+          <div className="space-y-8">
+            <Skeleton className="h-52 w-full rounded-2xl" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-72 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
-                />
+                <CourseCardSkeleton key={idx} />
               ))}
             </div>
           </div>
