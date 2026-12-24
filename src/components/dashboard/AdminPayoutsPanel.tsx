@@ -102,19 +102,25 @@ export default function AdminPayoutsPanel() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="border-emerald-500/25 bg-emerald-500/[0.04] p-5">
-          <p className="text-xs text-emerald-200">
-            ShikhaiBD Managed Gateway Profit (+1%)
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-emerald-300">
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
+            <span>ShikhaiBD Managed Gateway Profit (+1%)</span>
+            <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#166534]">
+              <Wallet className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-serif text-[26px] font-bold text-[#166534]">
             ৳{(data?.totalPlatformProfitBDT || 0).toLocaleString("en-BD")}
           </p>
         </Card>
-        <Card className="border-amber-500/25 bg-amber-500/[0.04] p-5">
-          <p className="text-xs text-amber-200">
-            Total Pending Disbursements Due
-          </p>
-          <p className="mt-1.5 text-2xl font-bold text-amber-300">
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#57534E]">
+            <span>Total Pending Disbursements Due</span>
+            <span className="kpi-icon-tile flex h-8 w-8 items-center justify-center rounded-xl bg-[#FDF2E9] text-[#B8581E]">
+              <Wallet className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-serif text-[26px] font-bold text-[#B8581E]">
             ৳{(data?.totalDueAllAcademiesBDT || 0).toLocaleString("en-BD")}
           </p>
         </Card>
@@ -158,7 +164,7 @@ export default function AdminPayoutsPanel() {
                 onChange={(e) =>
                   setMethod(e.target.value as "bkash" | "nagad" | "bank")
                 }
-                className="mt-1 h-10 w-full rounded-xl border border-white/15 bg-black/60 px-3 text-sm text-white"
+                className="mt-1 h-10 w-full cursor-pointer rounded-xl border border-[#DDD8CE] bg-white px-3 text-sm text-[#16181D] outline-none focus:border-[#1B6B44]"
               >
                 <option value="bkash">bKash</option>
                 <option value="nagad">Nagad</option>

@@ -110,7 +110,7 @@ export default function WorkspaceShell({
   );
 
   const renderNavList = () => (
-    <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
+    <nav className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
       {navItems.map((item) => {
         const isActive = item.id === activeId;
         const baseClasses = cn(

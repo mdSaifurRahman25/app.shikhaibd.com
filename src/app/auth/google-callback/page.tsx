@@ -66,7 +66,7 @@ function GoogleCallbackContent() {
   }, [router, searchParams, refreshUser]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 text-white">
+    <main className="editorial-canvas flex min-h-screen items-center justify-center bg-[#F7F5F0] px-4 text-[#16181D]">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
         {error ? (
           <div className="space-y-4">
@@ -98,7 +98,7 @@ export default function GoogleCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-300">
+        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
           Loading...
         </div>
       }

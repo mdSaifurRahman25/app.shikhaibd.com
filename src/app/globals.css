@@ -79,11 +79,11 @@ a {
   }
 }
 
-/* Smooth Shimmer Skeleton System (Warm Cream Light Theme) */
+/* Smooth Shimmer Skeleton System (Ultra-Gentle Warm Cream Light Theme) */
 .shimmer-skeleton {
   position: relative;
   overflow: hidden;
-  background-color: #ebe7de;
+  background-color: #f0ede6;
 }
 
 .shimmer-skeleton::after {
@@ -94,12 +94,30 @@ a {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.7) 45%,
-    rgba(27, 107, 68, 0.08) 55%,
+    rgba(255, 255, 255, 0.72) 50%,
     transparent 100%
   );
-  animation: shikhai-shimmer 1.6s ease-in-out infinite;
+  animation: shikhai-shimmer 1.8s ease-in-out infinite;
   will-change: transform;
+}
+
+/* Sleek Dark Sidebar Scrollbar (Removes bright native Windows scrollbar) */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.25);
 }
 
 @keyframes shikhai-shimmer {
@@ -215,7 +233,13 @@ a {
   color: #0369a1;
 }
 
-/* Light theme native select options */
+/* Light theme native selects & textareas inside editorial canvas */
+.editorial-canvas :where(select, textarea):not(.dark-banner *):not(.dark-surface *) {
+  background-color: #ffffff;
+  color: #16181d;
+  border-color: #ddd8ce;
+}
+
 .editorial-canvas select option {
   background-color: #ffffff;
   color: #16181d;

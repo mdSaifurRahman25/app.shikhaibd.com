@@ -141,56 +141,76 @@ export default function AcademyPaymentSettings({
 
   return (
     <div className="space-y-6">
-      {/* Earnings & Payout KPI Cards */}
-      {summary && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="p-4">
-            <p className="text-xs text-zinc-400">Managed Gateway Sales</p>
-            <p className="mt-1.5 text-xl font-bold text-white">
+      {/* Earnings & Payout KPI Cards (Always mounted — zero layout shift) */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-4">
+          <p className="text-xs font-medium text-[#57534E]">
+            Managed Gateway Sales
+          </p>
+          {summary ? (
+            <p className="mt-1.5 font-serif text-2xl font-bold text-[#16181D]">
               ৳{summary.platformManagedEarnedBDT.toLocaleString("en-BD")}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
-              Collected via ShikhaiBD
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs text-zinc-400">Own Gateway Sales</p>
-            <p className="mt-1.5 text-xl font-bold text-cyan-300">
+          ) : (
+            <div className="shimmer-skeleton mt-2 h-7 w-24 rounded-lg" />
+          )}
+          <p className="mt-1 text-[11px] text-[#78716C]">
+            Collected via ShikhaiBD
+          </p>
+        </Card>
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-4">
+          <p className="text-xs font-medium text-[#57534E]">
+            Own Gateway Sales
+          </p>
+          {summary ? (
+            <p className="mt-1.5 font-serif text-2xl font-bold text-sky-700">
               ৳{summary.ownGatewayEarnedBDT.toLocaleString("en-BD")}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
-              Direct to your merchant account
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs text-zinc-400">Total Disbursed</p>
-            <p className="mt-1.5 text-xl font-bold text-emerald-400">
+          ) : (
+            <div className="shimmer-skeleton mt-2 h-7 w-24 rounded-lg" />
+          )}
+          <p className="mt-1 text-[11px] text-[#78716C]">
+            Direct to your merchant account
+          </p>
+        </Card>
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-4">
+          <p className="text-xs font-medium text-[#57534E]">Total Disbursed</p>
+          {summary ? (
+            <p className="mt-1.5 font-serif text-2xl font-bold text-[#166534]">
               ৳{summary.totalDisbursedBDT.toLocaleString("en-BD")}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
-              Sent to your bKash/Bank
-            </p>
-          </Card>
-          <Card className="border-amber-500/25 bg-amber-500/[0.04] p-4">
-            <p className="text-xs text-amber-200">Pending Payout Due</p>
-            <p className="mt-1.5 text-xl font-bold text-amber-300">
+          ) : (
+            <div className="shimmer-skeleton mt-2 h-7 w-24 rounded-lg" />
+          )}
+          <p className="mt-1 text-[11px] text-[#78716C]">
+            Sent to your bKash/Bank
+          </p>
+        </Card>
+        <Card className="kpi-card border-[#E8E4DC] bg-white p-4">
+          <p className="text-xs font-medium text-[#57534E]">
+            Pending Payout Due
+          </p>
+          {summary ? (
+            <p className="mt-1.5 font-serif text-2xl font-bold text-[#B8581E]">
               ৳{summary.pendingDueBDT.toLocaleString("en-BD")}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-400">
-              Scheduled for next weekly payout
-            </p>
-          </Card>
-        </div>
-      )}
+          ) : (
+            <div className="shimmer-skeleton mt-2 h-7 w-24 rounded-lg" />
+          )}
+          <p className="mt-1 text-[11px] text-[#78716C]">
+            Scheduled for next weekly payout
+          </p>
+        </Card>
+      </div>
 
       {/* Hybrid Payment Gateway Configuration */}
       <Card className="p-6">
         <div className="mb-5">
-          <h3 className="flex items-center gap-2 text-base font-semibold text-white">
-            <Wallet className="h-4 w-4 text-cyan-400" />
+          <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-[#16181D]">
+            <Wallet className="h-4 w-4 text-[#1B6B44]" />
             Course Payment Collection &amp; Payouts
           </h3>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#57534E]">
             Choose whether to collect student payments using ShikhaiBD&apos;s
             built-in gateway (weekly payout to your bKash/Bank) or connect your
             own SSLCommerz / EPS merchant credentials.
@@ -204,22 +224,22 @@ export default function AcademyPaymentSettings({
               type="button"
               onClick={() => setMode("platform")}
               className={cn(
-                "flex flex-col items-start rounded-xl border p-4 text-left transition",
+                "flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition",
                 mode === "platform"
-                  ? "border-indigo-400 bg-indigo-500/15"
-                  : "border-white/10 bg-white/[0.02] hover:border-white/25"
+                  ? "border-[#1B6B44] bg-[#E7F3EC]/70"
+                  : "border-[#E8E4DC] bg-[#FAF8F5] hover:border-[#1B6B44]/40"
               )}
             >
               <div className="flex w-full items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <ShieldCheck className="h-4 w-4 text-indigo-400" />
+                <span className="flex items-center gap-2 text-sm font-semibold text-[#16181D]">
+                  <ShieldCheck className="h-4 w-4 text-[#1B6B44]" />
                   ShikhaiBD Managed Gateway
                 </span>
                 {mode === "platform" && (
-                  <CheckCircle2 className="h-4 w-4 text-indigo-400" />
+                  <CheckCircle2 className="h-4 w-4 text-[#1B6B44]" />
                 )}
               </div>
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-[#57534E]">
                 No trade license needed. Students pay via bKash/Nagad/Cards, and
                 you receive 100% of your course fee via weekly disbursement.
               </p>
@@ -229,22 +249,22 @@ export default function AcademyPaymentSettings({
               type="button"
               onClick={() => setMode("custom")}
               className={cn(
-                "flex flex-col items-start rounded-xl border p-4 text-left transition",
+                "flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition",
                 mode === "custom"
-                  ? "border-cyan-400 bg-cyan-500/15"
-                  : "border-white/10 bg-white/[0.02] hover:border-white/25"
+                  ? "border-[#1B6B44] bg-[#E7F3EC]/70"
+                  : "border-[#E8E4DC] bg-[#FAF8F5] hover:border-[#1B6B44]/40"
               )}
             >
               <div className="flex w-full items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Building2 className="h-4 w-4 text-cyan-400" />
+                <span className="flex items-center gap-2 text-sm font-semibold text-[#16181D]">
+                  <Building2 className="h-4 w-4 text-[#1B6B44]" />
                   Own Merchant Gateway
                 </span>
                 {mode === "custom" && (
-                  <CheckCircle2 className="h-4 w-4 text-cyan-400" />
+                  <CheckCircle2 className="h-4 w-4 text-[#1B6B44]" />
                 )}
               </div>
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-[#57534E]">
                 Connect your own SSLCommerz or EPS merchant credentials. Funds
                 settle directly into your own merchant bank account.
               </p>

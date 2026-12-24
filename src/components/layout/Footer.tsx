@@ -11,7 +11,7 @@ export default function Footer() {
 
   if (isTenant) {
     return (
-      <footer className="relative z-10 border-t border-white/10 bg-black/90">
+      <footer className="dark-surface relative z-10 border-t border-white/[0.08] bg-[#16181D] text-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-3">
@@ -99,7 +99,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-black/90">
+    <footer className="dark-surface relative z-10 border-t border-white/[0.08] bg-[#16181D] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">

@@ -11,7 +11,7 @@ export default function LegacyStudioRedirectPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black text-sm text-zinc-400">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-sm text-[#57534E]">
       Redirecting to Dashboard...
     </div>
   );

@@ -17,8 +17,8 @@ export default function CourseCard({ course }: CourseCardProps) {
     typeof course.instructorId === "object" ? course.instructorId : null;
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden transition hover:border-indigo-500/45">
-      <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
+    <Card className="group flex h-full flex-col overflow-hidden border-[#E8E4DC] bg-white transition hover:border-[#1B6B44]/45">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#16181D]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={course.thumbnail}
@@ -27,10 +27,10 @@ export default function CourseCard({ course }: CourseCardProps) {
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <Badge variant="default" className="bg-black/75 backdrop-blur-sm">
+          <Badge variant="default" className="border-white/20 bg-white/95 text-[#166534] backdrop-blur-sm">
             {course.category}
           </Badge>
-          <Badge variant="cyan" className="bg-black/75 capitalize backdrop-blur-sm">
+          <Badge variant="cyan" className="border-white/20 bg-white/95 capitalize text-[#0369A1] backdrop-blur-sm">
             {course.level}
           </Badge>
         </div>
@@ -40,27 +40,27 @@ export default function CourseCard({ course }: CourseCardProps) {
         <div>
           <Link
             href={`/courses/${course.slug}`}
-            className="line-clamp-2 text-base font-semibold text-white transition group-hover:text-indigo-300"
+            className="line-clamp-2 font-serif text-lg font-semibold text-[#16181D] transition group-hover:text-[#1B6B44]"
           >
             {course.title}
           </Link>
 
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#57534E]">
             {course.description}
           </p>
 
           {instructor && (
-            <p className="mt-3 text-xs text-zinc-400">
+            <p className="mt-3 text-xs text-[#78716C]">
               By{" "}
               {instructor.academySlug ? (
                 <Link
                   href={`/academy/${instructor.academySlug}`}
-                  className="font-medium text-cyan-400 hover:underline"
+                  className="font-semibold text-[#1B6B44] hover:underline"
                 >
                   {instructor.academyName || instructor.name}
                 </Link>
               ) : (
-                <span className="font-medium text-zinc-200">
+                <span className="font-semibold text-[#16181D]">
                   {instructor.name}
                 </span>
               )}
@@ -68,9 +68,9 @@ export default function CourseCard({ course }: CourseCardProps) {
           )}
         </div>
 
-        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-[#EFECE6] pt-4">
           <div className="mb-3 flex items-center justify-between text-xs">
-            <span className="text-lg font-bold text-white">
+            <span className="font-serif text-lg font-bold text-[#16181D]">
               {course.price === 0
                 ? "Free"
                 : `৳${course.price.toLocaleString("en-BD")}`}
@@ -78,7 +78,7 @@ export default function CourseCard({ course }: CourseCardProps) {
             <span
               className={cn(
                 "inline-flex items-center gap-1 font-medium",
-                isFull ? "text-rose-400" : "text-emerald-400"
+                isFull ? "text-rose-600" : "text-[#166534]"
               )}
             >
               <Users className="h-3.5 w-3.5" />

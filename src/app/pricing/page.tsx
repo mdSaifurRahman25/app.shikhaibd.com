@@ -85,7 +85,7 @@ export default function PricingPage() {
   const [billing, setBilling] = useState<"yearly" | "monthly">("yearly");
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
+    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
       <Navbar />
 

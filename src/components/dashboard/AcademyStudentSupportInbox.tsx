@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { LifeBuoy, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/ui/Skeleton";
-import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
+import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import { api } from "@/lib/api";
 import type { SupportTicketItem } from "@/types/dashboard.types";
 
@@ -34,12 +33,12 @@ export default function AcademyStudentSupportInbox() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <LifeBuoy className="h-5 w-5 text-cyan-400" />
-            <h2 className="text-xl font-bold text-white">
+            <LifeBuoy className="h-5 w-5 text-[#1B6B44]" />
+            <h2 className="font-serif text-xl font-bold text-[#16181D]">
               Student Support ({tickets.length})
             </h2>
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#57534E]">
             Support tickets submitted by your academy&apos;s students come here
             so you and your team can reply with text, links, or screenshots.
           </p>
@@ -59,21 +58,14 @@ export default function AcademyStudentSupportInbox() {
 
       {loading ? (
         <TableSkeleton rows={2} />
-      ) : tickets.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-zinc-400">
-          No student support tickets right now.
-        </Card>
       ) : (
-        <div className="space-y-4">
-          {tickets.map((t) => (
-            <SupportTicketThreadCard
-              key={t._id}
-              ticket={t}
-              mode="academy_staff"
-              onUpdated={loadStudentTickets}
-            />
-          ))}
-        </div>
+        <SupportTicketListView
+          tickets={tickets}
+          mode="academy_staff"
+          showSenderMeta={true}
+          emptyMessage="No student support tickets right now."
+          onUpdated={loadStudentTickets}
+        />
       )}
     </div>
   );

@@ -58,7 +58,7 @@ import WorkspaceShell, {
 import CourseCurriculumBuilder from "@/components/dashboard/CourseCurriculumBuilder";
 import AcademyPaymentSettings from "@/components/dashboard/AcademyPaymentSettings";
 import AcademyStudentSupportInbox from "@/components/dashboard/AcademyStudentSupportInbox";
-import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
+import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import AcademyStudentDetailView from "@/components/dashboard/AcademyStudentDetailView";
 import AcademyStaffDetailView from "@/components/dashboard/AcademyStaffDetailView";
 import { Badge } from "@/components/ui/badge";
@@ -2805,19 +2805,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
                   {ticketsLoading ? (
                     <TableSkeleton rows={3} />
-                  ) : tickets.length === 0 ? (
-                    <Card className="p-8 text-center text-sm text-zinc-400">
-                      You have not submitted any support tickets yet.
-                    </Card>
                   ) : (
-                    tickets.map((t) => (
-                      <SupportTicketThreadCard
-                        key={t._id}
-                        ticket={t}
-                        mode="author"
-                        onUpdated={loadTickets}
-                      />
-                    ))
+                    <SupportTicketListView
+                      tickets={tickets}
+                      mode="author"
+                      emptyMessage="You have not submitted any support tickets yet."
+                      onUpdated={loadTickets}
+                    />
                   )}
                 </div>
               </div>

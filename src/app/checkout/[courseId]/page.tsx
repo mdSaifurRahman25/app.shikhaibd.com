@@ -166,7 +166,7 @@ function CheckoutContent() {
       : null;
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
+    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
       <Navbar />
 
@@ -449,7 +449,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
           Loading secure checkout...
         </div>
       }

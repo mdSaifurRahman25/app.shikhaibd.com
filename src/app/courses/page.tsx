@@ -393,12 +393,12 @@ function CoursesMarketplaceContent() {
 
 export default function CoursesPage() {
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
+    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
       <Navbar />
       <Suspense
         fallback={
-          <div className="flex flex-1 items-center justify-center text-zinc-400">
+          <div className="flex flex-1 items-center justify-center text-[#57534E]">
             Loading courses...
           </div>
         }

@@ -15,7 +15,7 @@ export default function AcademySlugPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
           Loading academy...
         </div>
       }

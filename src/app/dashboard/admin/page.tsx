@@ -53,7 +53,7 @@ import { DashboardContentSkeleton } from "@/components/ui/Skeleton";
 import AdminPayoutsPanel from "@/components/dashboard/AdminPayoutsPanel";
 import AdminBusinessDetailView from "@/components/dashboard/AdminBusinessDetailView";
 import ProfileEditorCard from "@/components/dashboard/ProfileEditorCard";
-import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
+import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type {
@@ -1312,14 +1312,14 @@ function AdminDashboardContent() {
                   private to each academy.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
                 <select
                   aria-label="Filter governance accounts"
                   value={userFilter}
                   onChange={(e) =>
                     setUserFilter(e.target.value as UserFilterOption)
                   }
-                  className="h-9 rounded-xl border border-white/15 bg-zinc-950 px-3 text-xs font-medium text-white outline-none focus:border-indigo-500"
+                  className="h-9 cursor-pointer rounded-xl border border-[#DDD8CE] bg-white px-3 text-xs font-medium text-[#16181D] outline-none transition focus:border-[#1B6B44]"
                 >
                   <option value="all">All Governance Accounts</option>
                   <option value="platform_team">ShikhaiBD Platform Team</option>
@@ -1330,9 +1330,9 @@ function AdminDashboardContent() {
                 </select>
                 <Button
                   size="sm"
-                  variant="animated"
+                  variant="default"
                   onClick={() => setStaffModalOpen(true)}
-                  className="gap-1.5"
+                  className="h-9 shrink-0 gap-1.5 whitespace-nowrap"
                 >
                   <UserPlus className="h-4 w-4" />
                   Add Platform Staff
@@ -1394,7 +1394,7 @@ function AdminDashboardContent() {
                                     e.target.value as AdminUserRecord["role"]
                                   )
                                 }
-                                className="h-8 rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs text-white outline-none focus:border-indigo-500 disabled:opacity-50"
+                                className="h-8 cursor-pointer rounded-lg border border-[#DDD8CE] bg-white px-2.5 text-xs font-medium text-[#16181D] outline-none transition focus:border-[#1B6B44] disabled:cursor-not-allowed disabled:bg-[#F2EFE9] disabled:text-[#78716C]"
                               >
                                 <option value="admin">admin (Super Admin)</option>
                                 <option value="moderator">moderator</option>
@@ -1497,22 +1497,13 @@ function AdminDashboardContent() {
               </p>
             </div>
 
-            {tickets.length === 0 ? (
-              <Card className="p-10 text-center text-sm text-zinc-400">
-                No academy support tickets right now.
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {tickets.map((t) => (
-                  <SupportTicketThreadCard
-                    key={t._id}
-                    ticket={t}
-                    mode="platform_staff"
-                    onUpdated={() => loadAll(range, false)}
-                  />
-                ))}
-              </div>
-            )}
+            <SupportTicketListView
+              tickets={tickets}
+              mode="platform_staff"
+              showSenderMeta={true}
+              emptyMessage="No academy support tickets right now."
+              onUpdated={() => loadAll(range, false)}
+            />
           </div>
         )}
 

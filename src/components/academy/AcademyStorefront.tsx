@@ -70,7 +70,7 @@ export default function AcademyStorefront({
   }, [mode, identifier]);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-black text-white">
+    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
       <Navbar />
 
@@ -108,7 +108,7 @@ export default function AcademyStorefront({
         {!loading && !error && data && (
           <>
             {/* Branded Multi-Tenant Academy Hero */}
-            <section className="mb-12 rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/[0.08] via-black to-cyan-500/[0.06] p-6 sm:p-10">
+            <section className="dark-banner mb-12 rounded-2xl border border-[#1F3D2E] bg-gradient-to-br from-[#122019] via-[#15281F] to-[#193326] p-6 text-white shadow-sm sm:p-10">
               <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                 <div className="max-w-2xl">
                   <div className="mb-3 flex flex-wrap items-center gap-2">

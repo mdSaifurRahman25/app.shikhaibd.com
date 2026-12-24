@@ -23,7 +23,7 @@ import WorkspaceShell, {
   type WorkspaceNavItem,
 } from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import SupportTicketThreadCard from "@/components/dashboard/SupportTicketThreadCard";
+import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -305,22 +305,16 @@ function SupportDeskContent() {
               My Tickets ({tickets.length})
             </h2>
             {loading ? (
-              <Card className="p-8 text-center text-sm text-zinc-400">
+              <Card className="p-8 text-center text-sm text-[#57534E]">
                 Loading your support tickets...
               </Card>
-            ) : tickets.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-zinc-400">
-                You have not opened any support tickets yet.
-              </Card>
             ) : (
-              tickets.map((t) => (
-                <SupportTicketThreadCard
-                  key={t._id}
-                  ticket={t}
-                  mode="author"
-                  onUpdated={loadTickets}
-                />
-              ))
+              <SupportTicketListView
+                tickets={tickets}
+                mode="author"
+                emptyMessage="You have not opened any support tickets yet."
+                onUpdated={loadTickets}
+              />
             )}
           </div>
         </div>
