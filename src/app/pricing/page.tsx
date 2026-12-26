@@ -222,11 +222,16 @@ export default function PricingPage() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-[#E8E4DC] bg-white px-5 py-3.5 text-center text-xs text-[#44403C]">
           <span>
-            <strong>Self-Serve Setup (with Video Guides):</strong> ৳0
+            <strong>Self-Serve Setup:</strong> ৳0
           </span>
           <span>•</span>
           <span>
             <strong>VIP Done-For-You Setup:</strong> ৳7,990 (one-time)
+          </span>
+          <span>•</span>
+          <span>
+            <strong>Own Branded Android App:</strong> ৳19,990 (one-time) + $25
+            Google Play Console fee
           </span>
           <span>•</span>
           <span>
