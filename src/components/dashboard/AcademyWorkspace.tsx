@@ -19,6 +19,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ClipboardCheck,
   Clock,
   Copy,
   CreditCard,
@@ -71,6 +72,7 @@ import AiBrainManager from "@/components/dashboard/AiBrainManager";
 import AcademyTemplateLibraryPanel from "@/components/dashboard/AcademyTemplateLibraryPanel";
 import AcademyWebsiteSettingsPanel from "@/components/dashboard/AcademyWebsiteSettingsPanel";
 import AcademyCmsContentPanel from "@/components/dashboard/AcademyCmsContentPanel";
+import AcademyExamsPanel from "@/components/dashboard/AcademyExamsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -93,6 +95,7 @@ import type {
 type ActiveTab =
   | "overview"
   | "courses"
+  | "exams"
   | "students"
   | "announcements"
   | "ai-brain"
@@ -110,6 +113,7 @@ type ActiveTab =
 const VALID_TABS = new Set<ActiveTab>([
   "overview",
   "courses",
+  "exams",
   "students",
   "announcements",
   "ai-brain",
@@ -867,6 +871,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
       id: "courses",
       label: "Courses",
       icon: <BookOpen className="h-4 w-4" />,
+    },
+    {
+      id: "exams",
+      label: "Exams & Quizzes",
+      icon: <ClipboardCheck className="h-4 w-4" />,
     },
     {
       id: "students",
@@ -2004,6 +2013,16 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </div>
               )}
             </div>
+          )}
+
+          {/* TAB: EXAMS & QUIZZES (OWNER + STAFF) */}
+          {tab === "exams" && (
+            <AcademyExamsPanel
+              courses={(data.courses || []).map((c) => ({
+                _id: c._id,
+                title: c.title,
+              }))}
+            />
           )}
 
           {/* TAB: TEAM MANAGEMENT (OWNER ONLY) */}

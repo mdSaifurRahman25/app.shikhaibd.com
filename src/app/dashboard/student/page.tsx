@@ -16,6 +16,7 @@ import {
   Award,
   Bell,
   BookOpen,
+  ClipboardCheck,
   CreditCard,
   Download,
   ExternalLink,
@@ -40,6 +41,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import SupportTicketListView from "@/components/dashboard/SupportTicketListView";
 import StudentAcademicProfileCard from "@/components/dashboard/StudentAcademicProfileCard";
 import StudentAiTutorWidget from "@/components/dashboard/StudentAiTutorWidget";
+import StudentExamsPanel from "@/components/dashboard/StudentExamsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -59,6 +61,7 @@ import type { EnrollmentStatus } from "@/types/enrollment.types";
 type StudentSection =
   | "overview"
   | "courses"
+  | "exams"
   | "certificates"
   | "notices"
   | "payments"
@@ -68,6 +71,7 @@ type StudentSection =
 const VALID_SECTIONS = new Set<StudentSection>([
   "overview",
   "courses",
+  "exams",
   "certificates",
   "notices",
   "payments",
@@ -350,6 +354,11 @@ function StudentDashboardContent() {
       id: "courses",
       label: "My Courses",
       icon: <BookOpen className="h-4 w-4" />,
+    },
+    {
+      id: "exams",
+      label: "Exams & Quizzes",
+      icon: <ClipboardCheck className="h-4 w-4" />,
     },
     {
       id: "certificates",
@@ -759,6 +768,11 @@ function StudentDashboardContent() {
               </div>
             )}
           </div>
+        )}
+
+        {/* ==================== EXAMS & QUIZZES ==================== */}
+        {!loading && !error && data && activeSection === "exams" && (
+          <StudentExamsPanel />
         )}
 
         {/* ==================== CERTIFICATES ==================== */}

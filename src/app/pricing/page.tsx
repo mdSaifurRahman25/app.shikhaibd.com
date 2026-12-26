@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, ClipboardCheck, ShieldCheck, Sparkles } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
@@ -219,6 +219,73 @@ export default function PricingPage() {
             );
           })}
         </div>
+
+        {/* Dedicated Exam Pro Standalone Banner (For Coaching Centers & BCS/HSC/Admission Exam Portals) */}
+        <Card className="mt-8 border-[#1B6B44]/40 bg-gradient-to-br from-[#F3FAF6] via-white to-[#FAF8F5] p-6 sm:p-7">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="default" className="gap-1">
+                  <ClipboardCheck className="h-3.5 w-3.5" />
+                  Exam-Only Plan
+                </Badge>
+                <Badge variant="cyan">৳490/mo first 3 mos!</Badge>
+              </div>
+              <h2 className="font-serif text-xl font-bold text-[#16181D] sm:text-2xl">
+                Exam Pro — Dedicated Online MCQ &amp; Model Test Portal
+              </h2>
+              <p className="text-sm text-[#57534E]">
+                Built specifically for BCS, Bank Job, University Admission, SSC
+                &amp; HSC coaching centers that only need a white-label online
+                exam portal (without video hosting costs).
+              </p>
+              <div className="grid gap-2 pt-1 text-xs text-[#292524] sm:grid-cols-2">
+                <span className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1B6B44]" />
+                  Own .com custom domain &amp; 100% white-label
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1B6B44]" />
+                  Up to 1,000 active examinees &amp; unlimited MCQ tests
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1B6B44]" />
+                  BCS / DU / HSC negative marking (-0.25 / -0.50) &amp; timer
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1B6B44]" />
+                  Anti-cheat tab-switch lock, Merit List &amp; 500 AI feedbacks/mo
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-start gap-2 rounded-2xl border border-[#DDD8CE] bg-white p-5 sm:min-w-[260px]">
+              <div className="flex items-baseline gap-1">
+                <span className="text-3xl font-bold text-[#16181D]">
+                  ৳{(billing === "yearly" ? 825 : 990).toLocaleString("en-BD")}
+                </span>
+                <span className="text-xs text-[#57534E]">/month</span>
+              </div>
+              <p className="text-xs font-medium text-[#166534]">
+                {billing === "yearly"
+                  ? "2 months free (৳9,900 / year)"
+                  : "৳490/mo first 3 mos (50% OFF), then ৳990/mo"}
+              </p>
+              <Link
+                href="/checkout/plan/exam_pro"
+                className={cn(
+                  buttonVariants({ variant: "animated" }),
+                  "mt-2 w-full"
+                )}
+              >
+                Start Exam Pro
+              </Link>
+              <p className="w-full text-center text-[11px] text-[#78716C]">
+                Add Branded Android App anytime (৳19,990 one-time)
+              </p>
+            </div>
+          </div>
+        </Card>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-[#E8E4DC] bg-white px-5 py-3.5 text-center text-xs text-[#44403C]">
           <span>

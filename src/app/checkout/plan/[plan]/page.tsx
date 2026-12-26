@@ -32,6 +32,16 @@ const PLAN_DETAILS: Record<
   string,
   { name: string; price: number; subtitle: string; features: string[] }
 > = {
+  exam_pro: {
+    name: "Exam Pro",
+    price: 990,
+    subtitle: "Dedicated Online MCQ & Model Test Portal for coaching centers",
+    features: [
+      "Own .com custom domain & 100% white-label exam portal",
+      "Up to 1,000 active examinees & unlimited MCQ model tests",
+      "BCS/DU/HSC negative marking, anti-cheat lock, Merit List & 500 AI feedbacks/mo",
+    ],
+  },
   starter: {
     name: "Starter",
     price: 1990,

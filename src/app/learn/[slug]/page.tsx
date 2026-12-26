@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Award,
   BookOpen,
+  ClipboardCheck,
   CreditCard,
   ExternalLink,
   FileText,
@@ -27,6 +28,7 @@ import WorkspaceShell, {
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import DynamicVideoWatermark from "@/components/courses/DynamicVideoWatermark";
 import StudentAiTutorWidget from "@/components/dashboard/StudentAiTutorWidget";
+import StudentExamsPanel from "@/components/dashboard/StudentExamsPanel";
 import { useAuth } from "@/context/AuthContext";
 import { useTenantBrand } from "@/hooks/useTenantBrand";
 import { Badge } from "@/components/ui/badge";
@@ -170,6 +172,12 @@ function LessonPlayerContent() {
       label: "My Courses",
       icon: <BookOpen className="h-4 w-4" />,
       href: "/portal?section=courses",
+    },
+    {
+      id: "exams",
+      label: "Exams & Quizzes",
+      icon: <ClipboardCheck className="h-4 w-4" />,
+      href: "/portal?section=exams",
     },
     {
       id: "certificates",
@@ -369,6 +377,15 @@ function LessonPlayerContent() {
                     ))}
                   </div>
                 </Card>
+              )}
+
+              {/* Course Module Quizzes (embedded right inside the lesson player) */}
+              {course?._id && (
+                <StudentExamsPanel
+                  modeFilter="module_quiz"
+                  courseIdFilter={course._id}
+                  compact
+                />
               )}
 
               {/* Q&A Comment Box */}
