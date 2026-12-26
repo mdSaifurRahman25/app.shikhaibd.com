@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -74,19 +73,17 @@ export default async function TenantDocDetailPage({
 
   if (!data) {
     return (
-      <Suspense fallback={null}>
-        <TenantTemplateShell>
-          <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-            <h1 className="font-serif text-3xl font-bold">Guide Not Found</h1>
-            <Link
-              href="/docs"
-              className="mt-6 inline-flex rounded-xl bg-[#1B6B44] px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              Back to Documentation
-            </Link>
-          </div>
-        </TenantTemplateShell>
-      </Suspense>
+      <TenantTemplateShell>
+        <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+          <h1 className="font-serif text-3xl font-bold">Guide Not Found</h1>
+          <Link
+            href="/docs"
+            className="mt-6 inline-flex rounded-xl bg-[#1B6B44] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Back to Documentation
+          </Link>
+        </div>
+      </TenantTemplateShell>
     );
   }
 
@@ -96,13 +93,12 @@ export default async function TenantDocDetailPage({
   const siteName = settings.siteName || academy.academyName || academy.name;
 
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell
-        initialSettings={settings}
-        initialAcademyName={siteName}
-        initialAcademySlug={academy.academySlug}
-        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
-      >
+    <TenantTemplateShell
+      initialSettings={settings}
+      initialAcademyName={siteName}
+      initialAcademySlug={academy.academySlug}
+      initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
+    >
         <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <Link
             href="/docs"
@@ -139,6 +135,5 @@ export default async function TenantDocDetailPage({
           </div>
         </article>
       </TenantTemplateShell>
-    </Suspense>
   );
 }

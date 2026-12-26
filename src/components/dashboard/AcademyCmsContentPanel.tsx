@@ -171,28 +171,32 @@ export default function AcademyCmsContentPanel({
   const [toPath, setToPath] = useState("");
   const [savingRedirect, setSavingRedirect] = useState(false);
 
+  const fetchCmsData = async () => {
+    const [bRes, dRes, pRes, rRes, lRes, sRes] = await Promise.all([
+      api.get<TenantBlogPost[]>("/cms/manage/blogs"),
+      api.get<TenantDocArticle[]>("/cms/manage/docs"),
+      api.get<TenantPageItem[]>("/cms/manage/pages"),
+      api.get<TenantRedirectItem[]>("/cms/manage/redirects"),
+      api.get<TenantLeadItem[]>("/cms/manage/leads"),
+      api.get<TenantSiteSetting>("/cms/manage/settings"),
+    ]);
+    setBlogs(bRes.data || []);
+    setDocs(dRes.data || []);
+    setPages(pRes.data || []);
+    setRedirects(rRes.data || []);
+    setLeads(lRes.data || []);
+    if (sRes.data?.blogCategories?.length) {
+      setBlogCategories(sRes.data.blogCategories);
+    }
+    if (sRes.data?.docCategories?.length) {
+      setDocCategories(sRes.data.docCategories);
+    }
+  };
+
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [bRes, dRes, pRes, rRes, lRes, sRes] = await Promise.all([
-        api.get<TenantBlogPost[]>("/cms/manage/blogs"),
-        api.get<TenantDocArticle[]>("/cms/manage/docs"),
-        api.get<TenantPageItem[]>("/cms/manage/pages"),
-        api.get<TenantRedirectItem[]>("/cms/manage/redirects"),
-        api.get<TenantLeadItem[]>("/cms/manage/leads"),
-        api.get<TenantSiteSetting>("/cms/manage/settings"),
-      ]);
-      setBlogs(bRes.data || []);
-      setDocs(dRes.data || []);
-      setPages(pRes.data || []);
-      setRedirects(rRes.data || []);
-      setLeads(lRes.data || []);
-      if (sRes.data?.blogCategories?.length) {
-        setBlogCategories(sRes.data.blogCategories);
-      }
-      if (sRes.data?.docCategories?.length) {
-        setDocCategories(sRes.data.docCategories);
-      }
+      await fetchCmsData();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not load CMS content."
@@ -203,7 +207,24 @@ export default function AcademyCmsContentPanel({
   };
 
   useEffect(() => {
-    void loadAll();
+    let active = true;
+    const init = async () => {
+      try {
+        await fetchCmsData();
+      } catch (err) {
+        if (active) {
+          toast.error(
+            err instanceof Error ? err.message : "Could not load CMS content."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Live On-Page SEO Score Checklist (TubersPlanet Protocol)

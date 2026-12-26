@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -272,10 +272,8 @@ function ContactPageContent() {
 
 export default function TenantContactPage() {
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell>
-        <ContactPageContent />
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell>
+      <ContactPageContent />
+    </TenantTemplateShell>
   );
 }

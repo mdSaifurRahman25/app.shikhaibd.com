@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,13 +17,10 @@ import {
   Users,
   X,
 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import TenantTemplateShell, {
   useTenantTemplate,
 } from "@/templates/TenantTemplateShell";
-import { Skeleton, StorefrontSkeleton } from "@/components/ui/Skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { resolveCourseCover } from "@/lib/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -543,14 +540,8 @@ function CourseDetailsContent() {
 
 export default function CourseDetailsPage() {
   return (
-    <Suspense fallback={<StorefrontSkeleton />}>
-      <TenantTemplateShell>
-        <CourseDetailsContent />
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell>
+      <CourseDetailsContent />
+    </TenantTemplateShell>
   );
 }
-
-void Navbar;
-void Footer;
-void SoftBackdrop;

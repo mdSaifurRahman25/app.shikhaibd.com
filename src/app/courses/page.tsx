@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -13,21 +20,19 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import TenantTemplateShell, {
   useTenantTemplate,
 } from "@/templates/TenantTemplateShell";
 import { Skeleton, StorefrontSkeleton } from "@/components/ui/Skeleton";
 import CourseCard from "@/components/courses/CourseCard";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { detectTenantHost, type TenantHostInfo } from "@/lib/tenant";
 import type { CourseItem, CoursesMeta } from "@/types/course.types";
+
+const emptySubscribe = () => () => {};
 
 function CoursesMarketplaceContent() {
   const router = useRouter();
@@ -35,10 +40,15 @@ function CoursesMarketplaceContent() {
   const { template } = useTenantTemplate();
   const s = template.styles;
 
-  const [tenantReady, setTenantReady] = useState(false);
-  const [tenantInfo, setTenantInfo] = useState<TenantHostInfo>({
-    isTenant: false,
-  });
+  const tenantReady = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const tenantInfo = useMemo<TenantHostInfo>(
+    () => (tenantReady ? detectTenantHost() : { isTenant: false }),
+    [tenantReady]
+  );
 
   const [q, setQ] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "all");
@@ -58,11 +68,6 @@ function CoursesMarketplaceContent() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setTenantInfo(detectTenantHost());
-    setTenantReady(true);
-  }, []);
 
   const buildQueryString = useCallback(
     (overrides?: { page?: number }) => {
@@ -441,14 +446,10 @@ function CoursesMarketplaceContent() {
 
 export default function CoursesPage() {
   return (
-    <Suspense fallback={<StorefrontSkeleton />}>
-      <TenantTemplateShell>
+    <TenantTemplateShell>
+      <Suspense fallback={<StorefrontSkeleton />}>
         <CoursesMarketplaceContent />
-      </TenantTemplateShell>
-    </Suspense>
+      </Suspense>
+    </TenantTemplateShell>
   );
 }
-
-void Navbar;
-void Footer;
-void SoftBackdrop;

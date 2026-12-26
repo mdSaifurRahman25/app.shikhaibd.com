@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -101,23 +100,21 @@ export default async function TenantBlogDetailPage({
 
   if (!data) {
     return (
-      <Suspense fallback={null}>
-        <TenantTemplateShell>
-          <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-            <h1 className="font-serif text-3xl font-bold">Article Not Found</h1>
-            <p className="mt-2 text-sm opacity-75">
-              The article you are looking for does not exist or has not been
-              published yet.
-            </p>
-            <Link
-              href="/blog"
-              className="mt-6 inline-flex rounded-xl bg-[#1B6B44] px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              Browse All Articles
-            </Link>
-          </div>
-        </TenantTemplateShell>
-      </Suspense>
+      <TenantTemplateShell>
+        <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+          <h1 className="font-serif text-3xl font-bold">Article Not Found</h1>
+          <p className="mt-2 text-sm opacity-75">
+            The article you are looking for does not exist or has not been
+            published yet.
+          </p>
+          <Link
+            href="/blog"
+            className="mt-6 inline-flex rounded-xl bg-[#1B6B44] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Browse All Articles
+          </Link>
+        </div>
+      </TenantTemplateShell>
     );
   }
 
@@ -172,7 +169,7 @@ export default async function TenantBlogDetailPage({
   }
 
   return (
-    <Suspense fallback={null}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -304,6 +301,6 @@ export default async function TenantBlogDetailPage({
           )}
         </article>
       </TenantTemplateShell>
-    </Suspense>
+    </>
   );
 }

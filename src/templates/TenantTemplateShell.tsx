@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useContext,
   useEffect,
@@ -102,6 +103,27 @@ interface TenantTemplateShellProps {
   children: ReactNode;
 }
 
+function PreviewParamSync({
+  onPreviewParam,
+}: {
+  onPreviewParam: (qp: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const qp = searchParams.get("previewTemplate");
+
+  useEffect(() => {
+    if (!qp || typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(PREVIEW_STORAGE_KEY, qp);
+    } catch {
+      // ignore storage errors
+    }
+    onPreviewParam(qp);
+  }, [qp, onPreviewParam]);
+
+  return null;
+}
+
 export default function TenantTemplateShell({
   initialSettings = null,
   initialAcademyName,
@@ -112,7 +134,6 @@ export default function TenantTemplateShell({
 }: TenantTemplateShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const cached = !initialSettings ? readCachedShell() : null;
 
@@ -131,9 +152,17 @@ export default function TenantTemplateShell({
   const [logoUrl, setLogoUrl] = useState(
     initialLogoUrl || initialSettings?.logoUrl || cached?.logoUrl || ""
   );
-  const [previewId, setPreviewId] = useState<string | null>(
-    initialPreviewTemplateId
-  );
+  const [previewId, setPreviewId] = useState<string | null>(() => {
+    if (initialPreviewTemplateId) return initialPreviewTemplateId;
+    if (typeof window !== "undefined") {
+      try {
+        return window.sessionStorage.getItem(PREVIEW_STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
 
   // Immediately persist server-provided initialSettings into cache so client sub-pages render with 0ms flash!
   useEffect(() => {
@@ -145,19 +174,6 @@ export default function TenantTemplateShell({
       logoUrl: initialLogoUrl || initialSettings.logoUrl || "",
     });
   }, [initialSettings, initialAcademyName, initialAcademySlug, initialLogoUrl]);
-
-  // Sync ?previewTemplate= query param with sessionStorage so preview persists across all pages!
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const qp = searchParams.get("previewTemplate");
-    if (qp) {
-      window.sessionStorage.setItem(PREVIEW_STORAGE_KEY, qp);
-      setPreviewId(qp);
-    } else if (!initialPreviewTemplateId) {
-      const saved = window.sessionStorage.getItem(PREVIEW_STORAGE_KEY);
-      if (saved) setPreviewId(saved);
-    }
-  }, [searchParams, initialPreviewTemplateId]);
 
   // If rendered inside a client sub-page without initialSettings, fetch tenant settings by current host
   useEffect(() => {
@@ -223,12 +239,16 @@ export default function TenantTemplateShell({
 
   const handleExitPreview = () => {
     if (typeof window !== "undefined") {
-      window.sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      try {
+        window.sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      if (window.location.search.includes("previewTemplate=")) {
+        router.replace(pathname || "/");
+      }
     }
     setPreviewId(null);
-    if (searchParams.get("previewTemplate")) {
-      router.replace(pathname || "/");
-    }
   };
 
   const activeTemplateId = (previewId ||
@@ -265,6 +285,9 @@ export default function TenantTemplateShell({
         previewTemplateId: previewId,
       }}
     >
+      <Suspense fallback={null}>
+        <PreviewParamSync onPreviewParam={setPreviewId} />
+      </Suspense>
       <div className={`min-h-screen flex flex-col overflow-x-hidden ${s.pageBg} ${s.textPrimary}`}>
         {/* Persistent Preview Mode Banner with Exit Button */}
         {previewId && (

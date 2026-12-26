@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -840,14 +839,13 @@ export default function StorefrontRenderer({
   const bodyBlocks = blocks.filter((b) => b.type !== "hero");
 
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell
-        initialSettings={settings}
-        initialAcademyName={siteName}
-        initialAcademySlug={academy.academySlug}
-        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
-        initialPreviewTemplateId={previewTemplateId}
-      >
+    <TenantTemplateShell
+      initialSettings={settings}
+      initialAcademyName={siteName}
+      initialAcademySlug={academy.academySlug}
+      initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
+      initialPreviewTemplateId={previewTemplateId}
+    >
         {/* Full-bleed Hero always renders first */}
         {heroBlocks.map((b, i) => renderBlock(b, i))}
 
@@ -959,6 +957,5 @@ export default function StorefrontRenderer({
           bodyBlocks.map((b, i) => renderBlock(b, i))
         )}
       </TenantTemplateShell>
-    </Suspense>
   );
 }

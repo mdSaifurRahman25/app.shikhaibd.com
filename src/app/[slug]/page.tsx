@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -79,37 +78,35 @@ export default async function RootTenantCustomPage({
   const siteName = settings.siteName || academy.academyName || academy.name;
 
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell
-        initialSettings={settings}
-        initialAcademyName={siteName}
-        initialAcademySlug={academy.academySlug}
-        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
-      >
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-          <article
-            className={`rounded-3xl border p-6 sm:p-10 ${s.cardBg} ${s.cardBorder}`}
-          >
-            <h1 className={`text-3xl font-bold sm:text-4xl ${s.headingFont}`}>
-              {page.title}
-            </h1>
-            {page.subtitle && (
-              <p className={`mt-3 text-base ${s.textMuted}`}>{page.subtitle}</p>
-            )}
-            <div className="mt-8 space-y-4 whitespace-pre-line text-base leading-relaxed">
-              {page.content}
-            </div>
-            <div className="mt-10 border-t border-current/10 pt-6">
-              <Link
-                href="/"
-                className={`text-sm font-semibold ${s.accentText} hover:underline`}
-              >
-                ← Back to {siteName}
-              </Link>
-            </div>
-          </article>
-        </div>
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell
+      initialSettings={settings}
+      initialAcademyName={siteName}
+      initialAcademySlug={academy.academySlug}
+      initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
+    >
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <article
+          className={`rounded-3xl border p-6 sm:p-10 ${s.cardBg} ${s.cardBorder}`}
+        >
+          <h1 className={`text-3xl font-bold sm:text-4xl ${s.headingFont}`}>
+            {page.title}
+          </h1>
+          {page.subtitle && (
+            <p className={`mt-3 text-base ${s.textMuted}`}>{page.subtitle}</p>
+          )}
+          <div className="mt-8 space-y-4 whitespace-pre-line text-base leading-relaxed">
+            {page.content}
+          </div>
+          <div className="mt-10 border-t border-current/10 pt-6">
+            <Link
+              href="/"
+              className={`text-sm font-semibold ${s.accentText} hover:underline`}
+            >
+              ← Back to {siteName}
+            </Link>
+          </div>
+        </article>
+      </div>
+    </TenantTemplateShell>
   );
 }

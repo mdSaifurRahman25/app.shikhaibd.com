@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { api } from "@/lib/api";
@@ -131,10 +131,8 @@ function DocsListContent() {
 
 export default function TenantDocsPage() {
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell>
-        <DocsListContent />
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell>
+      <DocsListContent />
+    </TenantTemplateShell>
   );
 }

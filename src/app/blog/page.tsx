@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText, Search } from "lucide-react";
 import { api } from "@/lib/api";
@@ -190,10 +190,8 @@ function BlogListContent() {
 
 export default function TenantBlogPage() {
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell>
-        <BlogListContent />
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell>
+      <BlogListContent />
+    </TenantTemplateShell>
   );
 }

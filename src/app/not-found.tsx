@@ -1,6 +1,5 @@
 "use client";
 
-import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Compass } from "lucide-react";
 import TenantTemplateShell, {
@@ -52,10 +51,8 @@ function NotFoundContent() {
 
 export default function GlobalNotFoundPage() {
   return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell>
-        <NotFoundContent />
-      </TenantTemplateShell>
-    </Suspense>
+    <TenantTemplateShell>
+      <NotFoundContent />
+    </TenantTemplateShell>
   );
 }

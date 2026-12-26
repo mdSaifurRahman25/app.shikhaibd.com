@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -111,6 +111,7 @@ export default function AcademyTemplateLibraryPanel({
   const [sidebar, setSidebar] = useState<HomepageSidebarConfig>(DEFAULT_SIDEBAR);
   const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
   const [uploadingBlockId, setUploadingBlockId] = useState<string | null>(null);
+  const blockSeqRef = useRef(1);
 
   useEffect(() => {
     let active = true;
@@ -179,8 +180,9 @@ export default function AcademyTemplateLibraryPanel({
 
   const handleAddBlock = (type: HomepageBlockType) => {
     const starterItem = DEFAULT_ITEM_BY_TYPE[type];
+    blockSeqRef.current += 1;
     const newBlock: HomepageBlockItem = {
-      id: `${type}-${Date.now()}`,
+      id: `${type}-${blockSeqRef.current}`,
       type,
       visible: true,
       variant:
