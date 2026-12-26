@@ -25,6 +25,7 @@ import {
   DollarSign,
   Edit3,
   ExternalLink,
+  FileText,
   Globe,
   HelpCircle,
   Image as ImageIcon,
@@ -69,6 +70,7 @@ import AcademyAnnouncementsPanel from "@/components/dashboard/AcademyAnnouncemen
 import AiBrainManager from "@/components/dashboard/AiBrainManager";
 import AcademyTemplateLibraryPanel from "@/components/dashboard/AcademyTemplateLibraryPanel";
 import AcademyWebsiteSettingsPanel from "@/components/dashboard/AcademyWebsiteSettingsPanel";
+import AcademyCmsContentPanel from "@/components/dashboard/AcademyCmsContentPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -96,6 +98,7 @@ type ActiveTab =
   | "ai-brain"
   | "templates"
   | "website_settings"
+  | "cms_content"
   | "finance"
   | "team"
   | "student_support"
@@ -112,6 +115,7 @@ const VALID_TABS = new Set<ActiveTab>([
   "ai-brain",
   "templates",
   "website_settings",
+  "cms_content",
   "finance",
   "team",
   "student_support",
@@ -891,6 +895,11 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             id: "website_settings",
             label: "Website & SEO",
             icon: <Search className="h-4 w-4" />,
+          },
+          {
+            id: "cms_content",
+            label: "Blog, Docs & Leads",
+            icon: <FileText className="h-4 w-4" />,
           },
           {
             id: "finance",
@@ -2968,6 +2977,10 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
 
           {tab === "website_settings" && isOwner && (
             <AcademyWebsiteSettingsPanel academyPortalUrl={academyPortalUrl} />
+          )}
+
+          {tab === "cms_content" && isOwner && (
+            <AcademyCmsContentPanel academyPortalUrl={academyPortalUrl} />
           )}
         </>
       )}
