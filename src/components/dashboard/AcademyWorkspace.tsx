@@ -32,6 +32,7 @@ import {
   Infinity as InfinityIcon,
   Layers,
   LayoutDashboard,
+  LayoutTemplate,
   LifeBuoy,
   Loader2,
   Megaphone,
@@ -39,6 +40,7 @@ import {
   Plus,
   Rocket,
   Save,
+  Search,
   Send,
   ShieldCheck,
   Trash2,
@@ -65,6 +67,8 @@ import AcademyStudentDetailView from "@/components/dashboard/AcademyStudentDetai
 import AcademyStaffDetailView from "@/components/dashboard/AcademyStaffDetailView";
 import AcademyAnnouncementsPanel from "@/components/dashboard/AcademyAnnouncementsPanel";
 import AiBrainManager from "@/components/dashboard/AiBrainManager";
+import AcademyTemplateLibraryPanel from "@/components/dashboard/AcademyTemplateLibraryPanel";
+import AcademyWebsiteSettingsPanel from "@/components/dashboard/AcademyWebsiteSettingsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -90,6 +94,8 @@ type ActiveTab =
   | "students"
   | "announcements"
   | "ai-brain"
+  | "templates"
+  | "website_settings"
   | "finance"
   | "team"
   | "student_support"
@@ -104,6 +110,8 @@ const VALID_TABS = new Set<ActiveTab>([
   "students",
   "announcements",
   "ai-brain",
+  "templates",
+  "website_settings",
   "finance",
   "team",
   "student_support",
@@ -873,6 +881,17 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
     },
     ...(isOwner
       ? [
+          {
+            id: "templates",
+            label: "Templates",
+            icon: <LayoutTemplate className="h-4 w-4" />,
+            sectionLabel: "Website & CMS",
+          },
+          {
+            id: "website_settings",
+            label: "Website & SEO",
+            icon: <Search className="h-4 w-4" />,
+          },
           {
             id: "finance",
             label: "Finance & Payouts",
@@ -2942,6 +2961,13 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 </Button>
               </form>
             </Card>
+          )}
+          {tab === "templates" && isOwner && (
+            <AcademyTemplateLibraryPanel academyPortalUrl={academyPortalUrl} />
+          )}
+
+          {tab === "website_settings" && isOwner && (
+            <AcademyWebsiteSettingsPanel academyPortalUrl={academyPortalUrl} />
           )}
         </>
       )}
