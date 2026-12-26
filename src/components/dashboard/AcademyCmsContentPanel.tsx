@@ -1035,7 +1035,7 @@ export default function AcademyCmsContentPanel({
                           onClick={() =>
                             setBlogForm({ ...blogForm, featuredImageUrl: "" })
                           }
-                          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black cursor-pointer"
+                          className="btn-solid absolute right-2 top-2 inline-flex cursor-pointer items-center gap-1 rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-black"
                         >
                           <X className="h-3 w-3" /> Remove
                         </button>
@@ -1230,20 +1230,77 @@ export default function AcademyCmsContentPanel({
                       </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 pt-3">
-                      <Button
-                        type="button"
-                        disabled={savingBlog}
-                        onClick={() => void handleSaveBlog()}
-                        className="bg-[#1B6B44] text-white hover:bg-[#145334]"
-                      >
-                        {savingBlog ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Save className="h-4 w-4" />
-                        )}
-                        Save Article
-                      </Button>
+                    {/* Bottom Publish / Draft / Schedule Action Bar */}
+                    <div className="space-y-3 border-t border-[#E6E2D8] pt-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {(
+                            [
+                              { id: "draft", label: "Draft" },
+                              { id: "scheduled", label: "Schedule" },
+                              { id: "published", label: "Publish Now" },
+                            ] as const
+                          ).map((opt) => {
+                            const active = blogForm.status === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() =>
+                                  setBlogForm({ ...blogForm, status: opt.id })
+                                }
+                                className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                                  active
+                                    ? "btn-solid bg-[#1B6B44] text-white shadow-xs"
+                                    : "border border-[#D8D3C8] bg-white text-[#44403C] hover:bg-[#FAF9F5]"
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <Button
+                          type="button"
+                          disabled={savingBlog}
+                          onClick={() => void handleSaveBlog()}
+                          className="btn-solid bg-[#1B6B44] text-white hover:bg-[#145334]"
+                        >
+                          {savingBlog ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Save className="h-4 w-4" />
+                          )}
+                          {blogForm.status === "draft"
+                            ? "Save Draft"
+                            : blogForm.status === "scheduled"
+                            ? "Schedule Article"
+                            : editingBlog
+                            ? "Update & Publish"
+                            : "Publish Article"}
+                        </Button>
+                      </div>
+
+                      {blogForm.status === "scheduled" && (
+                        <div className="flex flex-col gap-2 rounded-xl border border-[#E6E2D8] bg-[#FAF9F5] p-3 sm:flex-row sm:items-center">
+                          <Label className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#16181D]">
+                            <CalendarClock className="h-3.5 w-3.5 text-[#1B6B44]" />
+                            Publish Date &amp; Time:
+                          </Label>
+                          <Input
+                            type="datetime-local"
+                            value={blogForm.scheduledAt}
+                            onChange={(e) =>
+                              setBlogForm({
+                                ...blogForm,
+                                scheduledAt: e.target.value,
+                              })
+                            }
+                            className="h-9 max-w-xs bg-white text-xs"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </Card>
@@ -1453,14 +1510,18 @@ export default function AcademyCmsContentPanel({
                 type="button"
                 disabled={savingDoc}
                 onClick={() => void handleSaveDoc()}
-                className="w-full bg-[#1B6B44] text-white hover:bg-[#145334]"
+                className="btn-solid w-full bg-[#1B6B44] text-white hover:bg-[#145334]"
               >
                 {savingDoc ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Save className="h-4 w-4" />
                 )}
-                {editingDocId ? "Update Doc" : "Publish Doc"}
+                {docStatus === "draft"
+                  ? "Save Doc as Draft"
+                  : editingDocId
+                  ? "Update & Publish Doc"
+                  : "Publish Doc"}
               </Button>
             </div>
           </Card>
@@ -1606,14 +1667,18 @@ export default function AcademyCmsContentPanel({
                 type="button"
                 disabled={savingPage}
                 onClick={() => void handleSavePage()}
-                className="w-full bg-[#1B6B44] text-white hover:bg-[#145334]"
+                className="btn-solid w-full bg-[#1B6B44] text-white hover:bg-[#145334]"
               >
                 {savingPage ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Save className="h-4 w-4" />
                 )}
-                {editingPageId ? "Update Page" : "Save Page"}
+                {pageStatus === "draft"
+                  ? "Save Page as Draft"
+                  : editingPageId
+                  ? "Update & Publish Page"
+                  : "Publish Page"}
               </Button>
             </div>
           </Card>
