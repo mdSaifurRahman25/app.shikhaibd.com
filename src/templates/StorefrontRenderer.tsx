@@ -279,21 +279,27 @@ export default function StorefrontRenderer({
         );
       }
 
-      case "stats":
+      case "stats": {
+        const statsItems = block.items?.length
+          ? block.items.map((it) => ({
+              label: it.label || "Metric",
+              value: it.value || "0",
+            }))
+          : [
+              { label: "Published Courses", value: `${courses.length}+` },
+              {
+                label: "Active Learners",
+                value: `${Math.max(totalStudents, 120)}+`,
+              },
+              { label: "Completion Rate", value: "96%" },
+              { label: "AI Study Tutor", value: "24/7" },
+            ];
         return (
           <section key={block.id || idx} className={`${containerClass} py-8`}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {[
-                { label: "Published Courses", value: `${courses.length}+` },
-                {
-                  label: "Active Learners",
-                  value: `${Math.max(totalStudents, 120)}+`,
-                },
-                { label: "Completion Rate", value: "96%" },
-                { label: "AI Study Tutor", value: "24/7" },
-              ].map((stat) => (
+              {statsItems.map((stat, sIdx) => (
                 <div
-                  key={stat.label}
+                  key={`${stat.label}-${sIdx}`}
                   className={`rounded-2xl border p-5 text-center transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
                 >
                   <div
@@ -311,6 +317,7 @@ export default function StorefrontRenderer({
             </div>
           </section>
         );
+      }
 
       case "courses":
         return (
@@ -538,7 +545,14 @@ export default function StorefrontRenderer({
         );
       }
 
-      case "features":
+      case "features": {
+        const featureItems = block.items?.length
+          ? block.items.map((it, i) => ({
+              icon: defaultFeatures[i % defaultFeatures.length].icon,
+              title: it.title || "Feature",
+              desc: it.desc || "",
+            }))
+          : defaultFeatures;
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
             <div className="mx-auto mb-10 max-w-2xl text-center">
@@ -551,11 +565,11 @@ export default function StorefrontRenderer({
               </p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {defaultFeatures.map((f) => {
+              {featureItems.map((f, fIdx) => {
                 const Icon = f.icon;
                 return (
                   <div
-                    key={f.title}
+                    key={`${f.title}-${fIdx}`}
                     className={`rounded-2xl border p-6 transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
                   >
                     <div
@@ -575,8 +589,16 @@ export default function StorefrontRenderer({
             </div>
           </section>
         );
+      }
 
-      case "testimonials":
+      case "testimonials": {
+        const testimonialItems = block.items?.length
+          ? block.items.map((it) => ({
+              name: it.name || "Student",
+              role: it.role || "Verified Learner",
+              quote: it.quote || "",
+            }))
+          : defaultTestimonials;
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
             <div className="mx-auto mb-8 max-w-2xl text-center">
@@ -585,9 +607,9 @@ export default function StorefrontRenderer({
               </h2>
             </div>
             <div className="grid gap-5 sm:grid-cols-3">
-              {defaultTestimonials.map((t) => (
+              {testimonialItems.map((t, tIdx) => (
                 <div
-                  key={t.name}
+                  key={`${t.name}-${tIdx}`}
                   className={`flex flex-col justify-between rounded-2xl border p-6 ${s.cardBg} ${s.cardBorder}`}
                 >
                   <div>
@@ -609,6 +631,7 @@ export default function StorefrontRenderer({
             </div>
           </section>
         );
+      }
 
       case "blog":
         if (recentBlogs.length === 0) return null;
@@ -686,7 +709,13 @@ export default function StorefrontRenderer({
           </section>
         );
 
-      case "faq":
+      case "faq": {
+        const faqItems = block.items?.length
+          ? block.items.map((it) => ({
+              q: it.question || it.q || "Question",
+              a: it.answer || it.a || "",
+            }))
+          : defaultFaqs;
         return (
           <section
             key={block.id || idx}
@@ -698,9 +727,9 @@ export default function StorefrontRenderer({
               </h2>
             </div>
             <div className="space-y-3">
-              {defaultFaqs.map((item, i) => (
+              {faqItems.map((item, i) => (
                 <details
-                  key={item.q}
+                  key={`${item.q}-${i}`}
                   open={i === 0}
                   className={`group rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
                 >
@@ -718,6 +747,7 @@ export default function StorefrontRenderer({
             </div>
           </section>
         );
+      }
 
       case "rich_text":
         return (

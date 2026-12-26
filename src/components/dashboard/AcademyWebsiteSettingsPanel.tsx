@@ -7,6 +7,8 @@ import {
   ExternalLink,
   Globe,
   Loader2,
+  Mail,
+  Menu,
   Plus,
   Rocket,
   Save,
@@ -27,9 +29,12 @@ interface Props {
   academyPortalUrl: string;
 }
 
+type WebsiteSettingsSubTab = "seo" | "navigation" | "social" | "smtp";
+
 export default function AcademyWebsiteSettingsPanel({
   academyPortalUrl,
 }: Props) {
+  const [subTab, setSubTab] = useState<WebsiteSettingsSubTab>("seo");
   const [form, setForm] = useState<TenantSiteSetting | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -270,8 +275,40 @@ export default function AcademyWebsiteSettingsPanel({
         </Button>
       </div>
 
+      {/* Top Sub-Tab Navigation Pills */}
+      <div className="flex flex-wrap gap-2 border-b border-[#E6E2D8] pb-3">
+        {(
+          [
+            { id: "seo", label: "SEO & Indexing", icon: Search },
+            { id: "navigation", label: "Header & Footer", icon: Menu },
+            { id: "social", label: "Tracking & Social", icon: Globe },
+            { id: "smtp", label: "Email (SMTP)", icon: Mail },
+          ] as const
+        ).map((item) => {
+          const Icon = item.icon;
+          const active = subTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSubTab(item.id)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                active
+                  ? "bg-[#1B6B44] text-white shadow-sm"
+                  : "border border-[#D8D3C8] bg-white text-[#57534E] hover:bg-[#FAF9F5] hover:text-[#16181D]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* 1. SEARCH ENGINE INDEXING & NO-FOLLOW PROTECTION CARD */}
-      <Card
+      {subTab === "seo" && (
+        <div className="space-y-6">
+          <Card
         className={`border-2 p-6 ${
           form.allowIndexing
             ? "border-[#1B6B44]/40 bg-emerald-50/40"
@@ -401,8 +438,7 @@ export default function AcademyWebsiteSettingsPanel({
         )}
       </Card>
 
-      {/* 2. GLOBAL SEO METADATA & TRACKING */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* 2. GLOBAL SEO METADATA */}
         <Card className="border-[#E6E2D8] bg-white p-6">
           <div className="mb-4 flex items-center gap-2">
             <Search className="h-4 w-4 text-[#1B6B44]" />
@@ -467,8 +503,11 @@ export default function AcademyWebsiteSettingsPanel({
             </div>
           </div>
         </Card>
+        </div>
+      )}
 
-        <Card className="border-[#E6E2D8] bg-white p-6">
+      {subTab === "social" && (
+        <Card className="max-w-3xl border-[#E6E2D8] bg-white p-6">
           <div className="mb-4 flex items-center gap-2">
             <Globe className="h-4 w-4 text-[#1B6B44]" />
             <h3 className="text-base font-bold text-[#16181D]">
@@ -593,9 +632,10 @@ export default function AcademyWebsiteSettingsPanel({
             </div>
           </div>
         </Card>
-      </div>
+      )}
 
       {/* 3. HEADER NAVIGATION & FOOTER BUILDER */}
+      {subTab === "navigation" && (
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="border-[#E6E2D8] bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
@@ -719,8 +759,10 @@ export default function AcademyWebsiteSettingsPanel({
           </div>
         </Card>
       </div>
+      )}
 
       {/* 4. CUSTOM EMAIL (SMTP) SERVER CONFIGURATION */}
+      {subTab === "smtp" && (
       <Card className="border-[#E6E2D8] bg-white p-6">
         <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
@@ -884,6 +926,7 @@ export default function AcademyWebsiteSettingsPanel({
           </span>
         </div>
       </Card>
+      )}
     </div>
   );
 }
