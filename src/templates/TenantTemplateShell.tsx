@@ -442,8 +442,11 @@ export default function TenantTemplateShell({
                   {(settings?.footerResourceLinks?.length
                     ? settings.footerResourceLinks
                     : [
+                        { label: "How It Works", href: "/how-it-works" },
+                        { label: "Privacy Policy", href: "/privacy-policy" },
+                        { label: "Terms & Conditions", href: "/terms" },
+                        { label: "Refund Policy", href: "/refund-policy" },
                         { label: "Contact", href: "/contact" },
-                        { label: "Student Portal", href: "/portal" },
                       ]
                   ).map((item) => (
                     <li key={`${item.label}-${item.href}`}>

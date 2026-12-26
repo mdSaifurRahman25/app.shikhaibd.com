@@ -1599,9 +1599,36 @@ export default function AcademyCmsContentPanel({
 
           <div className="space-y-6">
             <Card className="border-[#E6E2D8] bg-white p-6">
-              <h3 className="mb-3 text-base font-bold text-[#16181D]">
-                Your Custom Pages ({pages.length})
-              </h3>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-[#16181D]">
+                  Your Custom Pages ({pages.length})
+                </h3>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      const res = await api.post<{ seeded: number }>(
+                        "/cms/manage/pages/seed-starter",
+                        {}
+                      );
+                      toast.success(
+                        res.message || "Starter legal & info pages loaded!"
+                      );
+                      await loadAll();
+                    } catch (err) {
+                      toast.error(
+                        err instanceof Error
+                          ? err.message
+                          : "Could not load starter pages."
+                      );
+                    }
+                  }}
+                >
+                  + 4 Starter Pages
+                </Button>
+              </div>
               <div className="space-y-2.5">
                 {pages.length === 0 ? (
                   <p className="text-xs text-[#57534E]">
