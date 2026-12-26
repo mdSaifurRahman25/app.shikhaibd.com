@@ -189,7 +189,7 @@ function CoursesMarketplaceContent() {
     : "h-10 w-full rounded-xl border border-[#D8D3C8] bg-white px-3 text-sm text-[#16181D] outline-none focus:border-[#1B6B44]";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 pt-10 pb-14 sm:px-8">
       <div className="mb-8">
         <span
           className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}

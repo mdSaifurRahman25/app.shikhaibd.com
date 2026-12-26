@@ -1284,6 +1284,32 @@ export default function AcademyCmsContentPanel({
       {/* TAB 2: DOCUMENTATION / HELP CENTER                                */}
       {/* ================================================================= */}
       {subTab === "docs" && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                try {
+                  const res = await api.post<{ seeded: number }>(
+                    "/cms/manage/docs/seed-starter",
+                    {}
+                  );
+                  toast.success(res.message || "Starter docs loaded!");
+                  await loadAll();
+                } catch (err) {
+                  toast.error(
+                    err instanceof Error
+                      ? err.message
+                      : "Could not load starter docs."
+                  );
+                }
+              }}
+            >
+              + 3 Starter Docs
+            </Button>
+          </div>
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="border-[#E6E2D8] bg-white p-6">
             <h3 className="mb-4 text-base font-bold text-[#16181D]">
@@ -1482,6 +1508,7 @@ export default function AcademyCmsContentPanel({
               ))
             )}
           </div>
+        </div>
         </div>
       )}
 

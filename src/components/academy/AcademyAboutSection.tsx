@@ -9,11 +9,11 @@ import {
   MapPin,
   Sparkles,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useTenantBrand } from "@/hooks/useTenantBrand";
+import { useTenantTemplate } from "@/templates/TenantTemplateShell";
 
 interface AcademyAboutSectionProps {
   compact?: boolean;
@@ -23,6 +23,8 @@ export default function AcademyAboutSection({
   compact = false,
 }: AcademyAboutSectionProps) {
   const { brand, displayName } = useTenantBrand();
+  const { template } = useTenantTemplate();
+  const s = template.styles;
 
   const highlights = [
     {
@@ -43,16 +45,18 @@ export default function AcademyAboutSection({
   ];
 
   return (
-    <section className={cn(compact ? "py-12" : "py-8")}>
+    <section className={cn(compact ? "py-10" : "py-0")}>
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Badge variant="default" className="mb-2">
+          <span
+            className={`mb-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+          >
             About {displayName}
-          </Badge>
-          <h2 className="font-serif text-2xl font-bold tracking-tight text-[#16181D] sm:text-3xl">
+          </span>
+          <h1 className={`mt-2 text-3xl font-bold tracking-tight sm:text-4xl ${s.headingFont} ${s.textPrimary}`}>
             Who We Are &amp; How We Teach
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
+          </h1>
+          <p className={`mt-2 max-w-2xl text-sm leading-relaxed sm:text-base ${s.textMuted}`}>
             {brand?.bio ||
               brand?.tagline ||
               `${displayName} is committed to delivering structured, practical, and exam-focused online education with dedicated mentorship for learners across Bangladesh.`}
@@ -75,14 +79,14 @@ export default function AcademyAboutSection({
         {highlights.map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.title} className="p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E7F3EC] text-[#166534]">
+            <Card key={item.title} className={`border p-6 ${s.cardBg} ${s.cardBorder}`}>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}>
                 <Icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-4 font-serif text-lg font-bold text-[#16181D]">
+              <h3 className={`mt-4 text-lg font-bold ${s.headingFont} ${s.textPrimary}`}>
                 {item.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
+              <p className={`mt-1.5 text-sm leading-relaxed ${s.textMuted}`}>
                 {item.desc}
               </p>
             </Card>

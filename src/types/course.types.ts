@@ -40,6 +40,7 @@ export interface CourseItem {
   title: string;
   slug: string;
   description: string;
+  targetAudience?: string[];
   category: string;
   level: CourseLevel;
   price: number;

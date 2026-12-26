@@ -57,7 +57,7 @@ function BlogListContent() {
   }, [selectedCategory, search]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+    <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 sm:px-8">
       <div className="max-w-2xl">
         <span
           className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}

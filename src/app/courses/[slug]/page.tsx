@@ -7,6 +7,7 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
   Clock,
   ExternalLink,
   FileText,
@@ -87,7 +88,7 @@ function CourseDetailsContent() {
     : 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 pt-10 pb-14 sm:px-8">
       <div>
         <Link
           href="/courses"
@@ -181,17 +182,57 @@ function CourseDetailsContent() {
                 </p>
               </div>
 
-              {/* Curriculum Section */}
-              <Card className="p-6">
-                <div className="mb-4 flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-indigo-400" />
-                  <h2 className="text-lg font-semibold text-white">
+              {/* Who Is This Course For? */}
+              {(() => {
+                const audienceList =
+                  course.targetAudience && course.targetAudience.length > 0
+                    ? course.targetAudience
+                    : [
+                        `Learners looking for a structured ${course.level} program in ${course.category}.`,
+                        "Students who want clear video explanations, practice notes, and verified certificates.",
+                        "Anyone preparing for upcoming exams, career growth, or practical mastery at their own pace.",
+                      ];
+                return (
+                  <Card
+                    className={`rounded-3xl border p-6 sm:p-7 ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <h2
+                      className={`text-lg font-bold sm:text-xl ${s.headingFont} ${s.textPrimary}`}
+                    >
+                      Who Is This Course For?
+                    </h2>
+                    <ul className="mt-4 space-y-2.5">
+                      {audienceList.map((point, idx) => (
+                        <li
+                          key={idx}
+                          className={`flex items-start gap-2.5 text-sm leading-relaxed ${s.textMuted}`}
+                        >
+                          <CheckCircle2
+                            className={`mt-0.5 h-4 w-4 shrink-0 ${s.accentText}`}
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                );
+              })()}
+
+              {/* Curriculum Section (Crisp Contrast for Both Light & Dark Templates) */}
+              <Card
+                className={`rounded-3xl border p-6 sm:p-7 ${s.cardBg} ${s.cardBorder}`}
+              >
+                <div className="mb-5 flex items-center gap-2.5">
+                  <BookOpen className={`h-5 w-5 ${s.accentText}`} />
+                  <h2
+                    className={`text-lg font-bold sm:text-xl ${s.headingFont} ${s.textPrimary}`}
+                  >
                     Course Curriculum
                   </h2>
                 </div>
 
                 {course.modules.length === 0 ? (
-                  <p className="text-sm text-zinc-400">
+                  <p className={`text-sm ${s.textMuted}`}>
                     Curriculum modules will be unlocked inside the student
                     lesson player after enrollment.
                   </p>
@@ -206,9 +247,15 @@ function CourseDetailsContent() {
                       return (
                         <div
                           key={`${mod.title}-${mIdx}`}
-                          className="rounded-xl border border-white/10 bg-black/50 p-4"
+                          className={`rounded-2xl border p-4 ${
+                            template.isDark
+                              ? "border-white/10 bg-white/[0.03]"
+                              : "border-[#E6E2D8] bg-[#FAF9F5]"
+                          }`}
                         >
-                          <h3 className="text-sm font-semibold text-white">
+                          <h3
+                            className={`text-sm font-bold ${s.textPrimary}`}
+                          >
                             {cleanModTitle}
                           </h3>
                           <ul className="mt-3 space-y-2">
@@ -218,22 +265,29 @@ function CourseDetailsContent() {
                                   <button
                                     type="button"
                                     onClick={() => setPreviewLesson(lesson)}
-                                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-2.5 text-left text-xs text-white transition hover:border-cyan-400/60 hover:bg-cyan-500/[0.12]"
+                                    className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                                      template.isDark
+                                        ? "border-cyan-500/30 bg-cyan-500/10 text-white hover:border-cyan-400/60"
+                                        : "border-[#1B6B44]/25 bg-white text-[#16181D] shadow-xs hover:border-[#1B6B44]/60"
+                                    }`}
                                   >
                                     <span className="flex min-w-0 items-center gap-2">
-                                      <PlayCircle className="h-4 w-4 shrink-0 text-cyan-400" />
-                                      <span className="truncate font-medium">
+                                      <PlayCircle
+                                        className={`h-4 w-4 shrink-0 ${s.accentText}`}
+                                      />
+                                      <span className="truncate font-semibold">
                                         {lesson.title}
                                       </span>
                                     </span>
                                     <span className="flex shrink-0 items-center gap-2">
-                                      <Badge
-                                        variant="cyan"
-                                        className="px-2 py-0.5 text-[10px]"
+                                      <span
+                                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${s.badgeBg} ${s.badgeText}`}
                                       >
                                         Free Preview
-                                      </Badge>
-                                      <span className="flex items-center gap-1 text-zinc-400">
+                                      </span>
+                                      <span
+                                        className={`flex items-center gap-1 ${s.textMuted}`}
+                                      >
                                         <Clock className="h-3 w-3" />
                                         {lesson.durationMinutes}m
                                       </span>
@@ -243,15 +297,19 @@ function CourseDetailsContent() {
                               ) : (
                                 <li
                                   key={`${lesson.title}-${lIdx}`}
-                                  className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.03] px-3 py-2.5 text-xs text-zinc-400"
+                                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                                    template.isDark
+                                      ? "border-white/5 bg-white/[0.02] text-slate-400"
+                                      : "border-[#E6E2D8]/80 bg-white/70 text-[#57534E]"
+                                  }`}
                                 >
                                   <span className="flex min-w-0 items-center gap-2">
-                                    <Lock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-                                    <span className="truncate">
+                                    <Lock className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                                    <span className="truncate font-medium">
                                       {lesson.title}
                                     </span>
                                   </span>
-                                  <span className="flex shrink-0 items-center gap-1 text-zinc-500">
+                                  <span className="flex shrink-0 items-center gap-1 opacity-70">
                                     <Clock className="h-3 w-3" />
                                     {lesson.durationMinutes}m
                                   </span>
