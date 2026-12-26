@@ -16,8 +16,10 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
-import TenantTemplateShell from "@/templates/TenantTemplateShell";
-import { StorefrontSkeleton } from "@/components/ui/Skeleton";
+import TenantTemplateShell, {
+  useTenantTemplate,
+} from "@/templates/TenantTemplateShell";
+import { Skeleton, StorefrontSkeleton } from "@/components/ui/Skeleton";
 import CourseCard from "@/components/courses/CourseCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +32,8 @@ import type { CourseItem, CoursesMeta } from "@/types/course.types";
 function CoursesMarketplaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { template } = useTenantTemplate();
+  const s = template.styles;
 
   const [tenantReady, setTenantReady] = useState(false);
   const [tenantInfo, setTenantInfo] = useState<TenantHostInfo>({
@@ -180,34 +184,45 @@ function CoursesMarketplaceContent() {
 
   const academyTitle = meta.academyName || "Academy";
 
+  const fieldClass = template.isDark
+    ? "h-10 w-full rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-white outline-none focus:border-white/40"
+    : "h-10 w-full rounded-xl border border-[#D8D3C8] bg-white px-3 text-sm text-[#16181D] outline-none focus:border-[#1B6B44]";
+
   return (
-    <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
       <div className="mb-8">
-        <Badge variant="cyan" className="mb-3">
+        <span
+          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+        >
           {academyTitle} Catalog
-        </Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        </span>
+        <h1
+          className={`mt-3 text-3xl font-bold tracking-tight sm:text-4xl ${s.headingFont} ${s.textPrimary}`}
+        >
           Explore {academyTitle} Courses
         </h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <p className={`mt-2 text-sm sm:text-base ${s.textMuted}`}>
           Search, filter by category, level, or price, and enroll with instant
           seat confirmation.
         </p>
       </div>
 
-      {/* Filter & Search Toolbar (Mobile-First) */}
-      <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      {/* Filter & Search Toolbar (100% Mobile-First & Theme-Aware) */}
+      <div className={`mb-8 rounded-2xl border p-4 sm:p-5 ${s.cardBg} ${s.cardBorder}`}>
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative sm:col-span-2">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <Input
+            <Search
+              className={`pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 ${s.textMuted}`}
+            />
+            <input
+              type="search"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
                 setPage(1);
               }}
               placeholder="Search courses by title or topic..."
-              className="pl-10"
+              className={`${fieldClass} pl-10`}
             />
           </div>
 
@@ -218,11 +233,13 @@ function CoursesMarketplaceContent() {
               setCategory(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-white outline-none focus:border-indigo-500"
+            className={fieldClass}
           >
-            <option value="all">All Categories</option>
+            <option value="all" className="text-slate-900">
+              All Categories
+            </option>
             {meta.categories.map((cat) => (
-              <option key={cat} value={cat}>
+              <option key={cat} value={cat} className="text-slate-900">
                 {cat}
               </option>
             ))}
@@ -235,12 +252,20 @@ function CoursesMarketplaceContent() {
               setLevel(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-white outline-none focus:border-indigo-500"
+            className={fieldClass}
           >
-            <option value="">All Levels</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
+            <option value="" className="text-slate-900">
+              All Levels
+            </option>
+            <option value="beginner" className="text-slate-900">
+              Beginner
+            </option>
+            <option value="intermediate" className="text-slate-900">
+              Intermediate
+            </option>
+            <option value="advanced" className="text-slate-900">
+              Advanced
+            </option>
           </select>
 
           <select
@@ -250,16 +275,24 @@ function CoursesMarketplaceContent() {
               setSort(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-white outline-none focus:border-indigo-500"
+            className={fieldClass}
           >
-            <option value="newest">Newest First</option>
-            <option value="popular">Most Popular</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="newest" className="text-slate-900">
+              Newest First
+            </option>
+            <option value="popular" className="text-slate-900">
+              Most Popular
+            </option>
+            <option value="price_asc" className="text-slate-900">
+              Price: Low to High
+            </option>
+            <option value="price_desc" className="text-slate-900">
+              Price: High to Low
+            </option>
           </select>
 
           <div className="flex gap-2">
-            <Input
+            <input
               type="number"
               min={0}
               value={minPrice}
@@ -268,8 +301,9 @@ function CoursesMarketplaceContent() {
                 setPage(1);
               }}
               placeholder="Min ৳"
+              className={fieldClass}
             />
-            <Input
+            <input
               type="number"
               min={0}
               value={maxPrice}
@@ -278,20 +312,23 @@ function CoursesMarketplaceContent() {
                 setPage(1);
               }}
               placeholder="Max ৳"
+              className={fieldClass}
             />
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+        <div
+          className={`mt-3 flex flex-wrap items-center justify-between gap-2 text-xs ${s.textMuted}`}
+        >
           <span>
             Showing{" "}
-            <strong className="text-white">{courses.length}</strong> of{" "}
-            <strong className="text-white">{meta.total}</strong> courses
+            <strong className={s.textPrimary}>{courses.length}</strong> of{" "}
+            <strong className={s.textPrimary}>{meta.total}</strong> courses
           </span>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300"
+            className={`inline-flex items-center gap-1 font-semibold cursor-pointer hover:underline ${s.accentText}`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Filters
@@ -299,14 +336,21 @@ function CoursesMarketplaceContent() {
         </div>
       </div>
 
-      {/* Loading State */}
+      {/* Loading State (Shimmer Skeletons) */}
       {loading && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-80 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
-            />
+              className={`overflow-hidden rounded-2xl border ${s.cardBg} ${s.cardBorder}`}
+            >
+              <Skeleton className="aspect-video w-full rounded-none" />
+              <div className="space-y-3 p-5">
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-8 w-28 rounded-xl" />
+              </div>
+            </div>
           ))}
         </div>
       )}
@@ -314,11 +358,11 @@ function CoursesMarketplaceContent() {
       {/* Error State */}
       {!loading && error && (
         <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-8 text-center">
-          <AlertCircle className="mx-auto h-8 w-8 text-rose-400" />
-          <h2 className="mt-3 text-lg font-semibold text-white">
+          <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+          <h2 className={`mt-3 text-lg font-semibold ${s.textPrimary}`}>
             Could not load courses
           </h2>
-          <p className="mt-1 text-sm text-rose-200">{error}</p>
+          <p className="mt-1 text-sm text-rose-600">{error}</p>
           <Button
             variant="outline"
             size="sm"
@@ -332,12 +376,14 @@ function CoursesMarketplaceContent() {
 
       {/* Empty State */}
       {!loading && !error && courses.length === 0 && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center">
-          <BookOpen className="mx-auto h-10 w-10 text-indigo-400" />
-          <h2 className="mt-3 text-lg font-semibold text-white">
+        <div
+          className={`rounded-2xl border p-12 text-center ${s.cardBg} ${s.cardBorder}`}
+        >
+          <BookOpen className={`mx-auto h-10 w-10 ${s.accentText}`} />
+          <h2 className={`mt-3 text-lg font-semibold ${s.textPrimary}`}>
             No courses found
           </h2>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className={`mt-1 text-sm ${s.textMuted}`}>
             Try adjusting your search query or clearing your active filters.
           </p>
           <Button
@@ -372,9 +418,9 @@ function CoursesMarketplaceContent() {
                 <ChevronLeft className="h-4 w-4" />
                 Previous
               </Button>
-              <span className="text-sm text-zinc-300">
-                Page <strong className="text-white">{meta.page}</strong> of{" "}
-                <strong className="text-white">{meta.totalPages}</strong>
+              <span className={`text-sm ${s.textMuted}`}>
+                Page <strong className={s.textPrimary}>{meta.page}</strong> of{" "}
+                <strong className={s.textPrimary}>{meta.totalPages}</strong>
               </span>
               <Button
                 variant="outline"
@@ -389,7 +435,7 @@ function CoursesMarketplaceContent() {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }
 

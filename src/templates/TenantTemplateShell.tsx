@@ -175,7 +175,7 @@ export default function TenantTemplateShell({
         previewTemplateId: previewId,
       }}
     >
-      <div className={`min-h-screen flex flex-col ${s.pageBg} ${s.textPrimary}`}>
+      <div className={`min-h-screen flex flex-col overflow-x-hidden ${s.pageBg} ${s.textPrimary}`}>
         {/* Persistent Preview Mode Banner with Exit Button */}
         {previewId && (
           <div className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-center text-xs font-bold text-slate-950">
@@ -199,7 +199,7 @@ export default function TenantTemplateShell({
         <header
           className={`sticky top-0 z-40 border-b ${s.navBg} ${s.navBorder}`}
         >
-          <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
             <Link href="/" className="flex items-center gap-2.5">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -287,7 +287,7 @@ export default function TenantTemplateShell({
 
         {/* FOOTER */}
         <footer className={`border-t ${s.footerBg} ${s.footerBorder}`}>
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
             <div className="grid gap-10 md:grid-cols-4">
               <div className="md:col-span-2">
                 <div className="flex items-center gap-2.5">
