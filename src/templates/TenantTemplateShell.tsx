@@ -30,6 +30,49 @@ import {
 } from "./StorefrontClientParts";
 
 const PREVIEW_STORAGE_KEY = "shikhai_preview_template";
+const SHELL_CACHE_PREFIX = "shikhai_shell_cache_v1:";
+
+interface CachedShellData {
+  settings: TenantSiteSetting;
+  academyName: string;
+  academySlug: string;
+  logoUrl: string;
+}
+
+const memoryShellCache = new Map<string, CachedShellData>();
+
+function readCachedShell(): CachedShellData | null {
+  if (typeof window === "undefined") return null;
+  const host = window.location.host;
+  const inMem = memoryShellCache.get(host);
+  if (inMem) return inMem;
+  try {
+    const raw = window.sessionStorage.getItem(`${SHELL_CACHE_PREFIX}${host}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedShellData;
+    if (parsed?.settings) {
+      memoryShellCache.set(host, parsed);
+      return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeCachedShell(data: CachedShellData) {
+  if (typeof window === "undefined") return;
+  const host = window.location.host;
+  memoryShellCache.set(host, data);
+  try {
+    window.sessionStorage.setItem(
+      `${SHELL_CACHE_PREFIX}${host}`,
+      JSON.stringify(data)
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface TenantTemplateContextValue {
   template: TemplateDefinition;
@@ -71,19 +114,37 @@ export default function TenantTemplateShell({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const cached = !initialSettings ? readCachedShell() : null;
+
   const [settings, setSettings] = useState<TenantSiteSetting | null>(
-    initialSettings
+    initialSettings || cached?.settings || null
   );
   const [academyName, setAcademyName] = useState(
-    initialAcademyName || initialSettings?.siteName || ""
+    initialAcademyName ||
+      initialSettings?.siteName ||
+      cached?.academyName ||
+      ""
   );
-  const [academySlug, setAcademySlug] = useState(initialAcademySlug || "");
+  const [academySlug, setAcademySlug] = useState(
+    initialAcademySlug || cached?.academySlug || ""
+  );
   const [logoUrl, setLogoUrl] = useState(
-    initialLogoUrl || initialSettings?.logoUrl || ""
+    initialLogoUrl || initialSettings?.logoUrl || cached?.logoUrl || ""
   );
   const [previewId, setPreviewId] = useState<string | null>(
     initialPreviewTemplateId
   );
+
+  // Immediately persist server-provided initialSettings into cache so client sub-pages render with 0ms flash!
+  useEffect(() => {
+    if (!initialSettings) return;
+    writeCachedShell({
+      settings: initialSettings,
+      academyName: initialAcademyName || initialSettings.siteName || "",
+      academySlug: initialAcademySlug || "",
+      logoUrl: initialLogoUrl || initialSettings.logoUrl || "",
+    });
+  }, [initialSettings, initialAcademyName, initialAcademySlug, initialLogoUrl]);
 
   // Sync ?previewTemplate= query param with sessionStorage so preview persists across all pages!
   useEffect(() => {
@@ -108,18 +169,25 @@ export default function TenantTemplateShell({
           `/cms/public/storefront?host=${encodeURIComponent(window.location.host)}`
         );
         if (active && res.data) {
-          setSettings(res.data.settings);
-          setAcademyName(
+          const resolvedName =
             res.data.settings.siteName ||
-              res.data.academy.academyName ||
-              res.data.academy.name
-          );
-          setAcademySlug(res.data.academy.academySlug || "");
-          setLogoUrl(
+            res.data.academy.academyName ||
+            res.data.academy.name;
+          const resolvedSlug = res.data.academy.academySlug || "";
+          const resolvedLogo =
             res.data.settings.logoUrl ||
-              res.data.academy.academyBrand?.logoUrl ||
-              ""
-          );
+            res.data.academy.academyBrand?.logoUrl ||
+            "";
+          setSettings(res.data.settings);
+          setAcademyName(resolvedName);
+          setAcademySlug(resolvedSlug);
+          setLogoUrl(resolvedLogo);
+          writeCachedShell({
+            settings: res.data.settings,
+            academyName: resolvedName,
+            academySlug: resolvedSlug,
+            logoUrl: resolvedLogo,
+          });
         }
       } catch {
         // Silently keep default theme if not on a tenant host
@@ -259,6 +327,8 @@ export default function TenantTemplateShell({
             <div className="hidden items-center gap-2.5 md:flex">
               <Link
                 href="/login"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                   isDarkHeader
                     ? "text-white/90 hover:bg-white/10"
@@ -269,6 +339,8 @@ export default function TenantTemplateShell({
               </Link>
               <Link
                 href="/register"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all cursor-pointer ${s.primaryBtn}`}
               >
                 Sign Up

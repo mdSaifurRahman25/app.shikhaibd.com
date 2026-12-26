@@ -19,6 +19,11 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import TenantTemplateShell, {
+  useTenantTemplate,
+} from "@/templates/TenantTemplateShell";
+import { Skeleton, StorefrontSkeleton } from "@/components/ui/Skeleton";
+import { resolveCourseCover } from "@/lib/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
@@ -31,6 +36,8 @@ import type { CourseDetails, CourseLessonPreview } from "@/types/course.types";
 function CourseDetailsContent() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
+  const { template } = useTenantTemplate();
+  const s = template.styles;
 
   const [course, setCourse] = useState<CourseDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,14 +87,11 @@ function CourseDetailsContent() {
     : 0;
 
   return (
-    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
-      <SoftBackdrop />
-      <Navbar />
-
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+      <div>
         <Link
           href="/courses"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
+          className={`mb-6 inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Courses
@@ -95,19 +99,28 @@ function CourseDetailsContent() {
 
         {loading && (
           <div className="grid gap-8 lg:grid-cols-3">
-            <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03] lg:col-span-2" />
-            <div className="h-80 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />
+            <div className="space-y-4 lg:col-span-2">
+              <Skeleton className="h-8 w-3/4" />
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-40 w-full rounded-2xl" />
+            </div>
+            <Skeleton className="h-80 w-full rounded-2xl" />
           </div>
         )}
 
         {!loading && error && (
           <Card className="border-rose-500/30 bg-rose-500/10 p-8 text-center">
-            <AlertCircle className="mx-auto h-8 w-8 text-rose-400" />
-            <h1 className="mt-3 text-xl font-semibold">Course not available</h1>
-            <p className="mt-1 text-sm text-rose-200">{error}</p>
+            <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+            <h1 className={`mt-3 text-xl font-semibold ${s.textPrimary}`}>
+              Course not available
+            </h1>
+            <p className="mt-1 text-sm text-rose-600">{error}</p>
             <Link
               href="/courses"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4")}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-4"
+              )}
             >
               Browse All Courses
             </Link>
@@ -116,33 +129,34 @@ function CourseDetailsContent() {
 
         {!loading && !error && course && (
           <div className="grid gap-8 lg:grid-cols-3">
-            {/* Left: Overview & Curriculum */}
+            {/* Left: Overview & Curriculum (Immediately visible above the fold!) */}
             <div className="space-y-6 lg:col-span-2">
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={course.thumbnail}
-                  alt={course.title}
-                  className="aspect-video w-full object-cover"
-                />
-              </div>
-
-              <div>
+              <div
+                className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
+              >
                 <div className="mb-3 flex flex-wrap gap-2">
-                  <Badge variant="default">{course.category}</Badge>
-                  <Badge variant="cyan" className="capitalize">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                  >
+                    {course.category}
+                  </span>
+                  <span
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize ${s.cardBorder} ${s.textMuted}`}
+                  >
                     {course.level}
-                  </Badge>
+                  </span>
                 </div>
 
-                <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                <h1
+                  className={`text-2xl font-bold leading-snug sm:text-3xl lg:text-4xl ${s.headingFont} ${s.textPrimary}`}
+                >
                   {course.title}
                 </h1>
 
                 {instructor && (
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <p className={`mt-3 text-sm ${s.textMuted}`}>
                     Instructor:{" "}
-                    <span className="font-medium text-white">
+                    <span className={`font-semibold ${s.textPrimary}`}>
                       {instructor.name}
                     </span>
                     {instructor.academySlug && (
@@ -150,8 +164,8 @@ function CourseDetailsContent() {
                         {" "}
                         &bull;{" "}
                         <Link
-                          href={`/academy/${instructor.academySlug}`}
-                          className="text-cyan-400 hover:underline"
+                          href="/"
+                          className={`font-semibold ${s.accentText} hover:underline`}
                         >
                           {instructor.academyName || instructor.academySlug}
                         </Link>
@@ -160,7 +174,9 @@ function CourseDetailsContent() {
                   </p>
                 )}
 
-                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-300">
+                <p
+                  className={`mt-5 whitespace-pre-line text-sm leading-7 sm:text-base ${s.textMuted}`}
+                >
                   {course.description}
                 </p>
               </div>
@@ -251,12 +267,23 @@ function CourseDetailsContent() {
               </Card>
             </div>
 
-            {/* Right: Sticky Enrollment Card */}
+            {/* Right: Compact Cover + Sticky Enrollment Card (Udemy/Coursera Style) */}
             <div>
-              <Card className="sticky top-24 p-6">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-3xl font-bold text-white">
-                    {course.price === 0
+              <Card
+                className={`sticky top-24 overflow-hidden border ${s.cardBg} ${s.cardBorder}`}
+              >
+                <div className="aspect-video w-full overflow-hidden bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={resolveCourseCover(course)}
+                    alt={course.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-6">
+                  <div className="flex items-baseline justify-between">
+                    <span className={`text-3xl font-bold ${s.textPrimary}`}>
+                      {course.price === 0
                       ? "Free"
                       : `৳${course.price.toLocaleString("en-BD")}`}
                   </span>
@@ -321,13 +348,12 @@ function CourseDetailsContent() {
                     Video lessons, reading notes, PDFs &amp; Q&amp;A comments
                   </p>
                 </div>
+                </div>
               </Card>
             </div>
           </div>
         )}
-      </main>
-
-      <Footer />
+      </div>
 
       {/* Public Free Preview Modal (No Login Required!) */}
       {previewLesson && (() => {
@@ -459,14 +485,14 @@ function CourseDetailsContent() {
 
 export default function CourseDetailsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
-          Loading course details...
-        </div>
-      }
-    >
-      <CourseDetailsContent />
+    <Suspense fallback={<StorefrontSkeleton />}>
+      <TenantTemplateShell>
+        <CourseDetailsContent />
+      </TenantTemplateShell>
     </Suspense>
   );
 }
+
+void Navbar;
+void Footer;
+void SoftBackdrop;

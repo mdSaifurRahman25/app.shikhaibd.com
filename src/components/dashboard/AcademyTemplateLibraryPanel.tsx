@@ -817,6 +817,16 @@ export default function AcademyTemplateLibraryPanel({
                                 />
                               </label>
                             </div>
+                            {block.imageUrl && (
+                              <div className="mt-2 max-w-xs overflow-hidden rounded-xl border border-[#D8D3C8]">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={block.imageUrl}
+                                  alt={block.title || "Section preview"}
+                                  className="aspect-video w-full object-cover"
+                                />
+                              </div>
+                            )}
                           </div>
                         )}
 

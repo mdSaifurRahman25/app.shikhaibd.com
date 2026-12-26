@@ -55,6 +55,8 @@ export function StorefrontMobileNav({
             <div className="mt-2 flex items-center gap-2 border-t border-current/10 pt-3">
               <Link
                 href="/login"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
                 className="flex-1 rounded-lg border border-current/20 px-3 py-2 text-center text-sm font-semibold"
               >
@@ -62,6 +64,8 @@ export function StorefrontMobileNav({
               </Link>
               <Link
                 href="/register"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
                 className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-semibold ${primaryBtnClass}`}
               >

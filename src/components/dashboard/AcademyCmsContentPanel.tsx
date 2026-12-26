@@ -703,19 +703,44 @@ export default function AcademyCmsContentPanel({
                   </div>
                 </div>
 
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setBlogForm({
-                      ...EMPTY_BLOG_FORM,
-                      category: blogCategories[0] || "Guides & Tutorials",
-                    });
-                    setEditingBlog(true);
-                  }}
-                  className="bg-[#1B6B44] text-white hover:bg-[#145334]"
-                >
-                  <Plus className="h-4 w-4" /> Write New SEO Article
-                </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const res = await api.post<{ seeded: number }>(
+                          "/cms/manage/blogs/seed-starter",
+                          {}
+                        );
+                        toast.success(
+                          res.message || "Starter articles loaded!"
+                        );
+                        await loadAll();
+                      } catch (err) {
+                        toast.error(
+                          err instanceof Error
+                            ? err.message
+                            : "Could not load starter articles."
+                        );
+                      }
+                    }}
+                  >
+                    + 5 Starter Articles
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setBlogForm({
+                        ...EMPTY_BLOG_FORM,
+                        category: blogCategories[0] || "Guides & Tutorials",
+                      });
+                      setEditingBlog(true);
+                    }}
+                    className="bg-[#1B6B44] text-white hover:bg-[#145334]"
+                  >
+                    <Plus className="h-4 w-4" /> Write New SEO Article
+                  </Button>
               </div>
 
               {blogs.length === 0 ? (
@@ -975,6 +1000,26 @@ export default function AcademyCmsContentPanel({
                         />
                       </div>
                     </div>
+
+                    {blogForm.featuredImageUrl && (
+                      <div className="relative max-w-md overflow-hidden rounded-2xl border border-[#D8D3C8] bg-[#FAF9F5]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={blogForm.featuredImageUrl}
+                          alt={blogForm.featuredImageAlt || "Featured preview"}
+                          className="aspect-video w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBlogForm({ ...blogForm, featuredImageUrl: "" })
+                          }
+                          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black cursor-pointer"
+                        >
+                          <X className="h-3 w-3" /> Remove
+                        </button>
+                      </div>
+                    )}
 
                     {/* Rich Sections */}
                     <div className="space-y-3 border-t border-[#E6E2D8] pt-4">
