@@ -13,76 +13,94 @@ import { cn } from "@/lib/utils";
 
 const PLANS = [
   {
-    id: "essential",
-    name: "Essential",
-    subtitle: "For small institutions & solo teachers",
-    monthly: 1590,
-    yearlyMonthly: 1363,
-    yearlyNote: "2 months free (৳19,080 / 14 mo)",
-    limits: "150 students • 5 staff",
+    id: "free",
+    name: "Free Forever",
+    badge: "Start Free",
+    subtitle: "Launch risk-free with zero upfront cost",
+    monthly: 0,
+    yearlyMonthly: 0,
+    introNote: "Free forever • No card required",
+    yearlyNote: "Free forever • No card required",
+    limits: "1 course • 30 students • 30 AI msgs/mo",
+    ctaLabel: "Start Free Academy",
+    href: "/register?role=instructor&plan=free",
     features: [
-      "Instant subdomain (<name>.shikhaibd.com)",
-      "Admission, student records & batch management",
-      "Digital attendance & SMS alerts",
-      "Counter fees & digital receipts",
-      "Student & guardian portal included",
+      "Instant subdomain (xyz.shikhaibd.com)",
+      "1 default storefront template",
+      "YouTube / Vimeo video embed",
+      "Automated bKash, Nagad & card payments",
+      "Student portal + 30 AI Study Tutor msgs/mo",
+      "“Powered by ShikhaiBD” footer badge",
     ],
   },
   {
-    id: "complete",
-    name: "Complete",
-    badge: "Most Popular",
-    highlight: true,
-    subtitle: "Complete school, madrasa & coaching suite",
-    monthly: 3890,
-    yearlyMonthly: 2918,
-    yearlyNote: "4 months free (৳46,680 / 16 mo)",
-    limits: "350 students • 15 staff",
+    id: "starter",
+    name: "Starter",
+    badge: "৳790/mo first 3 mos!",
+    subtitle: "For solo online teachers & growing batches",
+    monthly: 1990,
+    yearlyMonthly: 1658,
+    introNote: "৳790/mo for first 3 months (60% OFF), then ৳1,990/mo",
+    yearlyNote: "2 months free (৳19,900 / year)",
+    limits: "5 courses • 250 students • 300 AI msgs/mo",
+    ctaLabel: "Start Starter Plan",
+    href: "/checkout/plan/starter",
     features: [
-      "Everything in Essential",
-      "Own branded SEO website + Blog",
-      "Automated SSLCommerz & EPS fee collection",
-      "Staff salary, routine, ID cards & certificates",
-      "Dedicated academy moderator & support staff",
+      "Own .com custom domain & 100% white-label",
+      "Anti-piracy direct video hosting (20 GB + 100 GB/mo)",
+      "Dynamic ghost watermark (phone + email)",
+      "All 5 SEO storefront templates",
+      "SEO Blog, Docs & Contact Lead CRM",
+      "0% sales commission on your own gateway",
     ],
   },
   {
     id: "growth",
     name: "Growth",
-    subtitle: "For online classes, courses & exams",
-    monthly: 7990,
-    yearlyMonthly: 6392,
-    yearlyNote: "3 months free (৳95,880 / 15 mo)",
-    limits: "Scalable students • Full LMS + EMS",
+    badge: "Most Popular",
+    highlight: true,
+    subtitle: "For coaching centers & scaling academies",
+    monthly: 3990,
+    yearlyMonthly: 3325,
+    introNote: "৳1,290/mo for first 3 months (68% OFF), then ৳3,990/mo",
+    yearlyNote: "2 months free (৳39,900 / year)",
+    limits: "25 courses • 800 students • 3 staff",
+    ctaLabel: "Start Growth Plan",
+    href: "/checkout/plan/growth",
     features: [
-      "Everything in Complete",
-      "Video lessons, notes, PDFs & Q&A comments",
-      "Live classes & online exams with question bank",
-      "Atomic seat limit & double-enrollment guard",
-      "Real-time instructor analytics dashboard",
+      "Everything in Starter + Visual Homepage Builder",
+      "Expanded anti-piracy video (60 GB + 400 GB/mo)",
+      "1,500 AI Study Tutor msgs/mo (text + photo)",
+      "Custom SMTP branded academy emails",
+      "3 team & staff accounts with role permissions",
+      "Course announcements & verified PDF certificates",
     ],
   },
   {
     id: "scale",
     name: "Scale",
-    badge: "Best for Earning",
-    subtitle: "Grow income with white-label domain & app",
-    monthly: 11990,
-    yearlyMonthly: 8993,
-    yearlyNote: "4 months free on annual billing",
-    limits: "Unlimited scale • White-Label",
+    badge: "Institution",
+    subtitle: "For large coaching centers, schools & madrasas",
+    monthly: 6990,
+    yearlyMonthly: 5825,
+    introNote: "৳2,490/mo for first 3 months (64% OFF), then ৳6,990/mo",
+    yearlyNote: "2 months free (৳69,900 / year)",
+    limits: "Unlimited courses • 2,500 students • 10 staff",
+    ctaLabel: "Start Scale Plan",
+    href: "/checkout/plan/scale",
     features: [
-      "Everything in Growth",
-      "White-label custom domain (yourname.com)",
-      "Android & iOS Expo companion mobile app",
-      "Coupon campaigns & affiliate growth tools",
-      "Priority onboarding & dedicated support",
+      "Everything in Growth + Unlimited courses",
+      "High-volume anti-piracy video (200 GB + 1.5 TB/mo)",
+      "5,000 AI Study Tutor msgs/mo",
+      "10 teachers, moderators & support staff",
+      "Priority support & dedicated onboarding",
+      "Optional Enterprise quotas & Multi-DRM add-on",
     ],
   },
 ];
 
 export default function PricingPage() {
-  const [billing, setBilling] = useState<"yearly" | "monthly">("yearly");
+  const [billing, setBilling] = useState<"yearly" | "monthly">("monthly");
 
   return (
     <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
@@ -93,44 +111,42 @@ export default function PricingPage() {
         <div className="mx-auto max-w-2xl text-center">
           <Badge variant="cyan" className="mb-3">
             <Sparkles className="h-3.5 w-3.5" />
-            BDT SaaS Subscription Plans
+            Start Free Forever • 3-Month Launch Offer
           </Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Simple, Transparent Pricing in BDT
           </h1>
           <p className="mt-3 text-sm text-zinc-400 sm:text-base">
-            Every plan includes our{" "}
-            <strong className="text-emerald-400">
-              2-Month Money-Back Guarantee
-            </strong>{" "}
-            and instant activation via SSLCommerz or EPS.
+            Start on <strong className="text-emerald-700">Free Forever</strong>{" "}
+            and upgrade in 1 click as your students grow. Instant activation via
+            SSLCommerz or EPS with 0% sales commission on your own gateway.
           </p>
 
           {/* Billing Toggle */}
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] p-1">
-            <button
-              type="button"
-              onClick={() => setBilling("yearly")}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-xs font-semibold transition",
-                billing === "yearly"
-                  ? "bg-indigo-600 text-white"
-                  : "text-zinc-400 hover:text-white"
-              )}
-            >
-              Yearly (Up to 4 Months Free)
-            </button>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#DDD8CE] bg-white p-1 shadow-xs">
             <button
               type="button"
               onClick={() => setBilling("monthly")}
               className={cn(
-                "rounded-full px-4 py-1.5 text-xs font-semibold transition",
+                "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition",
                 billing === "monthly"
-                  ? "bg-indigo-600 text-white"
-                  : "text-zinc-400 hover:text-white"
+                  ? "btn-solid bg-[#1B6B44] text-white"
+                  : "text-[#57534E] hover:text-[#16181D]"
               )}
             >
-              Monthly
+              Monthly (3-Mo Intro Offer)
+            </button>
+            <button
+              type="button"
+              onClick={() => setBilling("yearly")}
+              className={cn(
+                "cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition",
+                billing === "yearly"
+                  ? "btn-solid bg-[#1B6B44] text-white"
+                  : "text-[#57534E] hover:text-[#16181D]"
+              )}
+            >
+              Yearly (2 Months Free)
             </button>
           </div>
         </div>
@@ -145,12 +161,12 @@ export default function PricingPage() {
                 className={cn(
                   "flex flex-col justify-between p-6",
                   plan.highlight &&
-                    "border-indigo-500/60 bg-indigo-500/[0.06] shadow-xl shadow-indigo-500/15"
+                    "border-[#1B6B44] ring-1 ring-[#1B6B44]/20 shadow-lg"
                 )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-white">{plan.name}</h2>
+                    <h2 className="text-lg font-bold">{plan.name}</h2>
                     {plan.badge && (
                       <Badge variant={plan.highlight ? "default" : "cyan"}>
                         {plan.badge}
@@ -160,33 +176,31 @@ export default function PricingPage() {
                   <p className="mt-1 text-xs text-zinc-400">{plan.subtitle}</p>
 
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-3xl font-bold text-white">
+                    <span className="text-3xl font-bold">
                       ৳{activePrice.toLocaleString("en-BD")}
                     </span>
                     <span className="text-xs text-zinc-400">/month</span>
                   </div>
-                  <p className="mt-1 text-xs text-cyan-300">
-                    {billing === "yearly"
-                      ? plan.yearlyNote
-                      : "Billed monthly • No long-term lock-in"}
+                  <p className="mt-1 text-xs font-medium text-[#166534]">
+                    {billing === "yearly" ? plan.yearlyNote : plan.introNote}
                   </p>
-                  <p className="mt-3 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-zinc-200">
+                  <p className="mt-3 rounded-lg border border-[#E8E4DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#292524]">
                     {plan.limits}
                   </p>
 
                   <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1B6B44]" />
                         <span>{feat}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-6 space-y-2 border-t border-white/10 pt-4">
+                <div className="mt-6 space-y-2 border-t border-[#E8E4DC] pt-4">
                   <Link
-                    href={`/checkout/plan/${plan.id}`}
+                    href={plan.href}
                     className={cn(
                       buttonVariants({
                         variant: plan.highlight ? "animated" : "outline",
@@ -194,16 +208,31 @@ export default function PricingPage() {
                       "w-full"
                     )}
                   >
-                    Start {plan.name}
+                    {plan.ctaLabel}
                   </Link>
                   <p className="flex items-center justify-center gap-1 text-[11px] text-zinc-500">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                    2-Month Money-Back Guarantee
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#1B6B44]" />
+                    Self-Serve Setup ৳0 • Cancel Anytime
                   </p>
                 </div>
               </Card>
             );
           })}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-[#E8E4DC] bg-white px-5 py-3.5 text-center text-xs text-[#44403C]">
+          <span>
+            <strong>Self-Serve Setup (with Video Guides):</strong> ৳0
+          </span>
+          <span>•</span>
+          <span>
+            <strong>VIP Done-For-You Setup:</strong> ৳7,990 (one-time)
+          </span>
+          <span>•</span>
+          <span>
+            Your own <code>.com</code> domain (~৳1,200/yr) is your permanent
+            personal digital asset.
+          </span>
         </div>
       </main>
 

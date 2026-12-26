@@ -32,44 +32,54 @@ const PLAN_DETAILS: Record<
   string,
   { name: string; price: number; subtitle: string; features: string[] }
 > = {
-  essential: {
-    name: "Essential",
-    price: 1590,
-    subtitle: "For small institutions & solo teachers",
+  starter: {
+    name: "Starter",
+    price: 1990,
+    subtitle: "For solo online teachers & growing batches",
     features: [
-      "Instant subdomain (<name>.shikhaibd.com)",
-      "Up to 150 students & 5 staff accounts",
-      "Digital attendance, counter fees & receipts",
+      "Own .com custom domain & 100% white-label",
+      "Anti-piracy direct video hosting (20 GB + 100 GB/mo)",
+      "Up to 5 courses, 250 active students & 300 AI Tutor msgs/mo",
+    ],
+  },
+  essential: {
+    name: "Starter",
+    price: 1990,
+    subtitle: "For solo online teachers & growing batches",
+    features: [
+      "Own .com custom domain & 100% white-label",
+      "Anti-piracy direct video hosting (20 GB + 100 GB/mo)",
+      "Up to 5 courses, 250 active students & 300 AI Tutor msgs/mo",
     ],
   },
   complete: {
-    name: "Complete",
-    price: 3890,
-    subtitle: "Complete school, madrasa & coaching suite",
+    name: "Growth",
+    price: 3990,
+    subtitle: "For coaching centers & scaling academies",
     features: [
-      "Own branded SEO website + Bangla/English Blog",
-      "Automated SSLCommerz & EPS fee collection",
-      "Up to 350 students & 15 staff accounts",
+      "Own .com domain + Visual Homepage Builder + 5 SEO Templates",
+      "Anti-piracy video hosting (60 GB + 400 GB/mo) & 1,500 AI msgs/mo",
+      "Up to 25 courses, 800 active students & 3 team staff",
     ],
   },
   growth: {
     name: "Growth",
-    price: 7990,
-    subtitle: "For online classes, courses & exams",
+    price: 3990,
+    subtitle: "For coaching centers & scaling academies",
     features: [
-      "Video lessons, notes, PDFs & Q&A comments",
-      "Atomic seat limits & double-enrollment guard",
-      "Real-time instructor revenue analytics",
+      "Own .com domain + Visual Homepage Builder + 5 SEO Templates",
+      "Anti-piracy video hosting (60 GB + 400 GB/mo) & 1,500 AI msgs/mo",
+      "Up to 25 courses, 800 active students & 3 team staff",
     ],
   },
   scale: {
     name: "Scale",
-    price: 11990,
-    subtitle: "White-label custom domain & mobile app",
+    price: 6990,
+    subtitle: "For large coaching centers, schools & madrasas",
     features: [
-      "White-label custom domain (yourname.com)",
-      "Android & iOS Expo companion mobile app",
-      "Priority onboarding & dedicated support",
+      "Unlimited courses & up to 2,500 active students",
+      "High-volume anti-piracy video (200 GB + 1.5 TB/mo) & 5,000 AI msgs/mo",
+      "10 team staff accounts, priority support & dedicated onboarding",
     ],
   },
 };
