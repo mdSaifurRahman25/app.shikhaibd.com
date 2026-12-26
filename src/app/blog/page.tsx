@@ -9,6 +9,7 @@ import TenantTemplateShell, {
   useTenantTemplate,
 } from "@/templates/TenantTemplateShell";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MotionReveal } from "@/components/ui/MotionReveal";
 
 function BlogListContent() {
   const { template, siteName } = useTenantTemplate();
@@ -139,48 +140,53 @@ function BlogListContent() {
         </div>
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <article
+          {posts.map((post, idx) => (
+            <MotionReveal
               key={post._id}
-              className={`flex flex-col overflow-hidden rounded-2xl border transition-all hover:-translate-y-0.5 hover:shadow-lg ${s.cardBg} ${s.cardBorder}`}
+              delay={(idx % 3) * 80}
+              className="h-full"
             >
-              {post.featuredImage?.url && (
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="aspect-video w-full overflow-hidden bg-slate-800/20"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={post.featuredImage.url}
-                    alt={post.featuredImage.alt || post.title}
-                    className="h-full w-full object-cover"
-                  />
-                </Link>
-              )}
-              <div className="flex flex-1 flex-col p-5">
-                <div
-                  className={`mb-2 flex items-center gap-2 text-xs ${s.textMuted}`}
-                >
-                  <span className="font-semibold">{post.category}</span>
-                  <span>•</span>
-                  <span>{post.readingTimeMinutes || 5} min read</span>
-                </div>
-                <h2 className="line-clamp-2 text-lg font-bold">
-                  <Link href={`/blog/${post.slug}`} className="hover:underline">
-                    {post.title}
+              <article
+                className={`group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-500 hover:-translate-y-1 hover:shadow-lg ${s.cardBg} ${s.cardBorder}`}
+              >
+                {post.featuredImage?.url && (
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="aspect-video w-full overflow-hidden bg-slate-800/20"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={post.featuredImage.url}
+                      alt={post.featuredImage.alt || post.title}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
                   </Link>
-                </h2>
-                <p className={`mt-2 line-clamp-3 flex-1 text-sm ${s.textMuted}`}>
-                  {post.excerpt}
-                </p>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className={`mt-4 inline-flex items-center gap-1.5 text-xs font-semibold ${s.accentText}`}
-                >
-                  Read Article <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </article>
+                )}
+                <div className="flex flex-1 flex-col p-5">
+                  <div
+                    className={`mb-2 flex items-center gap-2 text-xs ${s.textMuted}`}
+                  >
+                    <span className="font-semibold">{post.category}</span>
+                    <span>•</span>
+                    <span>{post.readingTimeMinutes || 5} min read</span>
+                  </div>
+                  <h2 className="line-clamp-2 text-lg font-bold">
+                    <Link href={`/blog/${post.slug}`} className="hover:underline">
+                      {post.title}
+                    </Link>
+                  </h2>
+                  <p className={`mt-2 line-clamp-3 flex-1 text-sm ${s.textMuted}`}>
+                    {post.excerpt}
+                  </p>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className={`mt-4 inline-flex items-center gap-1.5 text-xs font-semibold ${s.accentText}`}
+                  >
+                    Read Article <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </article>
+            </MotionReveal>
           ))}
         </div>
       )}

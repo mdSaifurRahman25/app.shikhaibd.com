@@ -9,6 +9,7 @@ import TenantTemplateShell, {
   useTenantTemplate,
 } from "@/templates/TenantTemplateShell";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { MotionReveal } from "@/components/ui/MotionReveal";
 
 function DocsListContent() {
   const { template, siteName } = useTenantTemplate();
@@ -99,26 +100,31 @@ function DocsListContent() {
                 {category}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                {items.map((doc) => (
-                  <Link
+                {items.map((doc, idx) => (
+                  <MotionReveal
                     key={doc._id}
-                    href={`/docs/${doc.slug}`}
-                    className={`group flex flex-col justify-between rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
+                    delay={(idx % 2) * 75}
+                    className="h-full"
                   >
-                    <div>
-                      <h3 className="text-base font-bold group-hover:underline">
-                        {doc.title}
-                      </h3>
-                      <p className={`mt-1.5 text-sm ${s.textMuted}`}>
-                        {doc.summary}
-                      </p>
-                    </div>
-                    <span
-                      className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${s.accentText}`}
+                    <Link
+                      href={`/docs/${doc.slug}`}
+                      className={`group flex h-full flex-col justify-between rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
                     >
-                      Read Guide <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
+                      <div>
+                        <h3 className="text-base font-bold group-hover:underline">
+                          {doc.title}
+                        </h3>
+                        <p className={`mt-1.5 text-sm ${s.textMuted}`}>
+                          {doc.summary}
+                        </p>
+                      </div>
+                      <span
+                        className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${s.accentText}`}
+                      >
+                        Read Guide <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+                  </MotionReveal>
                 ))}
               </div>
             </section>

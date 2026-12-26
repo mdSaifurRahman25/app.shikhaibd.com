@@ -24,6 +24,7 @@ import TenantTemplateShell, {
   useTenantTemplate,
 } from "@/templates/TenantTemplateShell";
 import { Skeleton, StorefrontSkeleton } from "@/components/ui/Skeleton";
+import { MotionReveal } from "@/components/ui/MotionReveal";
 import CourseCard from "@/components/courses/CourseCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -406,8 +407,14 @@ function CoursesMarketplaceContent() {
       {!loading && !error && courses.length > 0 && (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => (
-              <CourseCard key={course._id} course={course} />
+            {courses.map((course, idx) => (
+              <MotionReveal
+                key={course._id}
+                delay={(idx % 3) * 80}
+                className="h-full"
+              >
+                <CourseCard course={course} />
+              </MotionReveal>
             ))}
           </div>
 

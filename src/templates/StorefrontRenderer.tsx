@@ -5,7 +5,6 @@ import {
   Bell,
   BookOpen,
   Calendar,
-  ChevronDown,
   Clock,
   MessageCircle,
   ShieldCheck,
@@ -20,6 +19,10 @@ import type {
   TenantTemplateId,
 } from "@/types/cms.types";
 import { resolveCourseCover } from "@/lib/course-cover";
+import {
+  MotionReveal,
+  SmoothFaqAccordion,
+} from "@/components/ui/MotionReveal";
 import { getTemplateById } from "./registry";
 import { getTemplateBlueprint } from "./blueprints";
 import TenantTemplateShell from "./TenantTemplateShell";
@@ -156,48 +159,56 @@ export default function StorefrontRenderer({
                 className={`${containerClass} grid items-center gap-10 lg:grid-cols-12`}
               >
                 <div className="lg:col-span-7">
-                  <div
-                    className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{badge}</span>
-                  </div>
-                  <h1
-                    className={`text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.12] ${
-                      s.headingFont
-                    } ${
-                      tpl.id === "classic-institution"
-                        ? "text-white"
-                        : s.textPrimary
-                    }`}
-                  >
-                    {headline}
-                  </h1>
-                  <p
-                    className={`mt-4 max-w-xl text-base leading-relaxed sm:text-lg ${
-                      tpl.id === "classic-institution"
-                        ? "text-slate-200"
-                        : s.textMuted
-                    }`}
-                  >
-                    {subheadline}
-                  </p>
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={primaryHref}
-                      className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all ${s.primaryBtn}`}
+                  <MotionReveal immediate delay={0}>
+                    <div
+                      className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
                     >
-                      {primaryLabel} <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href={secondaryHref}
-                      className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all ${s.secondaryBtn}`}
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{badge}</span>
+                    </div>
+                  </MotionReveal>
+                  <MotionReveal immediate delay={70}>
+                    <h1
+                      className={`text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.12] ${
+                        s.headingFont
+                      } ${
+                        tpl.id === "classic-institution"
+                          ? "text-white"
+                          : s.textPrimary
+                      }`}
                     >
-                      {secondaryLabel}
-                    </Link>
-                  </div>
+                      {headline}
+                    </h1>
+                  </MotionReveal>
+                  <MotionReveal immediate delay={140}>
+                    <p
+                      className={`mt-4 max-w-xl text-base leading-relaxed sm:text-lg ${
+                        tpl.id === "classic-institution"
+                          ? "text-slate-200"
+                          : s.textMuted
+                      }`}
+                    >
+                      {subheadline}
+                    </p>
+                  </MotionReveal>
+                  <MotionReveal immediate delay={200}>
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <Link
+                        href={primaryHref}
+                        className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${s.primaryBtn}`}
+                      >
+                        {primaryLabel} <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href={secondaryHref}
+                        className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${s.secondaryBtn}`}
+                      >
+                        {secondaryLabel}
+                      </Link>
+                    </div>
+                  </MotionReveal>
                 </div>
-                <div className="lg:col-span-5">
+                <MotionReveal immediate delay={160} className="lg:col-span-5">
                   <div
                     className={`overflow-hidden rounded-3xl border shadow-2xl ${s.cardBg} ${s.cardBorder}`}
                   >
@@ -212,7 +223,7 @@ export default function StorefrontRenderer({
                       className="aspect-video w-full object-cover"
                     />
                   </div>
-                </div>
+                </MotionReveal>
               </div>
             </section>
           );
@@ -226,52 +237,62 @@ export default function StorefrontRenderer({
           >
             <div className={`${containerClass} text-center`}>
               <div className="mx-auto max-w-3xl">
-                <div
-                  className={`mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>{badge}</span>
-                </div>
-                <h1
-                  className={`text-3xl font-bold tracking-tight sm:text-5xl lg:leading-[1.12] ${
-                    s.headingFont
-                  } ${
-                    tpl.id === "classic-institution"
-                      ? "text-white"
-                      : s.textPrimary
-                  }`}
-                >
-                  {headline}
-                </h1>
-                <p
-                  className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
-                    tpl.id === "classic-institution"
-                      ? "text-slate-200"
-                      : s.textMuted
-                  }`}
-                >
-                  {subheadline}
-                </p>
-                {block.variant === "countdown" && (
-                  <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-2.5 text-xs font-bold text-amber-600 dark:text-amber-300">
-                    <Calendar className="h-4 w-4" />
-                    <span>Next Admission Batch Enrolling Now — Instant Seat Confirmation</span>
+                <MotionReveal immediate delay={0}>
+                  <div
+                    className={`mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{badge}</span>
                   </div>
+                </MotionReveal>
+                <MotionReveal immediate delay={70}>
+                  <h1
+                    className={`text-3xl font-bold tracking-tight sm:text-5xl lg:leading-[1.12] ${
+                      s.headingFont
+                    } ${
+                      tpl.id === "classic-institution"
+                        ? "text-white"
+                        : s.textPrimary
+                    }`}
+                  >
+                    {headline}
+                  </h1>
+                </MotionReveal>
+                <MotionReveal immediate delay={140}>
+                  <p
+                    className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
+                      tpl.id === "classic-institution"
+                        ? "text-slate-200"
+                        : s.textMuted
+                    }`}
+                  >
+                    {subheadline}
+                  </p>
+                </MotionReveal>
+                {block.variant === "countdown" && (
+                  <MotionReveal immediate delay={180}>
+                    <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-2.5 text-xs font-bold text-amber-600 dark:text-amber-300">
+                      <Calendar className="h-4 w-4" />
+                      <span>Next Admission Batch Enrolling Now — Instant Seat Confirmation</span>
+                    </div>
+                  </MotionReveal>
                 )}
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <Link
-                    href={primaryHref}
-                    className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all sm:w-auto ${s.primaryBtn}`}
-                  >
-                    {primaryLabel} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={secondaryHref}
-                    className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all sm:w-auto ${s.secondaryBtn}`}
-                  >
-                    {secondaryLabel}
-                  </Link>
-                </div>
+                <MotionReveal immediate delay={220}>
+                  <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <Link
+                      href={primaryHref}
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 sm:w-auto ${s.primaryBtn}`}
+                    >
+                      {primaryLabel} <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={secondaryHref}
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 sm:w-auto ${s.secondaryBtn}`}
+                    >
+                      {secondaryLabel}
+                    </Link>
+                  </div>
+                </MotionReveal>
               </div>
             </div>
           </section>
@@ -297,21 +318,26 @@ export default function StorefrontRenderer({
           <section key={block.id || idx} className={`${containerClass} py-8`}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {statsItems.map((stat, sIdx) => (
-                <div
+                <MotionReveal
                   key={`${stat.label}-${sIdx}`}
-                  className={`rounded-2xl border p-5 text-center transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
+                  delay={sIdx * 75}
+                  className="h-full"
                 >
                   <div
-                    className={`text-2xl font-extrabold sm:text-3xl ${s.accentText}`}
+                    className={`h-full rounded-2xl border p-5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
                   >
-                    {stat.value}
+                    <div
+                      className={`text-2xl font-extrabold sm:text-3xl ${s.accentText}`}
+                    >
+                      {stat.value}
+                    </div>
+                    <div
+                      className={`mt-1 text-xs font-medium sm:text-sm ${s.textMuted}`}
+                    >
+                      {stat.label}
+                    </div>
                   </div>
-                  <div
-                    className={`mt-1 text-xs font-medium sm:text-sm ${s.textMuted}`}
-                  >
-                    {stat.label}
-                  </div>
-                </div>
+                </MotionReveal>
               ))}
             </div>
           </section>
@@ -325,105 +351,114 @@ export default function StorefrontRenderer({
             id="courses"
             className={`${containerClass} py-12`}
           >
-            <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <h2
-                  className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+            <MotionReveal>
+              <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <h2
+                    className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+                  >
+                    {block.title || "Featured Courses"}
+                  </h2>
+                  <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
+                    {block.subtitle ||
+                      "Practical, outcome-driven programs crafted for real growth."}
+                  </p>
+                </div>
+                <Link
+                  href="/courses"
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
                 >
-                  {block.title || "Featured Courses"}
-                </h2>
-                <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
-                  {block.subtitle ||
-                    "Practical, outcome-driven programs crafted for real growth."}
-                </p>
+                  View All Courses <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-              <Link
-                href="/courses"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
-              >
-                View All Courses <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            </MotionReveal>
 
             {courses.length === 0 ? (
-              <div
-                className={`rounded-2xl border p-12 text-center ${s.cardBg} ${s.cardBorder}`}
-              >
-                <BookOpen className={`mx-auto h-10 w-10 ${s.textMuted}`} />
-                <p className={`mt-3 text-sm ${s.textMuted}`}>
-                  New courses are being prepared. Check back soon!
-                </p>
-              </div>
+              <MotionReveal>
+                <div
+                  className={`rounded-2xl border p-12 text-center ${s.cardBg} ${s.cardBorder}`}
+                >
+                  <BookOpen className={`mx-auto h-10 w-10 ${s.textMuted}`} />
+                  <p className={`mt-3 text-sm ${s.textMuted}`}>
+                    New courses are being prepared. Check back soon!
+                  </p>
+                </div>
+              </MotionReveal>
             ) : (
               <div
                 className={`grid gap-6 sm:grid-cols-2 ${
                   sidebar.enabled ? "lg:grid-cols-2" : "lg:grid-cols-3"
                 }`}
               >
-                {courses.slice(0, 6).map((course) => (
-                  <article
+                {courses.slice(0, 6).map((course, cIdx) => (
+                  <MotionReveal
                     key={course._id}
-                    className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${s.cardBg} ${s.cardBorder}`}
+                    delay={(cIdx % 3) * 85}
+                    className="h-full"
                   >
-                    <Link
-                      href={`/courses/${course.slug}`}
-                      className="relative aspect-video w-full overflow-hidden bg-slate-900"
+                    <article
+                      className={`group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${s.cardBg} ${s.cardBorder}`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={resolveCourseCover(course)}
-                        alt={course.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                        {course.category || "Course"}
-                      </span>
-                    </Link>
-
-                    <div className="flex flex-1 flex-col p-5">
-                      <div
-                        className={`mb-2 flex items-center gap-3 text-xs ${s.textMuted}`}
+                      <Link
+                        href={`/courses/${course.slug}`}
+                        className="relative aspect-video w-full overflow-hidden bg-slate-900"
                       >
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="h-3.5 w-3.5" />
-                          {course.enrolledCount || 0} students
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={resolveCourseCover(course)}
+                          alt={course.title}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                          {course.category || "Course"}
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" />
-                          {course.level || "All Levels"}
-                        </span>
-                      </div>
+                      </Link>
 
-                      <h3 className="line-clamp-2 text-lg font-bold leading-snug">
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className="hover:underline"
+                      <div className="flex flex-1 flex-col p-5">
+                        <div
+                          className={`mb-2 flex items-center gap-3 text-xs ${s.textMuted}`}
                         >
-                          {course.title}
-                        </Link>
-                      </h3>
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="h-3.5 w-3.5" />
+                            {course.enrolledCount || 0} students
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {course.level || "All Levels"}
+                          </span>
+                        </div>
 
-                      <p
-                        className={`mt-2 line-clamp-2 flex-1 text-sm ${s.textMuted}`}
-                      >
-                        {course.description}
-                      </p>
+                        <h3 className="line-clamp-2 text-lg font-bold leading-snug">
+                          <Link
+                            href={`/courses/${course.slug}`}
+                            className="hover:underline"
+                          >
+                            {course.title}
+                          </Link>
+                        </h3>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-current/10 pt-4">
-                        <span className="text-lg font-extrabold">
-                          {course.price === 0
-                            ? "Free"
-                            : `৳${course.price.toLocaleString()}`}
-                        </span>
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${s.primaryBtn}`}
+                        <p
+                          className={`mt-2 line-clamp-2 flex-1 text-sm ${s.textMuted}`}
                         >
-                          Enroll Now
-                        </Link>
+                          {course.description}
+                        </p>
+
+                        <div className="mt-5 flex items-center justify-between border-t border-current/10 pt-4">
+                          <span className="text-lg font-extrabold">
+                            {course.price === 0
+                              ? "Free"
+                              : `৳${course.price.toLocaleString()}`}
+                          </span>
+                          <Link
+                            href={`/courses/${course.slug}`}
+                            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${s.primaryBtn}`}
+                          >
+                            Enroll Now
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </article>
+                    </article>
+                  </MotionReveal>
                 ))}
               </div>
             )}
@@ -437,7 +472,10 @@ export default function StorefrontRenderer({
             <div
               className={`grid items-center gap-8 rounded-3xl border p-6 sm:p-10 lg:grid-cols-2 ${s.cardBg} ${s.cardBorder}`}
             >
-              <div className={isImgLeft ? "lg:order-2" : ""}>
+              <MotionReveal
+                variant={isImgLeft ? "slide-right" : "slide-left"}
+                className={isImgLeft ? "lg:order-2" : ""}
+              >
                 {block.badge && (
                   <span
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
@@ -459,20 +497,24 @@ export default function StorefrontRenderer({
                 {block.ctaLabel && (
                   <Link
                     href={block.ctaHref || "/courses"}
-                    className={`mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold ${s.primaryBtn}`}
+                    className={`mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${s.primaryBtn}`}
                   >
                     {block.ctaLabel} <ArrowRight className="h-4 w-4" />
                   </Link>
                 )}
-              </div>
-              <div className={isImgLeft ? "lg:order-1" : ""}>
+              </MotionReveal>
+              <MotionReveal
+                variant={isImgLeft ? "slide-left" : "slide-right"}
+                delay={110}
+                className={isImgLeft ? "lg:order-1" : ""}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={block.imageUrl || "/media/courses/chemistry-cover.svg"}
                   alt={block.title || siteName}
                   className="aspect-video w-full rounded-2xl border border-current/10 object-cover shadow-md"
                 />
-              </div>
+              </MotionReveal>
             </div>
           </section>
         );
@@ -495,51 +537,53 @@ export default function StorefrontRenderer({
             ];
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
-            <div
-              className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
-            >
-              <div className="mb-6 flex items-center gap-3">
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}
-                >
-                  <Bell className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className={`text-xl font-bold sm:text-2xl ${s.headingFont}`}>
-                    {block.title || "Notice Board & Class Schedule"}
-                  </h2>
-                  {block.subtitle && (
-                    <p className={`text-xs sm:text-sm ${s.textMuted}`}>
-                      {block.subtitle}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="divide-y divide-current/10">
-                {notices.map((n, i) => (
+            <MotionReveal>
+              <div
+                className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
+              >
+                <div className="mb-6 flex items-center gap-3">
                   <div
-                    key={i}
-                    className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center"
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      {n.tag && (
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${s.badgeBg} ${s.badgeText}`}
-                        >
-                          {n.tag}
-                        </span>
-                      )}
-                      <span className="text-sm font-semibold">{n.title}</span>
-                    </div>
-                    {n.meta && (
-                      <span className={`text-xs font-medium ${s.textMuted}`}>
-                        {n.meta}
-                      </span>
+                    <Bell className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className={`text-xl font-bold sm:text-2xl ${s.headingFont}`}>
+                      {block.title || "Notice Board & Class Schedule"}
+                    </h2>
+                    {block.subtitle && (
+                      <p className={`text-xs sm:text-sm ${s.textMuted}`}>
+                        {block.subtitle}
+                      </p>
                     )}
                   </div>
-                ))}
+                </div>
+                <div className="divide-y divide-current/10">
+                  {notices.map((n, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        {n.tag && (
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${s.badgeBg} ${s.badgeText}`}
+                          >
+                            {n.tag}
+                          </span>
+                        )}
+                        <span className="text-sm font-semibold">{n.title}</span>
+                      </div>
+                      {n.meta && (
+                        <span className={`text-xs font-medium ${s.textMuted}`}>
+                          {n.meta}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </MotionReveal>
           </section>
         );
       }
@@ -554,35 +598,42 @@ export default function StorefrontRenderer({
           : defaultFeatures;
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
-            <div className="mx-auto mb-10 max-w-2xl text-center">
-              <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                {block.title || `Why Students Choose ${siteName}`}
-              </h2>
-              <p className={`mt-2 text-sm sm:text-base ${s.textMuted}`}>
-                {block.subtitle ||
-                  "Everything you need for a focused, modern learning experience."}
-              </p>
-            </div>
+            <MotionReveal>
+              <div className="mx-auto mb-10 max-w-2xl text-center">
+                <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
+                  {block.title || `Why Students Choose ${siteName}`}
+                </h2>
+                <p className={`mt-2 text-sm sm:text-base ${s.textMuted}`}>
+                  {block.subtitle ||
+                    "Everything you need for a focused, modern learning experience."}
+                </p>
+              </div>
+            </MotionReveal>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featureItems.map((f, fIdx) => {
                 const Icon = f.icon;
                 return (
-                  <div
+                  <MotionReveal
                     key={`${f.title}-${fIdx}`}
-                    className={`rounded-2xl border p-6 transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
+                    delay={(fIdx % 4) * 75}
+                    className="h-full"
                   >
                     <div
-                      className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}
+                      className={`h-full rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <div
+                        className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h3 className="text-base font-bold">{f.title}</h3>
+                      <p
+                        className={`mt-2 text-sm leading-relaxed ${s.textMuted}`}
+                      >
+                        {f.desc}
+                      </p>
                     </div>
-                    <h3 className="text-base font-bold">{f.title}</h3>
-                    <p
-                      className={`mt-2 text-sm leading-relaxed ${s.textMuted}`}
-                    >
-                      {f.desc}
-                    </p>
-                  </div>
+                  </MotionReveal>
                 );
               })}
             </div>
@@ -600,32 +651,39 @@ export default function StorefrontRenderer({
           : defaultTestimonials;
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
-            <div className="mx-auto mb-8 max-w-2xl text-center">
-              <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                {block.title || "What Our Students Say"}
-              </h2>
-            </div>
+            <MotionReveal>
+              <div className="mx-auto mb-8 max-w-2xl text-center">
+                <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
+                  {block.title || "What Our Students Say"}
+                </h2>
+              </div>
+            </MotionReveal>
             <div className="grid gap-5 sm:grid-cols-3">
               {testimonialItems.map((t, tIdx) => (
-                <div
+                <MotionReveal
                   key={`${t.name}-${tIdx}`}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 ${s.cardBg} ${s.cardBorder}`}
+                  delay={(tIdx % 3) * 85}
+                  className="h-full"
                 >
-                  <div>
-                    <div className="mb-3 flex gap-0.5 text-amber-400">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-current" />
-                      ))}
+                  <div
+                    className={`flex h-full flex-col justify-between rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <div>
+                      <div className="mb-3 flex gap-0.5 text-amber-400">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-current" />
+                        ))}
+                      </div>
+                      <p className={`text-sm leading-relaxed ${s.textMuted}`}>
+                        &ldquo;{t.quote}&rdquo;
+                      </p>
                     </div>
-                    <p className={`text-sm leading-relaxed ${s.textMuted}`}>
-                      &ldquo;{t.quote}&rdquo;
-                    </p>
+                    <div className="mt-5 border-t border-current/10 pt-3">
+                      <div className="text-sm font-bold">{t.name}</div>
+                      <div className={`text-xs ${s.textMuted}`}>{t.role}</div>
+                    </div>
                   </div>
-                  <div className="mt-5 border-t border-current/10 pt-3">
-                    <div className="text-sm font-bold">{t.name}</div>
-                    <div className={`text-xs ${s.textMuted}`}>{t.role}</div>
-                  </div>
-                </div>
+                </MotionReveal>
               ))}
             </div>
           </section>
@@ -636,73 +694,80 @@ export default function StorefrontRenderer({
         if (recentBlogs.length === 0) return null;
         return (
           <section key={block.id || idx} className={`${containerClass} py-12`}>
-            <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <h2
-                  className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+            <MotionReveal>
+              <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <h2
+                    className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+                  >
+                    {block.title || "Latest Articles & Guides"}
+                  </h2>
+                  <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
+                    Actionable tutorials, study strategies, and academy updates.
+                  </p>
+                </div>
+                <Link
+                  href="/blog"
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
                 >
-                  {block.title || "Latest Articles & Guides"}
-                </h2>
-                <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
-                  Actionable tutorials, study strategies, and academy updates.
-                </p>
+                  All Articles <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-              <Link
-                href="/blog"
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
-              >
-                All Articles <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            </MotionReveal>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {recentBlogs.slice(0, 3).map((post) => (
-                <article
+              {recentBlogs.slice(0, 3).map((post, pIdx) => (
+                <MotionReveal
                   key={post._id}
-                  className={`flex flex-col overflow-hidden rounded-2xl border transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
+                  delay={(pIdx % 3) * 85}
+                  className="h-full"
                 >
-                  {post.featuredImage?.url && (
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="aspect-video w-full overflow-hidden bg-slate-800/20"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={post.featuredImage.url}
-                        alt={post.featuredImage.alt || post.title}
-                        className="h-full w-full object-cover"
-                      />
-                    </Link>
-                  )}
-                  <div className="flex flex-1 flex-col p-5">
-                    <div
-                      className={`mb-2 flex items-center gap-2 text-xs ${s.textMuted}`}
-                    >
-                      <span className="font-semibold">{post.category}</span>
-                      <span>•</span>
-                      <span>{post.readingTimeMinutes || 5} min read</span>
-                    </div>
-                    <h3 className="line-clamp-2 text-lg font-bold">
+                  <article
+                    className={`group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-500 hover:-translate-y-1 hover:shadow-lg ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    {post.featuredImage?.url && (
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="hover:underline"
+                        className="aspect-video w-full overflow-hidden bg-slate-800/20"
                       >
-                        {post.title}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={post.featuredImage.url}
+                          alt={post.featuredImage.alt || post.title}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
                       </Link>
-                    </h3>
-                    <p
-                      className={`mt-2 line-clamp-3 flex-1 text-sm ${s.textMuted}`}
-                    >
-                      {post.excerpt}
-                    </p>
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${s.accentText}`}
-                    >
-                      Read Article <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </article>
+                    )}
+                    <div className="flex flex-1 flex-col p-5">
+                      <div
+                        className={`mb-2 flex items-center gap-2 text-xs ${s.textMuted}`}
+                      >
+                        <span className="font-semibold">{post.category}</span>
+                        <span>•</span>
+                        <span>{post.readingTimeMinutes || 5} min read</span>
+                      </div>
+                      <h3 className="line-clamp-2 text-lg font-bold">
+                        <Link
+                          href={`/blog/${post.slug}`}
+                          className="hover:underline"
+                        >
+                          {post.title}
+                        </Link>
+                      </h3>
+                      <p
+                        className={`mt-2 line-clamp-3 flex-1 text-sm ${s.textMuted}`}
+                      >
+                        {post.excerpt}
+                      </p>
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold ${s.accentText}`}
+                      >
+                        Read Article <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                </MotionReveal>
               ))}
             </div>
           </section>
@@ -720,30 +785,19 @@ export default function StorefrontRenderer({
             key={block.id || idx}
             className="mx-auto max-w-4xl px-5 py-12 sm:px-8"
           >
-            <div className="mb-8 text-center">
-              <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                {block.title || "Frequently Asked Questions"}
-              </h2>
-            </div>
-            <div className="space-y-3">
-              {faqItems.map((item, i) => (
-                <details
-                  key={`${item.q}-${i}`}
-                  open={i === 0}
-                  className={`group rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-bold">
-                    <span>{item.q}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p
-                    className={`mt-3 text-sm leading-relaxed ${s.textMuted}`}
-                  >
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <MotionReveal>
+              <div className="mb-8 text-center">
+                <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
+                  {block.title || "Frequently Asked Questions"}
+                </h2>
+              </div>
+            </MotionReveal>
+            <SmoothFaqAccordion
+              items={faqItems}
+              cardBg={s.cardBg}
+              cardBorder={s.cardBorder}
+              textMuted={s.textMuted}
+            />
           </section>
         );
       }
@@ -754,79 +808,83 @@ export default function StorefrontRenderer({
             key={block.id || idx}
             className="mx-auto max-w-4xl px-5 py-10 sm:px-8"
           >
-            <div
-              className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
-            >
-              {block.badge && (
-                <span
-                  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
-                >
-                  {block.badge}
-                </span>
-              )}
-              {block.title && (
-                <h2
-                  className={`mt-2 text-2xl font-bold ${s.headingFont}`}
-                >
-                  {block.title}
-                </h2>
-              )}
-              {block.body && (
-                <div
-                  className={`mt-3 whitespace-pre-line text-sm leading-relaxed sm:text-base ${s.textMuted}`}
-                >
-                  {block.body}
-                </div>
-              )}
-            </div>
+            <MotionReveal>
+              <div
+                className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
+              >
+                {block.badge && (
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                  >
+                    {block.badge}
+                  </span>
+                )}
+                {block.title && (
+                  <h2
+                    className={`mt-2 text-2xl font-bold ${s.headingFont}`}
+                  >
+                    {block.title}
+                  </h2>
+                )}
+                {block.body && (
+                  <div
+                    className={`mt-3 whitespace-pre-line text-sm leading-relaxed sm:text-base ${s.textMuted}`}
+                  >
+                    {block.body}
+                  </div>
+                )}
+              </div>
+            </MotionReveal>
           </section>
         );
 
       case "cta":
         return (
           <section key={block.id || idx} className={`${containerClass} pb-16 pt-4`}>
-            <div
-              className={`rounded-3xl border p-8 text-center sm:p-12 ${
-                tpl.isDark
-                  ? "border-white/15 bg-white/[0.04]"
-                  : "border-slate-200 bg-slate-900 text-white"
-              }`}
-            >
-              <h2
-                className={`text-2xl font-bold text-white sm:text-3xl ${s.headingFont}`}
+            <MotionReveal variant="scale-in">
+              <div
+                className={`rounded-3xl border p-8 text-center sm:p-12 ${
+                  tpl.isDark
+                    ? "border-white/15 bg-white/[0.04]"
+                    : "border-slate-200 bg-slate-900 text-white"
+                }`}
               >
-                {block.title || `Ready to Start Learning with ${siteName}?`}
-              </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-                {block.subtitle ||
-                  "Create your free student account in 30 seconds and unlock courses, resources, and progress tracking."}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href={block.ctaHref || "/register"}
-                  target={
-                    (block.ctaHref || "/register") === "/register"
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    (block.ctaHref || "/register") === "/register"
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold ${s.primaryBtn}`}
+                <h2
+                  className={`text-2xl font-bold text-white sm:text-3xl ${s.headingFont}`}
                 >
-                  {block.ctaLabel || "Get Started Free"}{" "}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/15"
-                >
-                  Contact Support
-                </Link>
+                  {block.title || `Ready to Start Learning with ${siteName}?`}
+                </h2>
+                <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
+                  {block.subtitle ||
+                    "Create your free student account in 30 seconds and unlock courses, resources, and progress tracking."}
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href={block.ctaHref || "/register"}
+                    target={
+                      (block.ctaHref || "/register") === "/register"
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={
+                      (block.ctaHref || "/register") === "/register"
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${s.primaryBtn}`}
+                  >
+                    {block.ctaLabel || "Get Started Free"}{" "}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                  >
+                    Contact Support
+                  </Link>
+                </div>
               </div>
-            </div>
+            </MotionReveal>
           </section>
         );
 

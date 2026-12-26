@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { MotionReveal } from "@/components/ui/MotionReveal";
 import { cn } from "@/lib/utils";
 import { useTenantBrand } from "@/hooks/useTenantBrand";
 import { useTenantTemplate } from "@/templates/TenantTemplateShell";
@@ -76,26 +77,35 @@ export default function AcademyAboutSection({
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {highlights.map((item) => {
+        {highlights.map((item, idx) => {
           const Icon = item.icon;
           return (
-            <Card key={item.title} className={`border p-6 ${s.cardBg} ${s.cardBorder}`}>
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <h3 className={`mt-4 text-lg font-bold ${s.headingFont} ${s.textPrimary}`}>
-                {item.title}
-              </h3>
-              <p className={`mt-1.5 text-sm leading-relaxed ${s.textMuted}`}>
-                {item.desc}
-              </p>
-            </Card>
+            <MotionReveal
+              key={item.title}
+              delay={idx * 85}
+              className="h-full"
+            >
+              <Card
+                className={`h-full border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${s.cardBg} ${s.cardBorder}`}
+              >
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className={`mt-4 text-lg font-bold ${s.headingFont} ${s.textPrimary}`}>
+                  {item.title}
+                </h3>
+                <p className={`mt-1.5 text-sm leading-relaxed ${s.textMuted}`}>
+                  {item.desc}
+                </p>
+              </Card>
+            </MotionReveal>
           );
         })}
       </div>
 
       {!compact && (
-        <Card className="mt-6 p-6">
+        <MotionReveal delay={120}>
+          <Card className="mt-6 p-6">
           <div className="grid gap-6 md:grid-cols-2 md:items-center">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#166534]">
@@ -132,7 +142,8 @@ export default function AcademyAboutSection({
               )}
             </div>
           </div>
-        </Card>
+          </Card>
+        </MotionReveal>
       )}
     </section>
   );
