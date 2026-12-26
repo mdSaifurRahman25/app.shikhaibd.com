@@ -185,33 +185,33 @@ export default async function TenantBlogDetailPage({
         initialAcademySlug={academy.academySlug}
         initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
       >
-        <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <article className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
           <Link
             href="/blog"
-            className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${s.accentText} hover:underline`}
           >
-            <ArrowLeft className="h-4 w-4" /> Back to All Articles
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to All Articles
           </Link>
 
-          <div className="mt-6">
+          <div className="mt-5">
             <span
-              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+              className={`inline-flex rounded-full px-3 py-0.5 text-[11px] font-semibold ${s.badgeBg} ${s.badgeText}`}
             >
               {post.category}
             </span>
 
             <h1
-              className={`mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl ${s.headingFont}`}
+              className={`mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl ${s.headingFont}`}
             >
               {post.title}
             </h1>
 
-            <p className={`mt-4 text-base leading-relaxed sm:text-lg ${s.textMuted}`}>
+            <p className={`mt-3 text-sm leading-relaxed sm:text-base ${s.textMuted}`}>
               {post.excerpt}
             </p>
 
             <div
-              className={`mt-5 flex flex-wrap items-center gap-4 border-y border-current/10 py-3.5 text-xs ${s.textMuted}`}
+              className={`mt-4 flex flex-wrap items-center gap-4 border-y border-current/10 py-3 text-xs ${s.textMuted}`}
             >
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <User className="h-3.5 w-3.5" />
@@ -229,22 +229,24 @@ export default async function TenantBlogDetailPage({
           </div>
 
           {post.featuredImage?.url && (
-            <figure className="mt-8 overflow-hidden rounded-2xl border border-current/10">
+            <figure className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-2xl border border-current/10 shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.featuredImage.url}
                 alt={post.featuredImage.alt || post.title}
-                className="w-full object-cover"
+                className="aspect-video max-h-[360px] w-full object-cover"
               />
             </figure>
           )}
 
           {post.keyTakeaways && post.keyTakeaways.length > 0 && (
             <div
-              className={`mt-8 rounded-2xl border p-6 ${s.cardBg} ${s.cardBorder}`}
+              className={`mt-7 rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
             >
-              <h2 className="text-base font-bold">Key Takeaways</h2>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+              <h2 className="text-sm font-bold uppercase tracking-wide">
+                Key Takeaways
+              </h2>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
                 {post.keyTakeaways.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -252,19 +254,19 @@ export default async function TenantBlogDetailPage({
             </div>
           )}
 
-          <div className="mt-10 space-y-10">
+          <div className="mt-8 space-y-8">
             {(post.sections || []).map((sec, idx) => (
-              <section key={sec.id || idx} className="space-y-4">
-                <h2 className={`text-2xl font-bold ${s.headingFont}`}>
+              <section key={sec.id || idx} className="space-y-3">
+                <h2 className={`text-xl font-bold leading-snug sm:text-[22px] ${s.headingFont}`}>
                   {sec.heading}
                 </h2>
                 {(sec.paragraphs || []).map((para, pIdx) => (
-                  <p key={pIdx} className="text-base leading-relaxed opacity-90">
+                  <p key={pIdx} className="text-[15px] leading-7 opacity-90">
                     {para}
                   </p>
                 ))}
                 {sec.bullets && sec.bullets.length > 0 && (
-                  <ul className="list-disc space-y-2 pl-5 text-base opacity-90">
+                  <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-7 opacity-90">
                     {sec.bullets.map((b, bIdx) => (
                       <li key={bIdx}>{b}</li>
                     ))}
@@ -275,23 +277,23 @@ export default async function TenantBlogDetailPage({
           </div>
 
           {post.faqs && post.faqs.length > 0 && (
-            <section className="mt-12 border-t border-current/10 pt-10">
-              <h2 className={`mb-5 text-2xl font-bold ${s.headingFont}`}>
+            <section className="mt-10 border-t border-current/10 pt-8">
+              <h2 className={`mb-4 text-xl font-bold ${s.headingFont}`}>
                 Frequently Asked Questions
               </h2>
               <div className="space-y-3">
                 {post.faqs.map((faq, idx) => (
                   <div
                     key={idx}
-                    className={`rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
+                    className={`rounded-2xl border p-4 sm:p-5 ${s.cardBg} ${s.cardBorder}`}
                   >
-                    <h3 className="flex items-start gap-2 text-base font-bold">
+                    <h3 className="flex items-start gap-2 text-[15px] font-bold">
                       <HelpCircle
-                        className={`mt-0.5 h-5 w-5 shrink-0 ${s.accentText}`}
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${s.accentText}`}
                       />
                       <span>{faq.question}</span>
                     </h3>
-                    <p className={`mt-2 pl-7 text-sm leading-relaxed ${s.textMuted}`}>
+                    <p className={`mt-1.5 pl-6 text-sm leading-relaxed ${s.textMuted}`}>
                       {faq.answer}
                     </p>
                   </div>

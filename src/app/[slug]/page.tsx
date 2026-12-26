@@ -84,20 +84,20 @@ export default async function RootTenantCustomPage({
       initialAcademySlug={academy.academySlug}
       initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
     >
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
         <article
-          className={`rounded-3xl border p-6 sm:p-10 ${s.cardBg} ${s.cardBorder}`}
+          className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
         >
-          <h1 className={`text-3xl font-bold sm:text-4xl ${s.headingFont}`}>
+          <h1 className={`text-2xl font-bold leading-snug sm:text-3xl ${s.headingFont}`}>
             {page.title}
           </h1>
           {page.subtitle && (
-            <p className={`mt-3 text-base ${s.textMuted}`}>{page.subtitle}</p>
+            <p className={`mt-2.5 text-sm sm:text-base ${s.textMuted}`}>{page.subtitle}</p>
           )}
-          <div className="mt-8 space-y-4 whitespace-pre-line text-base leading-relaxed">
+          <div className="mt-7 space-y-4 whitespace-pre-line text-[15px] leading-7 opacity-90">
             {page.content}
           </div>
-          <div className="mt-10 border-t border-current/10 pt-6">
+          <div className="mt-8 border-t border-current/10 pt-5">
             <Link
               href="/"
               className={`text-sm font-semibold ${s.accentText} hover:underline`}

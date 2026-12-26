@@ -99,34 +99,36 @@ export default async function TenantDocDetailPage({
       initialAcademySlug={academy.academySlug}
       initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
     >
-        <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <article className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
           <Link
             href="/docs"
-            className={`inline-flex items-center gap-1.5 text-sm font-semibold ${s.accentText} hover:underline`}
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${s.accentText} hover:underline`}
           >
-            <ArrowLeft className="h-4 w-4" /> All Documentation
+            <ArrowLeft className="h-3.5 w-3.5" /> All Documentation
           </Link>
 
           <div
-            className={`mt-6 rounded-3xl border p-6 sm:p-10 ${s.cardBg} ${s.cardBorder}`}
+            className={`mt-5 rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
           >
             <span
-              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+              className={`inline-flex rounded-full px-3 py-0.5 text-[11px] font-semibold ${s.badgeBg} ${s.badgeText}`}
             >
               {doc.category}
             </span>
-            <h1 className={`mt-3 text-3xl font-bold sm:text-4xl ${s.headingFont}`}>
+            <h1 className={`mt-3 text-2xl font-bold leading-snug sm:text-3xl ${s.headingFont}`}>
               {doc.title}
             </h1>
-            <p className={`mt-3 text-base ${s.textMuted}`}>{doc.summary}</p>
+            <p className={`mt-2.5 text-sm leading-relaxed sm:text-base ${s.textMuted}`}>
+              {doc.summary}
+            </p>
 
-            <div className="mt-8 space-y-6">
+            <div className="mt-7 space-y-6">
               {(doc.sections || []).map((sec, i) => (
                 <div key={sec.id || i} className="space-y-2">
                   {sec.heading && sec.heading !== doc.title && (
-                    <h2 className="text-xl font-bold">{sec.heading}</h2>
+                    <h2 className="text-lg font-bold sm:text-xl">{sec.heading}</h2>
                   )}
-                  <div className="whitespace-pre-line text-base leading-relaxed opacity-90">
+                  <div className="whitespace-pre-line text-[15px] leading-7 opacity-90">
                     {sec.body}
                   </div>
                 </div>
