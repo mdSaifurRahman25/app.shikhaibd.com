@@ -38,9 +38,10 @@ export default function DynamicVideoWatermark({
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
+    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     const interval = setInterval(() => {
       setVisible(false);
-      setTimeout(() => {
+      fadeTimer = setTimeout(() => {
         setPosIndex((prev) => {
           let next = Math.floor(Math.random() * SAFE_POSITIONS.length);
           if (next === prev) {
@@ -49,10 +50,13 @@ export default function DynamicVideoWatermark({
           return next;
         });
         setVisible(true);
-      }, 350);
-    }, 5500);
+      }, 700);
+    }, 12000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (fadeTimer) clearTimeout(fadeTimer);
+    };
   }, []);
 
   if (!phone && !email && !name) return null;
@@ -69,8 +73,11 @@ export default function DynamicVideoWatermark({
         style={{
           top: `${pos.top}%`,
           left: `${pos.left}%`,
+          color: "rgba(255, 255, 255, 0.38)",
+          textShadow:
+            "0 1px 2px rgba(0, 0, 0, 0.45), 0 0 1px rgba(0, 0, 0, 0.35)",
         }}
-        className={`absolute max-w-[85%] rounded-md bg-black/35 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-white/55 shadow-sm backdrop-blur-[1px] transition-opacity duration-300 sm:text-xs ${
+        className={`absolute max-w-[85%] bg-transparent font-mono text-[11px] font-semibold tracking-wide transition-opacity duration-700 ease-in-out sm:text-xs ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
