@@ -159,6 +159,39 @@ export async function uploadDocumentFile(
   return payload.data;
 }
 
+export async function uploadCmsMediaFile(
+  file: File
+): Promise<{ filename: string; url: string; size: number; mimeType: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE_URL}/cms/manage/media`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const payload = (await response.json().catch(() => ({
+    success: false,
+    message: "Media upload failed",
+  }))) as ApiResponse<{
+    filename: string;
+    url: string;
+    size: number;
+    mimeType: string;
+  }>;
+
+  if (!response.ok || !payload.success || !payload.data) {
+    throw new ApiClientError(
+      payload.message || `Media upload failed with status ${response.status}`,
+      response.status,
+      payload.details
+    );
+  }
+
+  return payload.data;
+}
+
 export const api = {
   get: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
@@ -169,6 +202,7 @@ export const api = {
   delete: <T = unknown>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "DELETE" }),
   uploadImage: uploadImageFile,
+  uploadCmsMedia: uploadCmsMediaFile,
   uploadVideo: uploadVideoFile,
   uploadDocument: uploadDocumentFile,
 };

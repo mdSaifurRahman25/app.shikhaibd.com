@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B0764"/>
+      <stop offset="55%" stop-color="#6B21A8"/>
+      <stop offset="100%" stop-color="#BE185D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="76%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <g transform="translate(520,120)">
+    <rect x="0" y="0" width="210" height="125" rx="24" fill="#FFFFFF" fill-opacity="0.14" stroke="#FBCFE8" stroke-opacity="0.45" stroke-width="2"/>
+    <path d="M40 125 L26 155 L70 125" fill="#FFFFFF" fill-opacity="0.14"/>
+    <rect x="26" y="34" width="130" height="12" rx="6" fill="#FDF2F8" fill-opacity="0.85"/>
+    <rect x="26" y="60" width="158" height="10" rx="5" fill="#FBCFE8" fill-opacity="0.55"/>
+    <rect x="26" y="82" width="102" height="10" rx="5" fill="#FBCFE8" fill-opacity="0.4"/>
+    <circle cx="170" cy="180" r="34" fill="#EC4899"/>
+    <text x="170" y="191" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="30" font-weight="700">Aa</text>
+  </g>
+  <rect x="48" y="64" width="166" height="32" rx="16" fill="#F472B6" fill-opacity="0.22" stroke="#FBCFE8" stroke-opacity="0.5"/>
+  <text x="131" y="85" text-anchor="middle" fill="#FCE7F3" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1">SPOKEN ENGLISH</text>
+  <text x="48" y="168" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Fluent English &amp;</text>
+  <text x="48" y="220" fill="#FBCFE8" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Communication</text>
+  <text x="48" y="268" fill="#F5D0FE" font-family="system-ui,sans-serif" font-size="18" font-weight="500">Speaking Confidence • Grammar • Interviews</text>
+  <rect x="48" y="318" width="186" height="44" rx="12" fill="#EC4899"/>
+  <text x="141" y="346" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Start Speaking Now</text>
+</svg>

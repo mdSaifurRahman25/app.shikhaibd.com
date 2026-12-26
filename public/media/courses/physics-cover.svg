@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B132B"/>
+      <stop offset="55%" stop-color="#1C2541"/>
+      <stop offset="100%" stop-color="#0E4F6E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <g opacity="0.16" stroke="#38BDF8" stroke-width="1">
+    <path d="M0 90H800M0 180H800M0 270H800M0 360H800M160 0V450M320 0V450M480 0V450M640 0V450"/>
+  </g>
+  <g transform="translate(565,225)">
+    <ellipse rx="130" ry="48" stroke="#38BDF8" stroke-width="3" transform="rotate(28)" opacity="0.85"/>
+    <ellipse rx="130" ry="48" stroke="#818CF8" stroke-width="3" transform="rotate(-28)" opacity="0.85"/>
+    <ellipse rx="130" ry="48" stroke="#2DD4BF" stroke-width="2.5" transform="rotate(90)" opacity="0.7"/>
+    <circle r="22" fill="#38BDF8"/>
+    <circle r="10" fill="#E0F2FE"/>
+    <circle cx="105" cy="48" r="7" fill="#FDE047"/>
+    <circle cx="-95" cy="-56" r="6" fill="#2DD4BF"/>
+  </g>
+  <rect x="48" y="64" width="136" height="32" rx="16" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-opacity="0.5"/>
+  <text x="116" y="85" text-anchor="middle" fill="#BAE6FD" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1">PHYSICS LAB</text>
+  <text x="48" y="168" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Mechanics &amp;</text>
+  <text x="48" y="220" fill="#7DD3FC" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Modern Physics</text>
+  <text x="48" y="268" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="18" font-weight="500">Visual Concepts • Formula Sheets • CQ &amp; MCQ</text>
+  <rect x="48" y="318" width="180" height="44" rx="12" fill="#0EA5E9"/>
+  <text x="138" y="346" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="700">E = mc² • Live Batch</text>
+</svg>

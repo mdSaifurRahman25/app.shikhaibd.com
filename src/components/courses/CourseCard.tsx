@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { resolveCourseCover } from "@/lib/course-cover";
 import type { CourseItem } from "@/types/course.types";
 
 interface CourseCardProps {
@@ -21,7 +22,7 @@ export default function CourseCard({ course }: CourseCardProps) {
       <div className="relative aspect-video w-full overflow-hidden bg-[#16181D]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={course.thumbnail}
+          src={resolveCourseCover(course)}
           alt={course.title}
           loading="lazy"
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"

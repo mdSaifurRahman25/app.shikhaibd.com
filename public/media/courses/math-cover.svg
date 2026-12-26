@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="55%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="75%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#A5B4FC" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <g opacity="0.18" stroke="#C7D2FE" stroke-width="1">
+    <path d="M0 75H800M0 150H800M0 225H800M0 300H800M0 375H800M100 0V450M200 0V450M300 0V450M400 0V450M500 0V450M600 0V450M700 0V450"/>
+  </g>
+  <path d="M440 340 Q520 110 610 225 T770 110" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="525" cy="194" r="9" fill="#FDE047"/>
+  <circle cx="610" cy="225" r="9" fill="#38BDF8"/>
+  <circle cx="715" cy="148" r="9" fill="#F472B6"/>
+  <text x="530" y="340" fill="#E0E7FF" opacity="0.22" font-family="Georgia,serif" font-size="118" font-weight="700">∫π</text>
+  <rect x="48" y="64" width="166" height="32" rx="16" fill="#A5B4FC" fill-opacity="0.2" stroke="#A5B4FC" stroke-opacity="0.5"/>
+  <text x="131" y="85" text-anchor="middle" fill="#E0E7FF" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1">HIGHER MATH</text>
+  <text x="48" y="168" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Calculus, Algebra</text>
+  <text x="48" y="220" fill="#C7D2FE" font-family="system-ui,sans-serif" font-size="42" font-weight="800">&amp; Admission Math</text>
+  <text x="48" y="268" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="18" font-weight="500">Speed Shortcuts • 15-Year Question Bank</text>
+  <rect x="48" y="318" width="196" height="44" rx="12" fill="#6366F1"/>
+  <text x="146" y="346" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="700">BUET &amp; DU Intensive</text>
+</svg>

@@ -271,13 +271,13 @@ export default function AcademyCmsContentPanel({
     if (!file) return;
     setUploadingImage(true);
     try {
-      const uploaded = await api.uploadImage(file, "general");
+      const uploaded = await api.uploadCmsMedia(file);
       setBlogForm((prev) => ({
         ...prev,
         featuredImageUrl: uploaded.url,
         featuredImageAlt: prev.featuredImageAlt || prev.title,
       }));
-      toast.success("Featured image uploaded!");
+      toast.success("Featured image uploaded to your domain (/media/)!");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Image upload failed."

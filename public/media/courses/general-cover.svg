@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#1B6B44"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="620" cy="215" r="120" fill="#10B981" fill-opacity="0.16"/>
+  <circle cx="620" cy="215" r="76" fill="#34D399" fill-opacity="0.22"/>
+  <path d="M565 215 L620 185 L675 215 L620 245 Z" fill="#FFFFFF"/>
+  <path d="M582 228 V254 C582 264 658 264 658 254 V228" stroke="#A7F3D0" stroke-width="4" fill="none"/>
+  <rect x="48" y="64" width="150" height="32" rx="16" fill="#10B981" fill-opacity="0.22" stroke="#6EE7B7" stroke-opacity="0.5"/>
+  <text x="123" y="85" text-anchor="middle" fill="#D1FAE5" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1">ACADEMY COURSE</text>
+  <text x="48" y="172" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Structured</text>
+  <text x="48" y="224" fill="#6EE7B7" font-family="system-ui,sans-serif" font-size="42" font-weight="800">Online Program</text>
+  <text x="48" y="272" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="18" font-weight="500">HD Lessons • Practice Sheets • Certificate</text>
+</svg>

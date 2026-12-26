@@ -41,6 +41,45 @@ export interface HomepageHeroConfig {
   heroImageUrl?: string;
 }
 
+export type HomepageBlockType =
+  | "hero"
+  | "stats"
+  | "courses"
+  | "media_split"
+  | "features"
+  | "testimonials"
+  | "notice_board"
+  | "pricing"
+  | "blog"
+  | "faq"
+  | "cta"
+  | "rich_text";
+
+export interface HomepageBlockItem {
+  id: string;
+  type: HomepageBlockType;
+  visible: boolean;
+  variant?: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  body?: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  items?: Array<Record<string, string>>;
+}
+
+export interface HomepageSidebarConfig {
+  enabled: boolean;
+  position: "left" | "right";
+  showNoticeBoard: boolean;
+  showRecentPosts: boolean;
+  showQuickContact: boolean;
+  notices: Array<{ title: string; date: string; href?: string }>;
+}
+
 export interface TenantSiteSetting {
   _id?: string;
   ownerId?: string;
@@ -55,6 +94,8 @@ export interface TenantSiteSetting {
   faviconUrl: string;
   hero: HomepageHeroConfig;
   sections: HomepageSectionsConfig;
+  homepageBlocks?: HomepageBlockItem[];
+  sidebarConfig?: HomepageSidebarConfig;
   headerNavLinks: NavLinkItem[];
   footerDescription: string;
   footerCopyright: string;

@@ -3,15 +3,26 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  Bell,
   BookOpen,
+  Calendar,
+  ChevronDown,
   Clock,
-  HelpCircle,
+  MessageCircle,
   ShieldCheck,
   Sparkles,
+  Star,
   Users,
 } from "lucide-react";
-import type { PublicStorefrontBundle, TenantTemplateId } from "@/types/cms.types";
+import type {
+  HomepageBlockItem,
+  HomepageSidebarConfig,
+  PublicStorefrontBundle,
+  TenantTemplateId,
+} from "@/types/cms.types";
+import { resolveCourseCover } from "@/lib/course-cover";
 import { getTemplateById } from "./registry";
+import { getTemplateBlueprint } from "./blueprints";
 import TenantTemplateShell from "./TenantTemplateShell";
 
 interface StorefrontRendererProps {
@@ -35,42 +46,28 @@ export default function StorefrontRenderer({
     settings.siteTagline ||
     `Master in-demand skills with structured courses, live mentorship, and verified certificates at ${siteName}.`;
 
-  const sections = settings.sections || {
-    showHero: true,
-    showStats: true,
-    showCourses: true,
-    showFeatures: true,
-    showTestimonials: true,
-    showBlog: true,
-    showFaq: true,
-    showCta: true,
-  };
+  // Use preview template blueprint when previewing, or owner's custom homepageBlocks if configured
+  const blueprint = getTemplateBlueprint(activeTemplateId, siteName);
+  const hasCustomBlocks =
+    !previewTemplateId &&
+    Array.isArray(settings.homepageBlocks) &&
+    settings.homepageBlocks.length > 0;
 
-  const heroHeadline =
-    settings.hero?.headline ||
-    (tpl.id === "classic-institution"
-      ? `Academic Excellence & Modern Learning at ${siteName}`
-      : tpl.id === "coaching-hub"
-      ? `Crack Your Next Goal with ${siteName}`
-      : tpl.id === "creator-pulse"
-      ? `Learn Faster. Build Real Projects with ${siteName}`
-      : `Build Career-Ready Skills with ${siteName}`);
+  const blocks: HomepageBlockItem[] = hasCustomBlocks
+    ? (settings.homepageBlocks as HomepageBlockItem[])
+    : blueprint.blocks;
 
-  const heroSubheadline = settings.hero?.subheadline || tagline;
-  const heroBadge =
-    settings.hero?.badge ||
-    (tpl.id === "classic-institution"
-      ? "Official Academic Portal"
-      : tpl.id === "coaching-hub"
-      ? "Admissions & New Batches Open"
-      : "Official Learning Academy");
+  const sidebar: HomepageSidebarConfig =
+    !previewTemplateId && settings.sidebarConfig
+      ? settings.sidebarConfig
+      : blueprint.sidebar;
 
   const totalStudents = courses.reduce(
     (sum, c) => sum + (c.enrolledCount || 0),
     0
   );
 
-  const features = [
+  const defaultFeatures = [
     {
       icon: BookOpen,
       title: "Structured Curriculum",
@@ -93,7 +90,28 @@ export default function StorefrontRenderer({
     },
   ];
 
-  const faqs = [
+  const defaultTestimonials = [
+    {
+      name: "Tanvir Ahmed",
+      role: "Enrolled Student",
+      quote:
+        "The structured modules and weekly practice sheets helped me double my confidence within the first month.",
+    },
+    {
+      name: "Nusrat Jahan",
+      role: "Batch Topper",
+      quote:
+        "Having the AI Study Tutor right inside my student portal meant I could clarify tough concepts even at midnight.",
+    },
+    {
+      name: "Farhan Islam",
+      role: "Verified Graduate",
+      quote:
+        "Clean mobile experience, smooth bKash enrollment, and instant verified certificate upon completion.",
+    },
+  ];
+
+  const defaultFaqs = [
     {
       q: `How do I enroll in a course at ${siteName}?`,
       a: "Browse our course catalog, pick your preferred course, create your student account, and complete checkout using bKash, Nagad, or card for instant access.",
@@ -108,31 +126,115 @@ export default function StorefrontRenderer({
     },
   ];
 
-  return (
-    <Suspense fallback={null}>
-      <TenantTemplateShell
-        initialSettings={settings}
-        initialAcademyName={siteName}
-        initialAcademySlug={academy.academySlug}
-        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
-        initialPreviewTemplateId={previewTemplateId}
-      >
-        {/* 1. HERO SECTION (Exactly ONE <h1> per page for SEO) */}
-        {sections.showHero && (
+  // Centered, balanced container width across all blocks (max-w-6xl = 1152px)
+  const containerClass = "mx-auto max-w-6xl px-5 sm:px-8";
+
+  const renderBlock = (block: HomepageBlockItem, idx: number) => {
+    if (!block.visible) return null;
+
+    switch (block.type) {
+      case "hero": {
+        const headline =
+          settings.hero?.headline || block.title || `Learn with ${siteName}`;
+        const subheadline =
+          settings.hero?.subheadline || block.subtitle || tagline;
+        const badge = settings.hero?.badge || block.badge || "Official Academy";
+        const primaryLabel =
+          settings.hero?.primaryCtaLabel || block.ctaLabel || "Explore Courses";
+        const primaryHref =
+          settings.hero?.primaryCtaHref || block.ctaHref || "/courses";
+        const secondaryLabel =
+          settings.hero?.secondaryCtaLabel || "Read Documentation";
+        const secondaryHref = settings.hero?.secondaryCtaHref || "/docs";
+
+        if (block.variant === "split") {
+          return (
+            <section
+              key={block.id || idx}
+              className={`relative overflow-hidden py-14 sm:py-20 ${s.heroBg}`}
+            >
+              <div
+                className={`${containerClass} grid items-center gap-10 lg:grid-cols-12`}
+              >
+                <div className="lg:col-span-7">
+                  <div
+                    className={`mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{badge}</span>
+                  </div>
+                  <h1
+                    className={`text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.12] ${
+                      s.headingFont
+                    } ${
+                      tpl.id === "classic-institution"
+                        ? "text-white"
+                        : s.textPrimary
+                    }`}
+                  >
+                    {headline}
+                  </h1>
+                  <p
+                    className={`mt-4 max-w-xl text-base leading-relaxed sm:text-lg ${
+                      tpl.id === "classic-institution"
+                        ? "text-slate-200"
+                        : s.textMuted
+                    }`}
+                  >
+                    {subheadline}
+                  </p>
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={primaryHref}
+                      className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all ${s.primaryBtn}`}
+                    >
+                      {primaryLabel} <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={secondaryHref}
+                      className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all ${s.secondaryBtn}`}
+                    >
+                      {secondaryLabel}
+                    </Link>
+                  </div>
+                </div>
+                <div className="lg:col-span-5">
+                  <div
+                    className={`overflow-hidden rounded-3xl border shadow-2xl ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={
+                        block.imageUrl ||
+                        settings.hero?.heroImageUrl ||
+                        "/media/courses/physics-cover.svg"
+                      }
+                      alt={headline}
+                      className="aspect-video w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        // Centered or Countdown Hero
+        return (
           <section
-            className={`relative overflow-hidden py-16 sm:py-24 ${s.heroBg}`}
+            key={block.id || idx}
+            className={`relative overflow-hidden py-14 sm:py-22 ${s.heroBg}`}
           >
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="mx-auto max-w-3xl text-center">
+            <div className={`${containerClass} text-center`}>
+              <div className="mx-auto max-w-3xl">
                 <div
                   className={`mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{heroBadge}</span>
+                  <span>{badge}</span>
                 </div>
-
                 <h1
-                  className={`text-3xl font-bold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12] ${
+                  className={`text-3xl font-bold tracking-tight sm:text-5xl lg:leading-[1.12] ${
                     s.headingFont
                   } ${
                     tpl.id === "classic-institution"
@@ -140,9 +242,8 @@ export default function StorefrontRenderer({
                       : s.textPrimary
                   }`}
                 >
-                  {heroHeadline}
+                  {headline}
                 </h1>
-
                 <p
                   className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
                     tpl.id === "classic-institution"
@@ -150,32 +251,37 @@ export default function StorefrontRenderer({
                       : s.textMuted
                   }`}
                 >
-                  {heroSubheadline}
+                  {subheadline}
                 </p>
-
+                {block.variant === "countdown" && (
+                  <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-2.5 text-xs font-bold text-amber-600 dark:text-amber-300">
+                    <Calendar className="h-4 w-4" />
+                    <span>Next Admission Batch Enrolling Now — Instant Seat Confirmation</span>
+                  </div>
+                )}
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <Link
-                    href={settings.hero?.primaryCtaHref || "/courses"}
+                    href={primaryHref}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all sm:w-auto ${s.primaryBtn}`}
                   >
-                    {settings.hero?.primaryCtaLabel || "Explore Courses"}
-                    <ArrowRight className="h-4 w-4" />
+                    {primaryLabel} <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href={settings.hero?.secondaryCtaHref || "/docs"}
+                    href={secondaryHref}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all sm:w-auto ${s.secondaryBtn}`}
                   >
-                    {settings.hero?.secondaryCtaLabel || "Read Documentation"}
+                    {secondaryLabel}
                   </Link>
                 </div>
               </div>
             </div>
           </section>
-        )}
+        );
+      }
 
-        {/* 2. STATS BAR */}
-        {sections.showStats && (
-          <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      case "stats":
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-8`}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
                 { label: "Published Courses", value: `${courses.length}+` },
@@ -184,7 +290,7 @@ export default function StorefrontRenderer({
                   value: `${Math.max(totalStudents, 120)}+`,
                 },
                 { label: "Completion Rate", value: "96%" },
-                { label: "Support & AI Tutor", value: "24/7" },
+                { label: "AI Study Tutor", value: "24/7" },
               ].map((stat) => (
                 <div
                   key={stat.label}
@@ -204,23 +310,25 @@ export default function StorefrontRenderer({
               ))}
             </div>
           </section>
-        )}
+        );
 
-        {/* 3. FEATURED COURSES */}
-        {sections.showCourses && (
+      case "courses":
+        return (
           <section
+            key={block.id || idx}
             id="courses"
-            className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
+            className={`${containerClass} py-12`}
           >
             <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <h2
                   className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
                 >
-                  Featured Courses
+                  {block.title || "Featured Courses"}
                 </h2>
                 <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
-                  Practical, outcome-driven programs crafted for real growth.
+                  {block.subtitle ||
+                    "Practical, outcome-driven programs crafted for real growth."}
                 </p>
               </div>
               <Link
@@ -241,7 +349,11 @@ export default function StorefrontRenderer({
                 </p>
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                className={`grid gap-6 sm:grid-cols-2 ${
+                  sidebar.enabled ? "lg:grid-cols-2" : "lg:grid-cols-3"
+                }`}
+              >
                 {courses.slice(0, 6).map((course) => (
                   <article
                     key={course._id}
@@ -249,20 +361,14 @@ export default function StorefrontRenderer({
                   >
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="relative aspect-video w-full overflow-hidden bg-slate-800/30"
+                      className="relative aspect-video w-full overflow-hidden bg-slate-900"
                     >
-                      {course.thumbnail ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={course.thumbnail}
-                          alt={course.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <BookOpen className="h-10 w-10 opacity-40" />
-                        </div>
-                      )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolveCourseCover(course)}
+                        alt={course.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
                       <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
                         {course.category || "Course"}
                       </span>
@@ -316,21 +422,136 @@ export default function StorefrontRenderer({
               </div>
             )}
           </section>
-        )}
+        );
 
-        {/* 4. WHY LEARN WITH US */}
-        {sections.showFeatures && (
-          <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      case "media_split": {
+        const isImgLeft = block.variant === "image-left";
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-12`}>
+            <div
+              className={`grid items-center gap-8 rounded-3xl border p-6 sm:p-10 lg:grid-cols-2 ${s.cardBg} ${s.cardBorder}`}
+            >
+              <div className={isImgLeft ? "lg:order-2" : ""}>
+                {block.badge && (
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                  >
+                    {block.badge}
+                  </span>
+                )}
+                <h2
+                  className={`mt-3 text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+                >
+                  {block.title || `Experience Learning at ${siteName}`}
+                </h2>
+                <p
+                  className={`mt-3 whitespace-pre-line text-sm leading-relaxed sm:text-base ${s.textMuted}`}
+                >
+                  {block.body ||
+                    "Learn through structured video lessons, downloadable notes, and instant AI tutor guidance."}
+                </p>
+                {block.ctaLabel && (
+                  <Link
+                    href={block.ctaHref || "/courses"}
+                    className={`mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold ${s.primaryBtn}`}
+                  >
+                    {block.ctaLabel} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
+              </div>
+              <div className={isImgLeft ? "lg:order-1" : ""}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={block.imageUrl || "/media/courses/chemistry-cover.svg"}
+                  alt={block.title || siteName}
+                  className="aspect-video w-full rounded-2xl border border-current/10 object-cover shadow-md"
+                />
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      case "notice_board": {
+        const notices = block.items?.length
+          ? block.items
+          : [
+              {
+                title: "New Session Enrollment & Batch Routine Published",
+                meta: "Open Now",
+                tag: "Admission",
+              },
+              {
+                title: "Weekly Live Model Test — Every Friday 8:00 PM",
+                meta: "Online Portal",
+                tag: "Exam",
+              },
+            ];
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-12`}>
+            <div
+              className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
+            >
+              <div className="mb-6 flex items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.badgeBg} ${s.badgeText}`}
+                >
+                  <Bell className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className={`text-xl font-bold sm:text-2xl ${s.headingFont}`}>
+                    {block.title || "Notice Board & Class Schedule"}
+                  </h2>
+                  {block.subtitle && (
+                    <p className={`text-xs sm:text-sm ${s.textMuted}`}>
+                      {block.subtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="divide-y divide-current/10">
+                {notices.map((n, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {n.tag && (
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${s.badgeBg} ${s.badgeText}`}
+                        >
+                          {n.tag}
+                        </span>
+                      )}
+                      <span className="text-sm font-semibold">{n.title}</span>
+                    </div>
+                    {n.meta && (
+                      <span className={`text-xs font-medium ${s.textMuted}`}>
+                        {n.meta}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      case "features":
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-12`}>
             <div className="mx-auto mb-10 max-w-2xl text-center">
               <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                Why Students Choose {siteName}
+                {block.title || `Why Students Choose ${siteName}`}
               </h2>
               <p className={`mt-2 text-sm sm:text-base ${s.textMuted}`}>
-                Everything you need for a focused, modern learning experience.
+                {block.subtitle ||
+                  "Everything you need for a focused, modern learning experience."}
               </p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {features.map((f) => {
+              {defaultFeatures.map((f) => {
                 const Icon = f.icon;
                 return (
                   <div
@@ -353,17 +574,52 @@ export default function StorefrontRenderer({
               })}
             </div>
           </section>
-        )}
+        );
 
-        {/* 5. RECENT BLOG ARTICLES */}
-        {sections.showBlog && recentBlogs.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      case "testimonials":
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-12`}>
+            <div className="mx-auto mb-8 max-w-2xl text-center">
+              <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
+                {block.title || "What Our Students Say"}
+              </h2>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-3">
+              {defaultTestimonials.map((t) => (
+                <div
+                  key={t.name}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 ${s.cardBg} ${s.cardBorder}`}
+                >
+                  <div>
+                    <div className="mb-3 flex gap-0.5 text-amber-400">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className={`text-sm leading-relaxed ${s.textMuted}`}>
+                      &ldquo;{t.quote}&rdquo;
+                    </p>
+                  </div>
+                  <div className="mt-5 border-t border-current/10 pt-3">
+                    <div className="text-sm font-bold">{t.name}</div>
+                    <div className={`text-xs ${s.textMuted}`}>{t.role}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case "blog":
+        if (recentBlogs.length === 0) return null;
+        return (
+          <section key={block.id || idx} className={`${containerClass} py-12`}>
             <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <h2
                   className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
                 >
-                  Latest Articles &amp; Guides
+                  {block.title || "Latest Articles & Guides"}
                 </h2>
                 <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
                   Actionable tutorials, study strategies, and academy updates.
@@ -428,42 +684,78 @@ export default function StorefrontRenderer({
               ))}
             </div>
           </section>
-        )}
+        );
 
-        {/* 6. FAQ SECTION */}
-        {sections.showFaq && (
-          <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+      case "faq":
+        return (
+          <section
+            key={block.id || idx}
+            className="mx-auto max-w-4xl px-5 py-12 sm:px-8"
+          >
             <div className="mb-8 text-center">
               <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                Frequently Asked Questions
+                {block.title || "Frequently Asked Questions"}
               </h2>
             </div>
             <div className="space-y-3">
-              {faqs.map((item) => (
-                <div
+              {defaultFaqs.map((item, i) => (
+                <details
                   key={item.q}
-                  className={`rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
+                  open={i === 0}
+                  className={`group rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
                 >
-                  <h3 className="flex items-start gap-2.5 text-base font-bold">
-                    <HelpCircle
-                      className={`mt-0.5 h-5 w-5 shrink-0 ${s.accentText}`}
-                    />
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-bold">
                     <span>{item.q}</span>
-                  </h3>
+                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+                  </summary>
                   <p
-                    className={`mt-2 pl-7 text-sm leading-relaxed ${s.textMuted}`}
+                    className={`mt-3 text-sm leading-relaxed ${s.textMuted}`}
                   >
                     {item.a}
                   </p>
-                </div>
+                </details>
               ))}
             </div>
           </section>
-        )}
+        );
 
-        {/* 7. CTA BANNER */}
-        {sections.showCta && (
-          <section className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+      case "rich_text":
+        return (
+          <section
+            key={block.id || idx}
+            className="mx-auto max-w-4xl px-5 py-10 sm:px-8"
+          >
+            <div
+              className={`rounded-3xl border p-6 sm:p-8 ${s.cardBg} ${s.cardBorder}`}
+            >
+              {block.badge && (
+                <span
+                  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${s.badgeBg} ${s.badgeText}`}
+                >
+                  {block.badge}
+                </span>
+              )}
+              {block.title && (
+                <h2
+                  className={`mt-2 text-2xl font-bold ${s.headingFont}`}
+                >
+                  {block.title}
+                </h2>
+              )}
+              {block.body && (
+                <div
+                  className={`mt-3 whitespace-pre-line text-sm leading-relaxed sm:text-base ${s.textMuted}`}
+                >
+                  {block.body}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+
+      case "cta":
+        return (
+          <section key={block.id || idx} className={`${containerClass} pb-16 pt-4`}>
             <div
               className={`rounded-3xl border p-8 text-center sm:p-12 ${
                 tpl.isDark
@@ -474,18 +766,19 @@ export default function StorefrontRenderer({
               <h2
                 className={`text-2xl font-bold text-white sm:text-3xl ${s.headingFont}`}
               >
-                Ready to Start Learning with {siteName}?
+                {block.title || `Ready to Start Learning with ${siteName}?`}
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-                Create your free student account in 30 seconds and unlock
-                courses, resources, and progress tracking.
+                {block.subtitle ||
+                  "Create your free student account in 30 seconds and unlock courses, resources, and progress tracking."}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/register"
+                  href={block.ctaHref || "/register"}
                   className={`inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold ${s.primaryBtn}`}
                 >
-                  Get Started Free <ArrowRight className="h-4 w-4" />
+                  {block.ctaLabel || "Get Started Free"}{" "}
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/contact"
@@ -496,6 +789,134 @@ export default function StorefrontRenderer({
               </div>
             </div>
           </section>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const heroBlocks = blocks.filter((b) => b.type === "hero");
+  const bodyBlocks = blocks.filter((b) => b.type !== "hero");
+
+  return (
+    <Suspense fallback={null}>
+      <TenantTemplateShell
+        initialSettings={settings}
+        initialAcademyName={siteName}
+        initialAcademySlug={academy.academySlug}
+        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
+        initialPreviewTemplateId={previewTemplateId}
+      >
+        {/* Full-bleed Hero always renders first */}
+        {heroBlocks.map((b, i) => renderBlock(b, i))}
+
+        {/* Body content: optionally paired with Left or Right Sidebar */}
+        {sidebar.enabled ? (
+          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div
+                className={`lg:col-span-8 ${
+                  sidebar.position === "left" ? "lg:order-2" : ""
+                }`}
+              >
+                {bodyBlocks.map((b, i) => renderBlock(b, i))}
+              </div>
+              <aside
+                className={`space-y-5 py-8 lg:col-span-4 ${
+                  sidebar.position === "left" ? "lg:order-1" : ""
+                }`}
+              >
+                {sidebar.showNoticeBoard && (
+                  <div
+                    className={`rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <h3 className="flex items-center gap-2 text-sm font-bold">
+                      <Bell className={`h-4 w-4 ${s.accentText}`} />
+                      Notice Board
+                    </h3>
+                    <ul className="mt-3 space-y-2.5 text-xs">
+                      {(sidebar.notices?.length
+                        ? sidebar.notices
+                        : [
+                            {
+                              title: "Admissions Open for Upcoming Batch",
+                              date: "Active",
+                              href: "/courses",
+                            },
+                            {
+                              title: "Download Student Handbook & Guide",
+                              date: "Docs",
+                              href: "/docs",
+                            },
+                          ]
+                      ).map((n, idx) => (
+                        <li
+                          key={idx}
+                          className="border-b border-current/10 pb-2 last:border-0 last:pb-0"
+                        >
+                          <Link
+                            href={n.href || "/courses"}
+                            className="font-semibold hover:underline"
+                          >
+                            {n.title}
+                          </Link>
+                          {n.date && (
+                            <div className={`mt-0.5 text-[11px] ${s.textMuted}`}>
+                              {n.date}
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {sidebar.showRecentPosts && recentBlogs.length > 0 && (
+                  <div
+                    className={`rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <h3 className="text-sm font-bold">Recent Articles</h3>
+                    <ul className="mt-3 space-y-2.5 text-xs">
+                      {recentBlogs.slice(0, 4).map((p) => (
+                        <li key={p._id}>
+                          <Link
+                            href={`/blog/${p.slug}`}
+                            className="font-semibold hover:underline"
+                          >
+                            {p.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {sidebar.showQuickContact && (
+                  <div
+                    className={`rounded-2xl border p-5 ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <h3 className="flex items-center gap-2 text-sm font-bold">
+                      <MessageCircle className={`h-4 w-4 ${s.accentText}`} />
+                      Need Help?
+                    </h3>
+                    <p className={`mt-2 text-xs leading-relaxed ${s.textMuted}`}>
+                      Have questions about enrollment or batch timings? Message
+                      our team directly.
+                    </p>
+                    <Link
+                      href="/contact"
+                      className={`mt-4 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold ${s.primaryBtn}`}
+                    >
+                      Contact Academy
+                    </Link>
+                  </div>
+                )}
+              </aside>
+            </div>
+          </div>
+        ) : (
+          bodyBlocks.map((b, i) => renderBlock(b, i))
         )}
       </TenantTemplateShell>
     </Suspense>

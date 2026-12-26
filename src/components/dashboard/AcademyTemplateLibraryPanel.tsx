@@ -1,22 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   Eye,
   LayoutTemplate,
   Loader2,
-  Palette,
+  PanelRight,
+  Plus,
+  RotateCcw,
   Save,
   Sparkles,
+  Trash2,
+  UploadCloud,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { TENANT_TEMPLATES } from "@/templates/registry";
+import { getTemplateBlueprint } from "@/templates/blueprints";
 import type {
-  HomepageHeroConfig,
-  HomepageSectionsConfig,
+  HomepageBlockItem,
+  HomepageBlockType,
+  HomepageSidebarConfig,
   TenantSiteSetting,
   TenantTemplateId,
 } from "@/types/cms.types";
@@ -31,30 +41,32 @@ interface Props {
   academyPortalUrl: string;
 }
 
-const DEFAULT_SECTIONS: HomepageSectionsConfig = {
-  showHero: true,
-  showStats: true,
-  showCourses: true,
-  showFeatures: true,
-  showTestimonials: true,
-  showBlog: true,
-  showFaq: true,
-  showCta: true,
-};
-
-const SECTION_LABELS: Array<{
-  key: keyof HomepageSectionsConfig;
+const BLOCK_CATALOG: Array<{
+  type: HomepageBlockType;
   label: string;
   desc: string;
 }> = [
-  { key: "showHero", label: "Hero Banner", desc: "Main H1 headline, tagline & CTA buttons" },
-  { key: "showStats", label: "Stats Bar", desc: "Courses count, active learners & completion metrics" },
-  { key: "showCourses", label: "Featured Courses", desc: "Published course catalog grid" },
-  { key: "showFeatures", label: "Why Choose Us", desc: "4 core academy benefits & highlights" },
-  { key: "showBlog", label: "Latest Blog Articles", desc: "Recent published SEO articles from your Blog CMS" },
-  { key: "showFaq", label: "FAQ Section", desc: "Common enrollment & student questions" },
-  { key: "showCta", label: "Bottom Conversion Banner", desc: "Final sign-up & support call-to-action" },
+  { type: "hero", label: "Hero Banner", desc: "Centered, Split Image, or Countdown" },
+  { type: "stats", label: "Stats Counter", desc: "Courses, learners & completion bar" },
+  { type: "courses", label: "Courses Grid", desc: "Published course cards showcase" },
+  { type: "media_split", label: "Image + Text Split", desc: "Visual banner with description & CTA" },
+  { type: "notice_board", label: "Notice Board / Routine", desc: "Academic notices & batch schedule" },
+  { type: "features", label: "Why Choose Us", desc: "4 key academy benefits" },
+  { type: "testimonials", label: "Testimonials / Reviews", desc: "Student reviews & achievers" },
+  { type: "blog", label: "Latest Blog Posts", desc: "Auto-pulls published SEO articles" },
+  { type: "faq", label: "FAQ Accordion", desc: "Expandable Q&A block" },
+  { type: "rich_text", label: "Custom Text / Tag", desc: "Announcement, mission or promo text" },
+  { type: "cta", label: "CTA Banner", desc: "Bottom sign-up conversion block" },
 ];
+
+const DEFAULT_SIDEBAR: HomepageSidebarConfig = {
+  enabled: false,
+  position: "right",
+  showNoticeBoard: true,
+  showRecentPosts: true,
+  showQuickContact: true,
+  notices: [],
+};
 
 export default function AcademyTemplateLibraryPanel({
   academyPortalUrl,
@@ -62,11 +74,12 @@ export default function AcademyTemplateLibraryPanel({
   const [settings, setSettings] = useState<TenantSiteSetting | null>(null);
   const [loading, setLoading] = useState(true);
   const [activatingId, setActivatingId] = useState<string | null>(null);
-  const [savingLayout, setSavingLayout] = useState(false);
+  const [savingBuilder, setSavingBuilder] = useState(false);
 
-  const [hero, setHero] = useState<HomepageHeroConfig>({});
-  const [sections, setSections] =
-    useState<HomepageSectionsConfig>(DEFAULT_SECTIONS);
+  const [blocks, setBlocks] = useState<HomepageBlockItem[]>([]);
+  const [sidebar, setSidebar] = useState<HomepageSidebarConfig>(DEFAULT_SIDEBAR);
+  const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
+  const [uploadingBlockId, setUploadingBlockId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -76,8 +89,18 @@ export default function AcademyTemplateLibraryPanel({
         const res = await api.get<TenantSiteSetting>("/cms/manage/settings");
         if (active && res.data) {
           setSettings(res.data);
-          setHero(res.data.hero || {});
-          setSections({ ...DEFAULT_SECTIONS, ...(res.data.sections || {}) });
+          const tplId = (res.data.templateId ||
+            "editorial-emerald") as TenantTemplateId;
+          const bp = getTemplateBlueprint(
+            tplId,
+            res.data.siteName || "My Academy"
+          );
+          setBlocks(
+            res.data.homepageBlocks && res.data.homepageBlocks.length > 0
+              ? res.data.homepageBlocks
+              : bp.blocks
+          );
+          setSidebar(res.data.sidebarConfig || bp.sidebar);
         }
       } catch (err) {
         toast.error(
@@ -96,12 +119,24 @@ export default function AcademyTemplateLibraryPanel({
   const handleActivateTemplate = async (templateId: TenantTemplateId) => {
     setActivatingId(templateId);
     try {
+      const bp = getTemplateBlueprint(
+        templateId,
+        settings?.siteName || "My Academy"
+      );
       const res = await api.patch<TenantSiteSetting>("/cms/manage/settings", {
         templateId,
+        homepageBlocks: bp.blocks,
+        sidebarConfig: bp.sidebar,
       });
-      if (res.data) setSettings(res.data);
+      if (res.data) {
+        setSettings(res.data);
+        setBlocks(bp.blocks);
+        setSidebar(bp.sidebar);
+      }
       const chosen = TENANT_TEMPLATES.find((t) => t.id === templateId);
-      toast.success(`Template switched to "${chosen?.name || templateId}"!`);
+      toast.success(
+        `Activated "${chosen?.name || templateId}" with its signature layout!`
+      );
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not activate template."
@@ -111,21 +146,82 @@ export default function AcademyTemplateLibraryPanel({
     }
   };
 
-  const handleSaveHeroAndSections = async () => {
-    setSavingLayout(true);
+  const handleAddBlock = (type: HomepageBlockType) => {
+    const newBlock: HomepageBlockItem = {
+      id: `${type}-${Date.now()}`,
+      type,
+      visible: true,
+      variant: type === "hero" ? "centered" : type === "media_split" ? "image-right" : undefined,
+      title:
+        type === "media_split"
+          ? "Learn With Visual Mentorship"
+          : type === "notice_board"
+          ? "Academy Notice Board"
+          : type === "rich_text"
+          ? "Special Announcement"
+          : undefined,
+      body:
+        type === "rich_text" || type === "media_split"
+          ? "Add your custom academy highlights, batch details, or story here."
+          : undefined,
+      imageUrl: type === "media_split" ? "/media/courses/chemistry-cover.svg" : undefined,
+      ctaLabel: type === "media_split" ? "Explore Courses" : undefined,
+      ctaHref: type === "media_split" ? "/courses" : undefined,
+    };
+    setBlocks((prev) => [...prev, newBlock]);
+    setExpandedBlockId(newBlock.id);
+    toast.success(`Added "${type.replace("_", " ")}" block — click Save Layout to publish.`);
+  };
+
+  const handleMoveBlock = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= blocks.length) return;
+    const next = [...blocks];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    setBlocks(next);
+  };
+
+  const handleUpdateBlock = (id: string, patch: Partial<HomepageBlockItem>) => {
+    setBlocks((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, ...patch } : b))
+    );
+  };
+
+  const handleBlockImageUpload = async (
+    blockId: string,
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingBlockId(blockId);
+    try {
+      const uploaded = await api.uploadCmsMedia(file);
+      handleUpdateBlock(blockId, { imageUrl: uploaded.url });
+      toast.success("Image hosted on your domain (/media/)!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setUploadingBlockId(null);
+      e.target.value = "";
+    }
+  };
+
+  const handleSaveBuilder = async () => {
+    setSavingBuilder(true);
     try {
       const res = await api.patch<TenantSiteSetting>("/cms/manage/settings", {
-        hero,
-        sections,
+        homepageBlocks: blocks,
+        sidebarConfig: sidebar,
       });
       if (res.data) setSettings(res.data);
-      toast.success("Homepage hero & section visibility saved!");
+      toast.success("Homepage builder blocks & sidebar saved!");
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Could not save homepage layout."
+        err instanceof Error ? err.message : "Could not save homepage builder."
       );
     } finally {
-      setSavingLayout(false);
+      setSavingBuilder(false);
     }
   };
 
@@ -162,18 +258,19 @@ export default function AcademyTemplateLibraryPanel({
     );
   }
 
-  const activeId = settings?.templateId || "editorial-emerald";
+  const activeId = (settings?.templateId ||
+    "editorial-emerald") as TenantTemplateId;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#16181D]">
-            Website Template Library
+            Templates &amp; Homepage Builder
           </h2>
           <p className="mt-1 text-sm text-[#57534E]">
-            Switch your storefront design anytime with 1 click — all courses,
-            blogs, docs &amp; SEO settings stay 100% intact.
+            Choose a signature template, then add, reorder, or customize
+            homepage blocks &amp; optional sidebar — zero coding required.
           </p>
         </div>
         {academyPortalUrl && (
@@ -189,7 +286,7 @@ export default function AcademyTemplateLibraryPanel({
         )}
       </div>
 
-      {/* 5 SEO-Friendly Templates Grid */}
+      {/* 1. 5 SIGNATURE TEMPLATES */}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {TENANT_TEMPLATES.map((tpl) => {
           const isActive = activeId === tpl.id;
@@ -207,18 +304,14 @@ export default function AcademyTemplateLibraryPanel({
                   : "border-[#E6E2D8] hover:border-[#1B6B44]/50"
               }`}
             >
-              {/* Visual Mini Mockup Header */}
               <div
                 className="relative h-36 p-4"
                 style={{ backgroundColor: tpl.swatches.bg }}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                    style={{
-                      backgroundColor: tpl.swatches.primary,
-                      color: tpl.id === "classic-institution" ? "#FFF" : "#FFF",
-                    }}
+                    className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                    style={{ backgroundColor: tpl.swatches.primary }}
                   >
                     {tpl.category}
                   </span>
@@ -229,7 +322,6 @@ export default function AcademyTemplateLibraryPanel({
                   )}
                 </div>
 
-                {/* Mini layout preview bars */}
                 <div className="mt-4 space-y-2">
                   <div
                     className="h-3 w-3/4 rounded-full opacity-90"
@@ -319,116 +411,410 @@ export default function AcademyTemplateLibraryPanel({
         })}
       </div>
 
-      {/* Homepage Hero Copy & Section Visibility Controls */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-[#E6E2D8] bg-white p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <LayoutTemplate className="h-4 w-4 text-[#1B6B44]" />
-            <h3 className="text-base font-bold text-[#16181D]">
-              Homepage Hero Content
-            </h3>
+      {/* 2. VISUAL HOMEPAGE SECTION BUILDER + SIDEBAR CONTROLS */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left 2 cols: Active Blocks Stack */}
+        <Card className="border-[#E6E2D8] bg-white p-6 lg:col-span-2">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <LayoutTemplate className="h-5 w-5 text-[#1B6B44]" />
+              <div>
+                <h3 className="text-base font-bold text-[#16181D]">
+                  Homepage Section Builder ({blocks.length} Blocks)
+                </h3>
+                <p className="text-xs text-[#57534E]">
+                  Reorder, edit, hide, or add modular sections to make your
+                  homepage unique.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const bp = getTemplateBlueprint(
+                    activeId,
+                    settings?.siteName || "My Academy"
+                  );
+                  setBlocks(bp.blocks);
+                  setSidebar(bp.sidebar);
+                  toast.success("Reset to template default blocks (click Save Layout).");
+                }}
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset Default
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={savingBuilder}
+                onClick={() => void handleSaveBuilder()}
+                className="bg-[#1B6B44] text-white hover:bg-[#145334]"
+              >
+                {savingBuilder ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
+                Save Layout
+              </Button>
+            </div>
           </div>
-          <div className="space-y-4">
-            <div>
-              <Label>Top Badge Text</Label>
-              <Input
-                value={hero.badge || ""}
-                onChange={(e) => setHero({ ...hero, badge: e.target.value })}
-                placeholder="e.g., Official Learning Academy"
-              />
-            </div>
-            <div>
-              <Label>Hero Headline (H1 — SEO Primary Heading)</Label>
-              <Input
-                value={hero.headline || ""}
-                onChange={(e) => setHero({ ...hero, headline: e.target.value })}
-                placeholder="e.g., Master Spoken English & IELTS with Jahangir Kabir"
-              />
-            </div>
-            <div>
-              <Label>Hero Subheadline</Label>
-              <textarea
-                rows={3}
-                value={hero.subheadline || ""}
-                onChange={(e) =>
-                  setHero({ ...hero, subheadline: e.target.value })
-                }
-                placeholder="Short, clear description of what students achieve..."
-                className="w-full rounded-xl border border-[#D8D3C8] bg-white px-3 py-2 text-sm text-[#16181D] focus:border-[#1B6B44] focus:outline-none"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Primary CTA Label</Label>
-                <Input
-                  value={hero.primaryCtaLabel || ""}
-                  onChange={(e) =>
-                    setHero({ ...hero, primaryCtaLabel: e.target.value })
-                  }
-                  placeholder="Explore Courses"
-                />
-              </div>
-              <div>
-                <Label>Primary CTA Link</Label>
-                <Input
-                  value={hero.primaryCtaHref || ""}
-                  onChange={(e) =>
-                    setHero({ ...hero, primaryCtaHref: e.target.value })
-                  }
-                  placeholder="/courses"
-                />
-              </div>
-            </div>
+
+          <div className="space-y-3">
+            {blocks.map((block, index) => {
+              const isExpanded = expandedBlockId === block.id;
+              const catalogMeta = BLOCK_CATALOG.find(
+                (c) => c.type === block.type
+              );
+              return (
+                <div
+                  key={block.id}
+                  className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F5]/60"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={block.visible}
+                        onChange={(e) =>
+                          handleUpdateBlock(block.id, {
+                            visible: e.target.checked,
+                          })
+                        }
+                        className="h-4 w-4 accent-[#1B6B44]"
+                        title="Show/Hide block"
+                      />
+                      <div>
+                        <div className="text-sm font-bold text-[#16181D]">
+                          {catalogMeta?.label || block.type}
+                          {block.variant ? (
+                            <span className="ml-2 rounded-full bg-[#1B6B44]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1B6B44]">
+                              {block.variant}
+                            </span>
+                          ) : null}
+                        </div>
+                        {block.title && (
+                          <div className="line-clamp-1 text-xs text-[#57534E]">
+                            {block.title}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => handleMoveBlock(index, -1)}
+                        className="rounded-lg p-1.5 text-[#57534E] hover:bg-white disabled:opacity-30 cursor-pointer"
+                        title="Move up"
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === blocks.length - 1}
+                        onClick={() => handleMoveBlock(index, 1)}
+                        className="rounded-lg p-1.5 text-[#57534E] hover:bg-white disabled:opacity-30 cursor-pointer"
+                        title="Move down"
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedBlockId(isExpanded ? null : block.id)
+                        }
+                        className="rounded-lg p-1.5 text-[#1B6B44] hover:bg-white cursor-pointer"
+                        title="Edit block"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBlocks((prev) =>
+                            prev.filter((b) => b.id !== block.id)
+                          )
+                        }
+                        className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        title="Delete block"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="space-y-3 border-t border-[#E6E2D8] bg-white p-4">
+                      {block.type === "hero" && (
+                        <div>
+                          <Label>Hero Style Variant</Label>
+                          <select
+                            value={block.variant || "centered"}
+                            onChange={(e) =>
+                              handleUpdateBlock(block.id, {
+                                variant: e.target.value,
+                              })
+                            }
+                            className="h-10 w-full rounded-xl border border-[#D8D3C8] bg-white px-3 text-sm"
+                          >
+                            <option value="centered">Centered Editorial</option>
+                            <option value="split">Split (Text + Right Image)</option>
+                            <option value="countdown">Admission Countdown Banner</option>
+                          </select>
+                        </div>
+                      )}
+
+                      {block.type === "media_split" && (
+                        <div>
+                          <Label>Image Position</Label>
+                          <select
+                            value={block.variant || "image-right"}
+                            onChange={(e) =>
+                              handleUpdateBlock(block.id, {
+                                variant: e.target.value,
+                              })
+                            }
+                            className="h-10 w-full rounded-xl border border-[#D8D3C8] bg-white px-3 text-sm"
+                          >
+                            <option value="image-right">Image on Right</option>
+                            <option value="image-left">Image on Left</option>
+                          </select>
+                        </div>
+                      )}
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <Label>Heading / Title</Label>
+                          <Input
+                            value={block.title || ""}
+                            onChange={(e) =>
+                              handleUpdateBlock(block.id, {
+                                title: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                        <div>
+                          <Label>Badge / Tag (optional)</Label>
+                          <Input
+                            value={block.badge || ""}
+                            onChange={(e) =>
+                              handleUpdateBlock(block.id, {
+                                badge: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      {(block.type === "hero" ||
+                        block.type === "media_split" ||
+                        block.type === "rich_text" ||
+                        block.type === "cta") && (
+                        <div>
+                          <Label>Description / Body Text</Label>
+                          <textarea
+                            rows={3}
+                            value={block.body || block.subtitle || ""}
+                            onChange={(e) =>
+                              handleUpdateBlock(block.id, {
+                                body: e.target.value,
+                                subtitle: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-xl border border-[#D8D3C8] bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                      )}
+
+                      {(block.type === "hero" || block.type === "media_split") && (
+                        <div>
+                          <Label>Section Image (First-Party /media/ Hosting)</Label>
+                          <div className="flex gap-2">
+                            <Input
+                              value={block.imageUrl || ""}
+                              onChange={(e) =>
+                                handleUpdateBlock(block.id, {
+                                  imageUrl: e.target.value,
+                                })
+                              }
+                              placeholder="/media/..."
+                            />
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D8D3C8] bg-[#FAF9F5] px-3 text-xs font-semibold hover:bg-[#F2EFE8]">
+                              {uploadingBlockId === block.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <UploadCloud className="h-4 w-4" />
+                              )}
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) =>
+                                  void handleBlockImageUpload(block.id, e)
+                                }
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      )}
+
+                      {(block.type === "hero" ||
+                        block.type === "media_split" ||
+                        block.type === "cta") && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <Label>Button Label</Label>
+                            <Input
+                              value={block.ctaLabel || ""}
+                              onChange={(e) =>
+                                handleUpdateBlock(block.id, {
+                                  ctaLabel: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <Label>Button Link</Label>
+                            <Input
+                              value={block.ctaHref || ""}
+                              onChange={(e) =>
+                                handleUpdateBlock(block.id, {
+                                  ctaHref: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </Card>
 
-        <Card className="border-[#E6E2D8] bg-white p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Palette className="h-4 w-4 text-[#1B6B44]" />
-            <h3 className="text-base font-bold text-[#16181D]">
-              Homepage Sections Visibility
+        {/* Right Col: + Add Block Palette + Sidebar Toggle */}
+        <div className="space-y-6">
+          <Card className="border-[#E6E2D8] bg-white p-5">
+            <h3 className="mb-3 text-sm font-bold text-[#16181D]">
+              + Add Section Block
             </h3>
-          </div>
-          <div className="space-y-3">
-            {SECTION_LABELS.map((item) => (
-              <label
-                key={item.key}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E6E2D8] px-3.5 py-2.5 hover:bg-[#FAF9F5]"
-              >
-                <div>
-                  <div className="text-sm font-semibold text-[#16181D]">
-                    {item.label}
+            <div className="grid grid-cols-1 gap-2">
+              {BLOCK_CATALOG.map((item) => (
+                <button
+                  key={item.type}
+                  type="button"
+                  onClick={() => handleAddBlock(item.type)}
+                  className="flex items-center justify-between rounded-xl border border-[#E6E2D8] px-3 py-2 text-left transition-colors hover:border-[#1B6B44] hover:bg-[#FAF9F5] cursor-pointer"
+                >
+                  <div>
+                    <div className="text-xs font-bold text-[#16181D]">
+                      {item.label}
+                    </div>
+                    <div className="text-[11px] text-[#57534E]">{item.desc}</div>
                   </div>
-                  <div className="text-xs text-[#57534E]">{item.desc}</div>
-                </div>
+                  <Plus className="h-4 w-4 shrink-0 text-[#1B6B44]" />
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="border-[#E6E2D8] bg-white p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <PanelRight className="h-4 w-4 text-[#1B6B44]" />
+              <h3 className="text-sm font-bold text-[#16181D]">
+                Homepage Sidebar Settings
+              </h3>
+            </div>
+            <div className="space-y-3 text-xs">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E6E2D8] p-3 font-semibold">
+                <span>Enable Homepage Sidebar</span>
                 <input
                   type="checkbox"
-                  checked={Boolean(sections[item.key])}
+                  checked={sidebar.enabled}
                   onChange={(e) =>
-                    setSections({ ...sections, [item.key]: e.target.checked })
+                    setSidebar({ ...sidebar, enabled: e.target.checked })
                   }
                   className="h-4 w-4 accent-[#1B6B44]"
                 />
               </label>
-            ))}
-          </div>
 
-          <div className="mt-5 flex justify-end">
-            <Button
-              type="button"
-              disabled={savingLayout}
-              onClick={() => void handleSaveHeroAndSections()}
-              className="bg-[#1B6B44] text-white hover:bg-[#145334]"
-            >
-              {savingLayout ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
+              {sidebar.enabled && (
+                <>
+                  <div>
+                    <Label>Sidebar Position</Label>
+                    <select
+                      value={sidebar.position}
+                      onChange={(e) =>
+                        setSidebar({
+                          ...sidebar,
+                          position: e.target.value as "left" | "right",
+                        })
+                      }
+                      className="h-9 w-full rounded-xl border border-[#D8D3C8] bg-white px-2.5 text-xs"
+                    >
+                      <option value="right">Right Sidebar</option>
+                      <option value="left">Left Sidebar</option>
+                    </select>
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sidebar.showNoticeBoard}
+                      onChange={(e) =>
+                        setSidebar({
+                          ...sidebar,
+                          showNoticeBoard: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#1B6B44]"
+                    />
+                    Show Notice Board widget
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sidebar.showRecentPosts}
+                      onChange={(e) =>
+                        setSidebar({
+                          ...sidebar,
+                          showRecentPosts: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#1B6B44]"
+                    />
+                    Show Recent Blog Posts widget
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sidebar.showQuickContact}
+                      onChange={(e) =>
+                        setSidebar({
+                          ...sidebar,
+                          showQuickContact: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[#1B6B44]"
+                    />
+                    Show Quick Contact widget
+                  </label>
+                </>
               )}
-              Save Homepage Layout
-            </Button>
-          </div>
-        </Card>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );
