@@ -1,29 +1,41 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Award,
+  BookOpen,
+  CreditCard,
   ExternalLink,
   FileText,
+  LayoutDashboard,
+  LifeBuoy,
   Lock,
   Maximize2,
+  Megaphone,
   MessageSquare,
   PlayCircle,
   Send,
   Loader2,
+  User as UserIcon,
 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import WorkspaceShell, {
+  type WorkspaceNavItem,
+} from "@/components/layout/WorkspaceShell";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import DynamicVideoWatermark from "@/components/courses/DynamicVideoWatermark";
+import StudentAiTutorWidget from "@/components/dashboard/StudentAiTutorWidget";
 import { useAuth } from "@/context/AuthContext";
+import { useTenantBrand } from "@/hooks/useTenantBrand";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { LessonPlayerSkeleton } from "@/components/ui/Skeleton";
+import {
+  LessonPlayerSkeleton,
+  WorkspaceSkeleton,
+} from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
@@ -42,6 +54,7 @@ function LessonPlayerContent() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
   const { user } = useAuth();
+  const { isTenant, displayName, brand } = useTenantBrand();
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [course, setCourse] = useState<LearningCourseData | null>(null);
@@ -97,24 +110,29 @@ function LessonPlayerContent() {
     return course.modules?.[0]?.lessons?.[0] ?? null;
   }, [course, activeLessonId]);
 
-  const loadComments = useCallback(async () => {
-    if (!course?._id || !activeLesson?._id) return;
-    setCommentsLoading(true);
-    try {
-      const res = await api.get<LessonCommentItem[]>(
-        `/courses/${course._id}/lessons/${activeLesson._id}/comments`
-      );
-      setComments(res.data ?? []);
-    } catch {
-      setComments([]);
-    } finally {
-      setCommentsLoading(false);
-    }
-  }, [course?._id, activeLesson?._id]);
+  const currentCourseId = course?._id;
+  const currentLessonId = activeLesson?._id;
 
   useEffect(() => {
-    void loadComments();
-  }, [loadComments]);
+    if (!currentCourseId || !currentLessonId) return;
+    let active = true;
+    const fetchComments = async () => {
+      try {
+        const res = await api.get<LessonCommentItem[]>(
+          `/courses/${currentCourseId}/lessons/${currentLessonId}/comments`
+        );
+        if (active) setComments(res.data ?? []);
+      } catch {
+        if (active) setComments([]);
+      } finally {
+        if (active) setCommentsLoading(false);
+      }
+    };
+    void fetchComments();
+    return () => {
+      active = false;
+    };
+  }, [currentCourseId, currentLessonId]);
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,15 +157,78 @@ function LessonPlayerContent() {
 
   const embedUrl = toEmbedVideoUrl(activeLesson?.videoUrl);
 
-  return (
-    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
-      <SoftBackdrop />
-      <Navbar />
+  const navItems: WorkspaceNavItem[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: <LayoutDashboard className="h-4 w-4" />,
+      href: "/portal?section=overview",
+      sectionLabel: "Learn",
+    },
+    {
+      id: "courses",
+      label: "My Courses",
+      icon: <BookOpen className="h-4 w-4" />,
+      href: "/portal?section=courses",
+    },
+    {
+      id: "certificates",
+      label: "Certificates",
+      icon: <Award className="h-4 w-4" />,
+      href: "/portal?section=certificates",
+    },
+    {
+      id: "notices",
+      label: "Notices",
+      icon: <Megaphone className="h-4 w-4" />,
+      href: "/portal?section=notices",
+    },
+    {
+      id: "payments",
+      label: "Payments & Receipts",
+      icon: <CreditCard className="h-4 w-4" />,
+      href: "/portal?section=payments",
+      sectionLabel: "Account & Billing",
+    },
+    {
+      id: "support",
+      label: "Academy Support",
+      icon: <LifeBuoy className="h-4 w-4" />,
+      href: "/portal?section=support",
+    },
+    {
+      id: "profile",
+      label: "Profile & Academic",
+      icon: <UserIcon className="h-4 w-4" />,
+      href: "/portal?section=profile",
+    },
+  ];
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+  return (
+    <WorkspaceShell
+      brandTitle={isTenant ? displayName : "Student Portal"}
+      brandSubtitle="Student Learning Workspace"
+      brandLogoUrl={brand?.logoUrl}
+      isWhiteLabel={isTenant}
+      navItems={navItems}
+      activeId="courses"
+      headerActions={
         <Link
           href="/portal?section=courses"
-          className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition hover:text-[#16181D]"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "gap-1.5"
+          )}
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>My Courses</span>
+        </Link>
+      }
+    >
+      <div className="space-y-6">
+        <Link
+          href="/portal?section=courses"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition hover:text-[#16181D]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to My Courses
@@ -412,22 +493,21 @@ function LessonPlayerContent() {
             </aside>
           </div>
         )}
-      </main>
+      </div>
 
-      <Footer />
-    </div>
+      {course && (
+        <StudentAiTutorWidget
+          academyName={isTenant ? displayName : "ShikhaiBD"}
+          courses={[{ _id: course._id, title: course.title }]}
+        />
+      )}
+    </WorkspaceShell>
   );
 }
 
 export default function LearnCoursePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0] text-[#57534E]">
-          Loading lesson player...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProtectedRoute>
         <LessonPlayerContent />
       </ProtectedRoute>

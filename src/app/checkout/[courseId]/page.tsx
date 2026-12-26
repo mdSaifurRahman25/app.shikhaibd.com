@@ -14,7 +14,7 @@ import {
   Smartphone,
   Users,
 } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
+import AuthenticatedMinimalHeader from "@/components/layout/AuthenticatedMinimalHeader";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -168,7 +168,7 @@ function CheckoutContent() {
   return (
     <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
-      <Navbar />
+      <AuthenticatedMinimalHeader badgeLabel="Secure Course Checkout" />
 
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <Link

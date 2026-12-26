@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Ban, ArrowLeft } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
+import AuthenticatedMinimalHeader from "@/components/layout/AuthenticatedMinimalHeader";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,7 @@ function PaymentCancelledContent() {
   return (
     <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
-      <Navbar />
+      <AuthenticatedMinimalHeader badgeLabel="Payment Status" />
 
       <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 items-center px-4 py-14 sm:px-6">
         <Card className="w-full p-6 text-center sm:p-8">

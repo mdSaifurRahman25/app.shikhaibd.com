@@ -12,7 +12,7 @@ import {
   Clock,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import Navbar from "@/components/layout/Navbar";
+import AuthenticatedMinimalHeader from "@/components/layout/AuthenticatedMinimalHeader";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
 import { Badge } from "@/components/ui/badge";
@@ -148,7 +148,7 @@ function PaymentSuccessContent() {
     <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
       <SoftBackdrop />
       <div className="print:hidden">
-        <Navbar />
+        <AuthenticatedMinimalHeader badgeLabel="Payment Confirmation" />
       </div>
 
       <main className="relative z-10 mx-auto flex w-full max-w-xl flex-1 items-center px-4 py-14 sm:px-6">
