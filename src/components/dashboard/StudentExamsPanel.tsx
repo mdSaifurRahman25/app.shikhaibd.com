@@ -189,10 +189,11 @@ export default function StudentExamsPanel({
         setActiveSession(res.data);
         setAnswers({});
         setTabSwitches(0);
+        // Always trust server remainingSeconds for timed exams (even when 0 -> auto-submit)
         setSecondsLeft(
-          res.data.remainingSeconds > 0
-            ? res.data.remainingSeconds
-            : res.data.exam.durationMinutes * 60
+          res.data.exam.durationMinutes > 0
+            ? Math.max(0, res.data.remainingSeconds)
+            : 0
         );
       }
     } catch (err) {
@@ -284,7 +285,14 @@ export default function StudentExamsPanel({
                       key={oIdx}
                       type="button"
                       onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [q._id]: oIdx }))
+                        setAnswers((prev) => {
+                          if (prev[q._id] === oIdx) {
+                            const copy = { ...prev };
+                            delete copy[q._id];
+                            return copy;
+                          }
+                          return { ...prev, [q._id]: oIdx };
+                        })
                       }
                       className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition sm:text-sm ${
                         picked

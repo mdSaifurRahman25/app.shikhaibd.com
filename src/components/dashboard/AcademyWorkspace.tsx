@@ -1137,7 +1137,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                   </p>
                   <p className="mt-1 text-xs text-[#78716C]">
                     Plan:{" "}
-                    {(data.academy?.subscriptionPlan || "free").toUpperCase()}
+                    {(data.academy?.subscriptionPlan || "free").replace(/_/g, " ").toUpperCase()}
                   </p>
                 </Card>
               </div>
@@ -2279,7 +2279,7 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
                 <div>
                   <Badge variant="cyan">
                     Current Plan:{" "}
-                    {(data.academy?.subscriptionPlan || "free").toUpperCase()}
+                    {(data.academy?.subscriptionPlan || "free").replace(/_/g, " ").toUpperCase()}
                   </Badge>
                   <h3 className="mt-2 text-lg font-semibold">
                     Status:{" "}

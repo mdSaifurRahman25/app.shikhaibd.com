@@ -58,6 +58,7 @@ export default function AcademyExamsPanel({ courses }: AcademyExamsPanelProps) {
   const [exams, setExams] = useState<ManagerExamItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Builder form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -178,15 +179,36 @@ export default function AcademyExamsPanel({ courses }: AcademyExamsPanelProps) {
       toast.error("Please enter an exam or quiz title.");
       return;
     }
-    const cleanQuestions = questions
-      .map((q) => ({
-        question: q.question.trim(),
-        options: q.options.map((o) => o.trim()).filter(Boolean),
-        correctOptionIndex: q.correctOptionIndex,
+    const cleanQuestions: ExamQuestionDraft[] = [];
+    for (let i = 0; i < questions.length; i += 1) {
+      const q = questions[i];
+      const trimmedQuestion = q.question.trim();
+      const nonEmptyEntries = q.options
+        .map((o, idx) => ({ text: o.trim(), origIdx: idx }))
+        .filter((entry) => entry.text.length > 0);
+
+      if (trimmedQuestion.length < 3 || nonEmptyEntries.length < 2) {
+        continue;
+      }
+
+      const remappedCorrectIdx = nonEmptyEntries.findIndex(
+        (entry) => entry.origIdx === q.correctOptionIndex
+      );
+      if (remappedCorrectIdx === -1) {
+        toast.error(
+          `Question #${i + 1}: The selected correct option cannot be blank.`
+        );
+        return;
+      }
+
+      cleanQuestions.push({
+        question: trimmedQuestion,
+        options: nonEmptyEntries.map((entry) => entry.text),
+        correctOptionIndex: remappedCorrectIdx,
         explanation: (q.explanation || "").trim(),
         topic: (q.topic || "").trim(),
-      }))
-      .filter((q) => q.question.length >= 3 && q.options.length >= 2);
+      });
+    }
 
     if (cleanQuestions.length === 0) {
       toast.error("Please add at least 1 valid MCQ question with 2+ options.");
@@ -244,6 +266,7 @@ export default function AcademyExamsPanel({ courses }: AcademyExamsPanelProps) {
       await api.delete(`/exams/manage/${id}`);
       toast.success("Exam deleted.");
       setExams((prev) => prev.filter((e) => e._id !== id));
+      setConfirmDeleteId(null);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not delete exam."
@@ -428,13 +451,32 @@ export default function AcademyExamsPanel({ courses }: AcademyExamsPanelProps) {
                       >
                         <Pencil className="h-3 w-3" /> Edit
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteExam(exam._id)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
+                      {confirmDeleteId === exam._id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteExam(exam._id)}
+                            className="btn-solid inline-flex cursor-pointer items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="inline-flex cursor-pointer items-center rounded-lg border border-[#D8D3C8] px-2 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#FAF9F5]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(exam._id)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </Card>
