@@ -998,11 +998,8 @@ export default function AcademyWorkspace({ mode }: AcademyWorkspaceProps) {
             <div className="space-y-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <Badge variant="cyan">
-                    {isOwner ? "Academy Owner Workspace" : "Academy Staff Studio"}
-                  </Badge>
-                  <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                    {academyDisplayTitle}
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+                    Overview
                   </h1>
                   <p className="mt-1 text-sm text-zinc-400">
                     Manage your courses, enrolled learners, team staff, and

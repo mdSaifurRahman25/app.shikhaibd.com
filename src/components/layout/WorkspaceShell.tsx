@@ -82,46 +82,19 @@ export default function WorkspaceShell({
 
   const activeItem = navItems.find((item) => item.id === activeId);
 
-  const renderWorkspaceCard = () => (
-    <div className="px-3 pt-3 pb-1">
-      <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#1F2229] px-3 py-2.5">
-        {isWhiteLabel && brandLogoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={brandLogoUrl}
-            alt={brandTitle}
-            className="h-7 w-7 shrink-0 rounded-lg border border-white/15 object-cover"
-          />
-        ) : (
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1B6B44] text-white">
-            <GraduationCap className="h-3.5 w-3.5" />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-            {isWhiteLabel ? "Academy" : "Platform"}
-          </p>
-          <p className="truncate text-xs font-semibold text-white">
-            {brandSubtitle || brandTitle}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-
   const renderNavList = () => (
-    <nav className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
-      {navItems.map((item) => {
+    <nav className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2">
+      {navItems.map((item, idx) => {
         const isActive = item.id === activeId;
         const baseClasses = cn(
-          "group relative flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-all duration-150",
+          "group relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150",
           isActive
             ? "bg-[#252A30] text-white font-semibold shadow-xs before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#22C55E]"
-            : "text-zinc-400 hover:scale-[1.015] hover:bg-white/[0.06] hover:text-zinc-100"
+            : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
         );
 
         const iconClasses = cn(
-          "flex h-4 w-4 shrink-0 items-center justify-center transition-transform duration-150 group-hover:scale-110",
+          "flex h-3.5 w-3.5 shrink-0 items-center justify-center transition-transform duration-150 group-hover:scale-105 [&>svg]:h-3.5 [&>svg]:w-3.5",
           isActive ? "text-[#22C55E]" : "text-zinc-400 group-hover:text-zinc-100"
         );
 
@@ -137,12 +110,17 @@ export default function WorkspaceShell({
         return (
           <div key={item.id}>
             {item.sectionLabel ? (
-              <div className="mt-4 mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+              <div
+                className={cn(
+                  "mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500",
+                  idx === 0 ? "mt-1" : "mt-3"
+                )}
+              >
                 {item.sectionLabel}
               </div>
             ) : (
               item.dividerBefore && (
-                <div className="my-2.5 border-t border-white/[0.07]" />
+                <div className="my-2 border-t border-white/[0.07]" />
               )
             )}
             {item.href ? (
@@ -215,7 +193,6 @@ export default function WorkspaceShell({
           </button>
         </div>
 
-        {renderWorkspaceCard()}
         {renderNavList()}
 
         <div className="border-t border-white/[0.07] p-3">
@@ -276,7 +253,6 @@ export default function WorkspaceShell({
               </button>
             </div>
 
-            {renderWorkspaceCard()}
             {renderNavList()}
 
             <div className="border-t border-white/[0.08] p-3">
