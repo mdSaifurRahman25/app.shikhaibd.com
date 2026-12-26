@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const pageEntries: MetadataRoute.Sitemap = data.pages.map((p) => ({
-    url: `${origin}/p/${p.slug}`,
+    url: `${origin}/${p.slug}`,
     lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
     changeFrequency: "monthly",
     priority: 0.65,

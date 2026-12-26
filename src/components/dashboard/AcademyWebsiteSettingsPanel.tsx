@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface Props {
   academyPortalUrl: string;
@@ -34,6 +35,9 @@ export default function AcademyWebsiteSettingsPanel({
   const [saving, setSaving] = useState(false);
   const [pinging, setPinging] = useState(false);
   const [keywordsText, setKeywordsText] = useState("");
+  const [smtpPassword, setSmtpPassword] = useState("");
+  const [testEmailTo, setTestEmailTo] = useState("");
+  const [sendingTest, setSendingTest] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -90,13 +94,24 @@ export default function AcademyWebsiteSettingsPanel({
         footerQuickLinks: form.footerQuickLinks || [],
         footerResourceLinks: form.footerResourceLinks || [],
         socialLinks: form.socialLinks || {},
+        smtpConfig: {
+          enabled: Boolean(form.smtpConfig?.enabled),
+          host: form.smtpConfig?.host || "",
+          port: Number(form.smtpConfig?.port) || 587,
+          secure: Boolean(form.smtpConfig?.secure),
+          user: form.smtpConfig?.user || "",
+          ...(smtpPassword.trim() ? { pass: smtpPassword.trim() } : {}),
+          fromName: form.smtpConfig?.fromName || "",
+          fromEmail: form.smtpConfig?.fromEmail || "",
+        },
       };
       const res = await api.patch<TenantSiteSetting>(
         "/cms/manage/settings",
         payload
       );
       if (res.data) setForm(res.data);
-      toast.success("Website SEO, Header, Footer & Social settings saved!");
+      setSmtpPassword("");
+      toast.success("Website SEO, Header, Footer & SMTP settings saved!");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not save website settings."
@@ -128,6 +143,25 @@ export default function AcademyWebsiteSettingsPanel({
       );
     } finally {
       setPinging(false);
+    }
+  };
+
+  const handleSendTestSmtp = async () => {
+    const target = testEmailTo.trim() || form?.supportEmail?.trim() || "";
+    if (!target) {
+      toast.error("Enter a recipient email address to send a test email.");
+      return;
+    }
+    setSendingTest(true);
+    try {
+      await api.post("/cms/manage/settings/test-smtp", { toEmail: target });
+      toast.success(`Test email sent to ${target}! Check your inbox.`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not send test email."
+      );
+    } finally {
+      setSendingTest(false);
     }
   };
 
@@ -166,9 +200,41 @@ export default function AcademyWebsiteSettingsPanel({
 
   if (loading || !form) {
     return (
-      <div className="flex items-center justify-center py-20 text-sm text-[#57534E]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        Loading Website &amp; SEO Settings...
+      <div className="space-y-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-72" />
+            <Skeleton className="h-4 w-full max-w-lg" />
+          </div>
+          <Skeleton className="h-10 w-36 rounded-xl" />
+        </div>
+        <div className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-white p-6">
+          <div className="flex items-start gap-3">
+            <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-64" />
+              <Skeleton className="h-3.5 w-full max-w-xl" />
+              <Skeleton className="h-6 w-56 rounded-lg" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-20 w-full rounded-xl" />
+            <Skeleton className="h-20 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div
+              key={i}
+              className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-white p-6"
+            >
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-20 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -653,6 +719,171 @@ export default function AcademyWebsiteSettingsPanel({
           </div>
         </Card>
       </div>
+
+      {/* 4. CUSTOM EMAIL (SMTP) SERVER CONFIGURATION */}
+      <Card className="border-[#E6E2D8] bg-white p-6">
+        <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="text-base font-bold text-[#16181D]">
+              Custom Email (SMTP) Server
+            </h3>
+            <p className="mt-0.5 text-xs text-[#57534E]">
+              Send contact form notifications and direct lead replies from your
+              own academy email server. Leave disabled to use default platform
+              email delivery.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#D8D3C8] bg-[#FAF9F5] px-3.5 py-2 text-xs font-bold text-[#16181D]">
+            <input
+              type="checkbox"
+              checked={Boolean(form.smtpConfig?.enabled)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  smtpConfig: {
+                    ...(form.smtpConfig || {}),
+                    enabled: e.target.checked,
+                  },
+                })
+              }
+              className="h-4 w-4 accent-[#1B6B44]"
+            />
+            Enable Custom SMTP
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <Label>SMTP Host</Label>
+            <Input
+              value={form.smtpConfig?.host || ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  smtpConfig: {
+                    ...(form.smtpConfig || { enabled: false }),
+                    host: e.target.value,
+                  },
+                })
+              }
+              placeholder="smtp.hostinger.com or smtp.gmail.com"
+            />
+          </div>
+          <div>
+            <Label>SMTP Port</Label>
+            <Input
+              type="number"
+              value={String(form.smtpConfig?.port ?? 587)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  smtpConfig: {
+                    ...(form.smtpConfig || { enabled: false }),
+                    port: Number(e.target.value) || 587,
+                  },
+                })
+              }
+              placeholder="587 or 465"
+            />
+          </div>
+          <div className="flex items-end pb-2">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#16181D]">
+              <input
+                type="checkbox"
+                checked={Boolean(form.smtpConfig?.secure)}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    smtpConfig: {
+                      ...(form.smtpConfig || { enabled: false }),
+                      secure: e.target.checked,
+                    },
+                  })
+                }
+                className="h-4 w-4 accent-[#1B6B44]"
+              />
+              Use SSL/TLS (usually for port 465)
+            </label>
+          </div>
+          <div>
+            <Label>SMTP Username / Email</Label>
+            <Input
+              value={form.smtpConfig?.user || ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  smtpConfig: {
+                    ...(form.smtpConfig || { enabled: false }),
+                    user: e.target.value,
+                  },
+                })
+              }
+              placeholder="info@youracademy.com"
+            />
+          </div>
+          <div>
+            <Label>
+              SMTP Password{" "}
+              {form.smtpConfig?.hasPassword ? "(Saved — leave blank to keep)" : ""}
+            </Label>
+            <Input
+              type="password"
+              value={smtpPassword}
+              onChange={(e) => setSmtpPassword(e.target.value)}
+              placeholder={
+                form.smtpConfig?.hasPassword
+                  ? "••••••••••••"
+                  : "Enter SMTP / App password"
+              }
+            />
+          </div>
+          <div>
+            <Label>From Name &amp; Email</Label>
+            <Input
+              value={form.smtpConfig?.fromEmail || ""}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  smtpConfig: {
+                    ...(form.smtpConfig || { enabled: false }),
+                    fromEmail: e.target.value,
+                    fromName: form.siteName,
+                  },
+                })
+              }
+              placeholder="support@youracademy.com"
+            />
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2 border-t border-[#E6E2D8] pt-4 sm:flex-row sm:items-center">
+          <Input
+            type="email"
+            value={testEmailTo}
+            onChange={(e) => setTestEmailTo(e.target.value)}
+            placeholder={
+              form.supportEmail || "Enter email address to send a test..."
+            }
+            className="max-w-sm"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={sendingTest}
+            onClick={() => void handleSendTestSmtp()}
+          >
+            {sendingTest ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Rocket className="h-4 w-4" />
+            )}
+            Send Test Email
+          </Button>
+          <span className="text-xs text-[#57534E]">
+            (Save All Settings first before testing new SMTP credentials)
+          </span>
+        </div>
+      </Card>
     </div>
   );
 }

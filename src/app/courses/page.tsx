@@ -16,6 +16,8 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SoftBackdrop from "@/components/ui/SoftBackdrop";
+import TenantTemplateShell from "@/templates/TenantTemplateShell";
+import { StorefrontSkeleton } from "@/components/ui/Skeleton";
 import CourseCard from "@/components/courses/CourseCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -393,19 +395,14 @@ function CoursesMarketplaceContent() {
 
 export default function CoursesPage() {
   return (
-    <div className="editorial-canvas relative flex min-h-screen flex-col bg-[#F7F5F0] text-[#16181D]">
-      <SoftBackdrop />
-      <Navbar />
-      <Suspense
-        fallback={
-          <div className="flex flex-1 items-center justify-center text-[#57534E]">
-            Loading courses...
-          </div>
-        }
-      >
+    <Suspense fallback={<StorefrontSkeleton />}>
+      <TenantTemplateShell>
         <CoursesMarketplaceContent />
-      </Suspense>
-      <Footer />
-    </div>
+      </TenantTemplateShell>
+    </Suspense>
   );
 }
+
+void Navbar;
+void Footer;
+void SoftBackdrop;

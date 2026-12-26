@@ -1,5 +1,5 @@
-import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
+import { StorefrontSkeleton } from "@/components/ui/Skeleton";
 
 export default function AppLoading() {
-  return <WorkspaceSkeleton />;
+  return <StorefrontSkeleton />;
 }

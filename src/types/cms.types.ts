@@ -74,6 +74,19 @@ export interface TenantSiteSetting {
   whatsappNumber?: string;
   phoneNumber?: string;
   address?: string;
+  blogCategories?: string[];
+  docCategories?: string[];
+  smtpConfig?: {
+    enabled: boolean;
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    user?: string;
+    pass?: string;
+    hasPassword?: boolean;
+    fromName?: string;
+    fromEmail?: string;
+  };
   socialLinks?: {
     youtube?: string;
     facebook?: string;
@@ -202,6 +215,8 @@ export interface TenantLeadItem {
   message?: string;
   sourcePath?: string;
   status: TenantLeadStatus;
+  replyMessage?: string;
+  repliedAt?: string | null;
   createdAt: string;
 }
 

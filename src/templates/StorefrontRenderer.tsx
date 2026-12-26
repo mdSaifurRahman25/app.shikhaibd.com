@@ -1,27 +1,18 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
   Clock,
-  FileText,
-  GraduationCap,
   HelpCircle,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
 import type { PublicStorefrontBundle, TenantTemplateId } from "@/types/cms.types";
 import { getTemplateById } from "./registry";
-import {
-  StorefrontMobileNav,
-  StorefrontNewsletterForm,
-} from "./StorefrontClientParts";
+import TenantTemplateShell from "./TenantTemplateShell";
 
 interface StorefrontRendererProps {
   bundle: PublicStorefrontBundle;
@@ -43,19 +34,6 @@ export default function StorefrontRenderer({
   const tagline =
     settings.siteTagline ||
     `Master in-demand skills with structured courses, live mentorship, and verified certificates at ${siteName}.`;
-  const logoUrl = settings.logoUrl || academy.academyBrand?.logoUrl || "";
-
-  const navLinks =
-    settings.headerNavLinks && settings.headerNavLinks.length > 0
-      ? settings.headerNavLinks
-      : [
-          { label: "Home", href: "/" },
-          { label: "Courses", href: "/courses" },
-          { label: "Blog", href: "/blog" },
-          { label: "Docs", href: "/docs" },
-          { label: "About", href: "/about" },
-          { label: "Contact", href: "/contact" },
-        ];
 
   const sections = settings.sections || {
     showHero: true,
@@ -67,9 +45,6 @@ export default function StorefrontRenderer({
     showFaq: true,
     showCta: true,
   };
-
-  const isDarkHeader =
-    tpl.isDark || tpl.id === "classic-institution";
 
   const heroHeadline =
     settings.hero?.headline ||
@@ -134,97 +109,19 @@ export default function StorefrontRenderer({
   ];
 
   return (
-    <div className={`min-h-screen flex flex-col ${s.pageBg} ${s.textPrimary}`}>
-      {/* Preview mode banner */}
-      {previewTemplateId && (
-        <div className="bg-amber-500 px-4 py-2 text-center text-xs font-bold text-slate-950">
-          Live Template Preview: <span className="underline">{tpl.name}</span>{" "}
-          — Activate this template from your Academy Dashboard to make it live for
-          all visitors.
-        </div>
-      )}
-
-      {/* HEADER / NAVBAR */}
-      <header
-        className={`sticky top-0 z-40 border-b ${s.navBg} ${s.navBorder}`}
+    <Suspense fallback={null}>
+      <TenantTemplateShell
+        initialSettings={settings}
+        initialAcademyName={siteName}
+        initialAcademySlug={academy.academySlug}
+        initialLogoUrl={settings.logoUrl || academy.academyBrand?.logoUrl || ""}
+        initialPreviewTemplateId={previewTemplateId}
       >
-        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={siteName}
-                className="h-9 w-9 rounded-lg object-cover"
-              />
-            ) : (
-              <div
-                className={`flex h-9 w-9 items-center justify-center rounded-lg font-bold ${s.primaryBtn}`}
-              >
-                <GraduationCap className="h-5 w-5" />
-              </div>
-            )}
-            <span
-              className={`text-base font-bold tracking-tight sm:text-lg ${
-                isDarkHeader ? "text-white" : s.textPrimary
-              }`}
-            >
-              {siteName}
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Main navigation"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {navLinks.map((item) => (
-              <Link
-                key={`${item.label}-${item.href}`}
-                href={item.href}
-                target={item.isExternal ? "_blank" : undefined}
-                rel={item.isExternal ? "noopener noreferrer" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                  isDarkHeader
-                    ? "text-white/80 hover:bg-white/10 hover:text-white"
-                    : "text-slate-700 hover:bg-black/5 hover:text-slate-950"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="hidden items-center gap-2.5 md:flex">
-            <Link
-              href="/login"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
-                isDarkHeader
-                  ? "text-white/90 hover:bg-white/10"
-                  : "text-slate-700 hover:bg-black/5"
-              }`}
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all cursor-pointer ${s.primaryBtn}`}
-            >
-              Sign Up
-            </Link>
-          </div>
-
-          <StorefrontMobileNav
-            links={navLinks}
-            isDarkHeader={isDarkHeader}
-            primaryBtnClass={s.primaryBtn}
-          />
-        </div>
-      </header>
-
-      <main className="flex-1">
         {/* 1. HERO SECTION (Exactly ONE <h1> per page for SEO) */}
         {sections.showHero && (
-          <section className={`relative overflow-hidden py-16 sm:py-24 ${s.heroBg}`}>
+          <section
+            className={`relative overflow-hidden py-16 sm:py-24 ${s.heroBg}`}
+          >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-3xl text-center">
                 <div
@@ -238,7 +135,9 @@ export default function StorefrontRenderer({
                   className={`text-3xl font-bold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12] ${
                     s.headingFont
                   } ${
-                    tpl.id === "classic-institution" ? "text-white" : s.textPrimary
+                    tpl.id === "classic-institution"
+                      ? "text-white"
+                      : s.textPrimary
                   }`}
                 >
                   {heroHeadline}
@@ -291,10 +190,14 @@ export default function StorefrontRenderer({
                   key={stat.label}
                   className={`rounded-2xl border p-5 text-center transition-all hover:-translate-y-0.5 ${s.cardBg} ${s.cardBorder}`}
                 >
-                  <div className={`text-2xl font-extrabold sm:text-3xl ${s.accentText}`}>
+                  <div
+                    className={`text-2xl font-extrabold sm:text-3xl ${s.accentText}`}
+                  >
                     {stat.value}
                   </div>
-                  <div className={`mt-1 text-xs font-medium sm:text-sm ${s.textMuted}`}>
+                  <div
+                    className={`mt-1 text-xs font-medium sm:text-sm ${s.textMuted}`}
+                  >
                     {stat.label}
                   </div>
                 </div>
@@ -311,7 +214,9 @@ export default function StorefrontRenderer({
           >
             <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
+                <h2
+                  className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+                >
                   Featured Courses
                 </h2>
                 <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
@@ -337,82 +242,77 @@ export default function StorefrontRenderer({
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {courses.slice(0, 6).map((course) => {
-                  const finalPrice = course.price;
-                  return (
-                    <article
-                      key={course._id}
-                      className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${s.cardBg} ${s.cardBorder}`}
+                {courses.slice(0, 6).map((course) => (
+                  <article
+                    key={course._id}
+                    className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${s.cardBg} ${s.cardBorder}`}
+                  >
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="relative aspect-video w-full overflow-hidden bg-slate-800/30"
                     >
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className="relative aspect-video w-full overflow-hidden bg-slate-800/30"
+                      {course.thumbnail ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={course.thumbnail}
+                          alt={course.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <BookOpen className="h-10 w-10 opacity-40" />
+                        </div>
+                      )}
+                      <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                        {course.category || "Course"}
+                      </span>
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <div
+                        className={`mb-2 flex items-center gap-3 text-xs ${s.textMuted}`}
                       >
-                        {course.thumbnail ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={course.thumbnail}
-                            alt={course.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <BookOpen className="h-10 w-10 opacity-40" />
-                          </div>
-                        )}
-                        <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                          {course.category || "Course"}
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="h-3.5 w-3.5" />
+                          {course.enrolledCount || 0} students
                         </span>
-                      </Link>
-
-                      <div className="flex flex-1 flex-col p-5">
-                        <div
-                          className={`mb-2 flex items-center gap-3 text-xs ${s.textMuted}`}
-                        >
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="h-3.5 w-3.5" />
-                            {course.enrolledCount || 0} students
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" />
-                            {course.level || "All Levels"}
-                          </span>
-                        </div>
-
-                        <h3 className="line-clamp-2 text-lg font-bold leading-snug">
-                          <Link
-                            href={`/courses/${course.slug}`}
-                            className="hover:underline"
-                          >
-                            {course.title}
-                          </Link>
-                        </h3>
-
-                        <p
-                          className={`mt-2 line-clamp-2 flex-1 text-sm ${s.textMuted}`}
-                        >
-                          {course.description}
-                        </p>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-current/10 pt-4">
-                          <div>
-                            <span className="text-lg font-extrabold">
-                              {finalPrice === 0
-                                ? "Free"
-                                : `৳${finalPrice.toLocaleString()}`}
-                            </span>
-                          </div>
-                          <Link
-                            href={`/courses/${course.slug}`}
-                            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${s.primaryBtn}`}
-                          >
-                            Enroll Now
-                          </Link>
-                        </div>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5" />
+                          {course.level || "All Levels"}
+                        </span>
                       </div>
-                    </article>
-                  );
-                })}
+
+                      <h3 className="line-clamp-2 text-lg font-bold leading-snug">
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          className="hover:underline"
+                        >
+                          {course.title}
+                        </Link>
+                      </h3>
+
+                      <p
+                        className={`mt-2 line-clamp-2 flex-1 text-sm ${s.textMuted}`}
+                      >
+                        {course.description}
+                      </p>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-current/10 pt-4">
+                        <span className="text-lg font-extrabold">
+                          {course.price === 0
+                            ? "Free"
+                            : `৳${course.price.toLocaleString()}`}
+                        </span>
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${s.primaryBtn}`}
+                        >
+                          Enroll Now
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </section>
@@ -443,7 +343,9 @@ export default function StorefrontRenderer({
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="text-base font-bold">{f.title}</h3>
-                    <p className={`mt-2 text-sm leading-relaxed ${s.textMuted}`}>
+                    <p
+                      className={`mt-2 text-sm leading-relaxed ${s.textMuted}`}
+                    >
                       {f.desc}
                     </p>
                   </div>
@@ -453,13 +355,15 @@ export default function StorefrontRenderer({
           </section>
         )}
 
-        {/* 5. RECENT BLOG ARTICLES (SEO Content Hub) */}
+        {/* 5. RECENT BLOG ARTICLES */}
         {sections.showBlog && recentBlogs.length > 0 && (
           <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
             <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <h2 className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}>
-                  Latest Articles & Guides
+                <h2
+                  className={`text-2xl font-bold sm:text-3xl ${s.headingFont}`}
+                >
+                  Latest Articles &amp; Guides
                 </h2>
                 <p className={`mt-1.5 text-sm sm:text-base ${s.textMuted}`}>
                   Actionable tutorials, study strategies, and academy updates.
@@ -546,7 +450,9 @@ export default function StorefrontRenderer({
                     />
                     <span>{item.q}</span>
                   </h3>
-                  <p className={`mt-2 pl-7 text-sm leading-relaxed ${s.textMuted}`}>
+                  <p
+                    className={`mt-2 pl-7 text-sm leading-relaxed ${s.textMuted}`}
+                  >
                     {item.a}
                   </p>
                 </div>
@@ -571,8 +477,8 @@ export default function StorefrontRenderer({
                 Ready to Start Learning with {siteName}?
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-                Create your free student account in 30 seconds and unlock courses,
-                resources, and progress tracking.
+                Create your free student account in 30 seconds and unlock
+                courses, resources, and progress tracking.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -591,151 +497,7 @@ export default function StorefrontRenderer({
             </div>
           </section>
         )}
-      </main>
-
-      {/* FOOTER */}
-      <footer className={`border-t ${s.footerBg} ${s.footerBorder}`}>
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid gap-10 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5">
-                {logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={logoUrl}
-                    alt={siteName}
-                    className="h-9 w-9 rounded-lg object-cover"
-                  />
-                ) : (
-                  <GraduationCap className="h-6 w-6" />
-                )}
-                <span className="text-lg font-bold text-white">{siteName}</span>
-              </div>
-              <p className="mt-3 max-w-md text-sm leading-relaxed opacity-80">
-                {settings.footerDescription || tagline}
-              </p>
-
-              <div className="mt-5">
-                <StorefrontNewsletterForm
-                  academySlug={academy.academySlug}
-                  primaryBtnClass={s.primaryBtn}
-                />
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                Quick Links
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm opacity-80">
-                {(settings.footerQuickLinks?.length
-                  ? settings.footerQuickLinks
-                  : [
-                      { label: "Courses", href: "/courses" },
-                      { label: "Blog", href: "/blog" },
-                      { label: "Docs", href: "/docs" },
-                      { label: "About Us", href: "/about" },
-                    ]
-                ).map((item) => (
-                  <li key={`${item.label}-${item.href}`}>
-                    <Link href={item.href} className="hover:underline">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                Resources & Contact
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm opacity-80">
-                {(settings.footerResourceLinks?.length
-                  ? settings.footerResourceLinks
-                  : [
-                      { label: "Contact", href: "/contact" },
-                      { label: "Student Portal", href: "/portal" },
-                    ]
-                ).map((item) => (
-                  <li key={`${item.label}-${item.href}`}>
-                    <Link href={item.href} className="hover:underline">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                {settings.supportEmail && (
-                  <li className="flex items-center gap-2 pt-2">
-                    <Mail className="h-4 w-4 shrink-0" />
-                    <span>{settings.supportEmail}</span>
-                  </li>
-                )}
-                {settings.phoneNumber && (
-                  <li className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 shrink-0" />
-                    <span>{settings.phoneNumber}</span>
-                  </li>
-                )}
-                {settings.whatsappNumber && (
-                  <li className="flex items-center gap-2">
-                    <MessageCircle className="h-4 w-4 shrink-0" />
-                    <span>WhatsApp: {settings.whatsappNumber}</span>
-                  </li>
-                )}
-                {settings.address && (
-                  <li className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{settings.address}</span>
-                  </li>
-                )}
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs opacity-70 sm:flex-row">
-            <p>
-              {settings.footerCopyright ||
-                `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`}
-            </p>
-            <div className="flex items-center gap-4">
-              {settings.socialLinks?.facebook && (
-                <a
-                  href={settings.socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  Facebook
-                </a>
-              )}
-              {settings.socialLinks?.youtube && (
-                <a
-                  href={settings.socialLinks.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  YouTube
-                </a>
-              )}
-              {settings.socialLinks?.linkedin && (
-                <a
-                  href={settings.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  LinkedIn
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </TenantTemplateShell>
+    </Suspense>
   );
 }
-
-// Keep unused imports clean (CheckCircle2, FileText reserved for rich sections)
-void CheckCircle2;
-void FileText;

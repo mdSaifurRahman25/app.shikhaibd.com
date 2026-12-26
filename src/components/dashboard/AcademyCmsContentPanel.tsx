@@ -8,12 +8,16 @@ import {
   CheckCircle2,
   CircleAlert,
   Edit3,
+  ExternalLink,
   FileText,
   Inbox,
   Loader2,
   Mail,
   Plus,
+  Reply,
   Save,
+  Send,
+  Tag,
   Trash2,
   UploadCloud,
   X,
@@ -31,12 +35,14 @@ import type {
   TenantLeadStatus,
   TenantPageItem,
   TenantRedirectItem,
+  TenantSiteSetting,
 } from "@/types/cms.types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 type CmsSubTab = "blogs" | "docs" | "pages" | "leads";
 
@@ -112,6 +118,27 @@ export default function AcademyCmsContentPanel({
   const [redirects, setRedirects] = useState<TenantRedirectItem[]>([]);
   const [leads, setLeads] = useState<TenantLeadItem[]>([]);
 
+  // Categories state
+  const [blogCategories, setBlogCategories] = useState<string[]>([
+    "Guides & Tutorials",
+    "Study Tips",
+    "Career & Skills",
+    "Updates",
+  ]);
+  const [docCategories, setDocCategories] = useState<string[]>([
+    "Getting Started",
+    "Enrollment & Payments",
+    "Student Guide",
+  ]);
+  const [newBlogCat, setNewBlogCat] = useState("");
+  const [newDocCat, setNewDocCat] = useState("");
+  const [savingCat, setSavingCat] = useState(false);
+
+  // Lead direct reply state
+  const [replyingLeadId, setReplyingLeadId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+
   // Blog editor state
   const [editingBlog, setEditingBlog] = useState(false);
   const [blogForm, setBlogForm] = useState<BlogFormState>(EMPTY_BLOG_FORM);
@@ -147,18 +174,25 @@ export default function AcademyCmsContentPanel({
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [bRes, dRes, pRes, rRes, lRes] = await Promise.all([
+      const [bRes, dRes, pRes, rRes, lRes, sRes] = await Promise.all([
         api.get<TenantBlogPost[]>("/cms/manage/blogs"),
         api.get<TenantDocArticle[]>("/cms/manage/docs"),
         api.get<TenantPageItem[]>("/cms/manage/pages"),
         api.get<TenantRedirectItem[]>("/cms/manage/redirects"),
         api.get<TenantLeadItem[]>("/cms/manage/leads"),
+        api.get<TenantSiteSetting>("/cms/manage/settings"),
       ]);
       setBlogs(bRes.data || []);
       setDocs(dRes.data || []);
       setPages(pRes.data || []);
       setRedirects(rRes.data || []);
       setLeads(lRes.data || []);
+      if (sRes.data?.blogCategories?.length) {
+        setBlogCategories(sRes.data.blogCategories);
+      }
+      if (sRes.data?.docCategories?.length) {
+        setDocCategories(sRes.data.docCategories);
+      }
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not load CMS content."
@@ -425,7 +459,7 @@ export default function AcademyCmsContentPanel({
         toast.success("Page updated!");
       } else {
         await api.post("/cms/manage/pages", payload);
-        toast.success("Page created! Live at /p/" + slugify(pageSlug));
+        toast.success("Page created! Live at /" + slugify(pageSlug));
       }
       setEditingPageId(null);
       setPageTitle("");
@@ -475,11 +509,85 @@ export default function AcademyCmsContentPanel({
     }
   };
 
+  const handleSaveCategories = async (
+    kind: "blog" | "doc",
+    nextList: string[]
+  ) => {
+    setSavingCat(true);
+    try {
+      await api.patch("/cms/manage/settings", {
+        ...(kind === "blog"
+          ? { blogCategories: nextList }
+          : { docCategories: nextList }),
+      });
+      if (kind === "blog") setBlogCategories(nextList);
+      else setDocCategories(nextList);
+      toast.success("Categories updated!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update categories."
+      );
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
+  const handleSendLeadReply = async (leadId: string) => {
+    if (!replyText.trim()) {
+      toast.error("Please write a reply message.");
+      return;
+    }
+    setSendingReply(true);
+    try {
+      await api.post(`/cms/manage/leads/${leadId}/reply`, {
+        replyMessage: replyText.trim(),
+      });
+      toast.success("Reply email sent to visitor!");
+      setReplyingLeadId(null);
+      setReplyText("");
+      await loadAll();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not send reply email."
+      );
+    } finally {
+      setSendingReply(false);
+    }
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-sm text-[#57534E]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        Loading Website CMS...
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-72" />
+          <Skeleton className="h-4 w-full max-w-lg" />
+        </div>
+        <div className="flex flex-wrap gap-2 border-b border-[#E6E2D8] pb-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-36 rounded-xl" />
+          ))}
+        </div>
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-[#E6E2D8] bg-white p-5"
+            >
+              <div className="flex-1 space-y-2">
+                <div className="flex gap-2">
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-5 w-28" />
+                </div>
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-3.5 w-1/2" />
+              </div>
+              <div className="flex gap-2">
+                <Skeleton className="h-8 w-16 rounded-lg" />
+                <Skeleton className="h-8 w-9 rounded-lg" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -539,11 +647,69 @@ export default function AcademyCmsContentPanel({
         <div className="space-y-5">
           {!editingBlog ? (
             <>
-              <div className="flex justify-end">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                {/* Custom Blog Category Manager */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#57534E]">
+                    <Tag className="h-3.5 w-3.5" /> Categories:
+                  </span>
+                  {blogCategories.map((cat) => (
+                    <span
+                      key={cat}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#D8D3C8] bg-white px-2.5 py-1 text-xs font-medium text-[#16181D]"
+                    >
+                      {cat}
+                      {blogCategories.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleSaveCategories(
+                              "blog",
+                              blogCategories.filter((c) => c !== cat)
+                            )
+                          }
+                          className="ml-0.5 text-rose-500 hover:text-rose-700 cursor-pointer"
+                          aria-label={`Remove ${cat}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      value={newBlogCat}
+                      onChange={(e) => setNewBlogCat(e.target.value)}
+                      placeholder="New category..."
+                      className="h-8 w-36 text-xs"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={savingCat || !newBlogCat.trim()}
+                      onClick={() => {
+                        const clean = newBlogCat.trim();
+                        if (!clean || blogCategories.includes(clean)) return;
+                        setNewBlogCat("");
+                        void handleSaveCategories("blog", [
+                          ...blogCategories,
+                          clean,
+                        ]);
+                      }}
+                    >
+                      <Plus className="h-3 w-3" /> Add
+                    </Button>
+                  </div>
+                </div>
+
                 <Button
                   type="button"
                   onClick={() => {
-                    setBlogForm(EMPTY_BLOG_FORM);
+                    setBlogForm({
+                      ...EMPTY_BLOG_FORM,
+                      category: blogCategories[0] || "Guides & Tutorials",
+                    });
                     setEditingBlog(true);
                   }}
                   className="bg-[#1B6B44] text-white hover:bg-[#145334]"
@@ -600,6 +766,16 @@ export default function AcademyCmsContentPanel({
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
+                        {academyPortalUrl && post.status === "published" && (
+                          <a
+                            href={`${academyPortalUrl}/blog/${post.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D8D3C8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1B6B44] hover:bg-[#FAF9F5]"
+                          >
+                            View <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
                         <Button
                           type="button"
                           size="sm"
@@ -643,61 +819,70 @@ export default function AcademyCmsContentPanel({
                   </div>
 
                   <div className="space-y-4">
-                    <div>
-                      <Label>Article Title (H1)</Label>
-                      <Input
-                        value={blogForm.title}
-                        onChange={(e) => {
-                          const title = e.target.value;
-                          setBlogForm((p) => ({
-                            ...p,
-                            title,
-                            slug: p._id ? p.slug : slugify(title),
-                          }));
-                        }}
-                        placeholder="e.g., Complete IELTS Preparation Guide for Bangladeshi Students"
-                      />
-                    </div>
+                      <div>
+                        <Label>Article Title (H1)</Label>
+                        <Input
+                          value={blogForm.title}
+                          onChange={(e) => {
+                            const title = e.target.value;
+                            setBlogForm((p) => ({
+                              ...p,
+                              title,
+                              slug: p._id ? p.slug : slugify(title),
+                            }));
+                          }}
+                          placeholder="e.g., How to Speak English Fluently at Home: 30-Day Routine"
+                        />
+                      </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <Label>URL Slug (/blog/...)</Label>
-                        <Input
-                          value={blogForm.slug}
-                          onChange={(e) =>
-                            setBlogForm({
-                              ...blogForm,
-                              slug: slugify(e.target.value),
-                            })
-                          }
-                          placeholder="ielts-preparation-guide"
-                        />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <Label>URL Slug (/blog/...)</Label>
+                          <Input
+                            value={blogForm.slug}
+                            onChange={(e) =>
+                              setBlogForm({
+                                ...blogForm,
+                                slug: slugify(e.target.value),
+                              })
+                            }
+                            placeholder="speak-english-fluently-at-home"
+                          />
+                        </div>
+                        <div>
+                          <Label>Primary Target Keyword</Label>
+                          <Input
+                            value={blogForm.targetKeyword}
+                            onChange={(e) =>
+                              setBlogForm({
+                                ...blogForm,
+                                targetKeyword: e.target.value,
+                              })
+                            }
+                            placeholder="spoken english practice bangladesh"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <Label>Primary Target Keyword</Label>
-                        <Input
-                          value={blogForm.targetKeyword}
-                          onChange={(e) =>
-                            setBlogForm({
-                              ...blogForm,
-                              targetKeyword: e.target.value,
-                            })
-                          }
-                          placeholder="ielts preparation bangladesh"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div>
-                        <Label>Category</Label>
-                        <Input
-                          value={blogForm.category}
-                          onChange={(e) =>
-                            setBlogForm({ ...blogForm, category: e.target.value })
-                          }
-                        />
-                      </div>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div>
+                          <Label>Category</Label>
+                          <select
+                            value={blogForm.category}
+                            onChange={(e) =>
+                              setBlogForm({ ...blogForm, category: e.target.value })
+                            }
+                            className="h-10 w-full rounded-xl border border-[#D8D3C8] bg-white px-3 text-sm text-[#16181D]"
+                          >
+                            {Array.from(
+                              new Set([...blogCategories, blogForm.category].filter(Boolean))
+                            ).map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       <div>
                         <Label>Publish Status</Label>
                         <select
@@ -1081,10 +1266,47 @@ export default function AcademyCmsContentPanel({
                 </div>
                 <div>
                   <Label>Category</Label>
-                  <Input
-                    value={docCategory}
-                    onChange={(e) => setDocCategory(e.target.value)}
-                  />
+                  <div className="flex gap-1.5">
+                    <select
+                      value={docCategory}
+                      onChange={(e) => setDocCategory(e.target.value)}
+                      className="h-10 flex-1 rounded-xl border border-[#D8D3C8] bg-white px-2.5 text-sm"
+                    >
+                      {Array.from(
+                        new Set([...docCategories, docCategory].filter(Boolean))
+                      ).map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="mt-1.5 flex gap-1.5">
+                    <Input
+                      value={newDocCat}
+                      onChange={(e) => setNewDocCat(e.target.value)}
+                      placeholder="Add doc category..."
+                      className="h-8 text-xs"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={savingCat || !newDocCat.trim()}
+                      onClick={() => {
+                        const clean = newDocCat.trim();
+                        if (!clean || docCategories.includes(clean)) return;
+                        setNewDocCat("");
+                        setDocCategory(clean);
+                        void handleSaveCategories("doc", [
+                          ...docCategories,
+                          clean,
+                        ]);
+                      }}
+                    >
+                      <Plus className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -1241,7 +1463,7 @@ export default function AcademyCmsContentPanel({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Slug (/p/...)</Label>
+                  <Label>URL Slug (e.g., /privacy-policy)</Label>
                   <Input
                     value={pageSlug}
                     onChange={(e) => setPageSlug(slugify(e.target.value))}
@@ -1313,7 +1535,7 @@ export default function AcademyCmsContentPanel({
                   <p className="text-xs text-[#57534E]">
                     No custom pages yet. Live URL format:{" "}
                     {academyPortalUrl || "https://youracademy.shikhaibd.com"}
-                    /p/your-slug
+                    /your-slug
                   </p>
                 ) : (
                   pages.map((p) => (
@@ -1326,10 +1548,20 @@ export default function AcademyCmsContentPanel({
                           {p.title}
                         </div>
                         <div className="text-xs text-[#57534E]">
-                          /p/{p.slug} • {p.status}
+                          /{p.slug} • {p.status}
                         </div>
                       </div>
-                      <div className="flex gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        {academyPortalUrl && p.status === "published" && (
+                          <a
+                            href={`${academyPortalUrl}/${p.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D8D3C8] bg-white px-2 py-1 text-xs font-semibold text-[#1B6B44] hover:bg-[#FAF9F5]"
+                          >
+                            View <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
                         <Button
                           type="button"
                           size="sm"
@@ -1434,66 +1666,129 @@ export default function AcademyCmsContentPanel({
             leads.map((lead) => (
               <Card
                 key={lead._id}
-                className="flex flex-col justify-between gap-3 border-[#E6E2D8] bg-white p-4 sm:flex-row sm:items-center"
+                className="space-y-3 border-[#E6E2D8] bg-white p-4"
               >
-                <div>
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        className={
+                          lead.type === "newsletter"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-purple-100 text-purple-800"
+                        }
+                      >
+                        {lead.type}
+                      </Badge>
+                      <Badge className="bg-slate-100 text-slate-700">
+                        {lead.status}
+                      </Badge>
+                      <span className="text-xs text-[#57534E]">
+                        {new Date(lead.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-[#16181D]">
+                      {lead.name ? `${lead.name} — ` : ""}
+                      {lead.email}
+                      {lead.phone ? ` (${lead.phone})` : ""}
+                    </div>
+                    {lead.subject && (
+                      <div className="mt-0.5 text-xs font-semibold text-[#1B6B44]">
+                        Subject: {lead.subject}
+                      </div>
+                    )}
+                    {lead.message && (
+                      <p className="mt-1 whitespace-pre-line text-xs text-[#57534E]">
+                        {lead.message}
+                      </p>
+                    )}
+                    {lead.replyMessage && (
+                      <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-950">
+                        <span className="font-bold">Your Reply:</span>{" "}
+                        {lead.replyMessage}
+                      </div>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      className={
-                        lead.type === "newsletter"
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-purple-100 text-purple-800"
-                      }
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setReplyingLeadId(
+                          replyingLeadId === lead._id ? null : lead._id
+                        );
+                        setReplyText("");
+                      }}
                     >
-                      {lead.type}
-                    </Badge>
-                    <Badge className="bg-slate-100 text-slate-700">
-                      {lead.status}
-                    </Badge>
-                    <span className="text-xs text-[#57534E]">
-                      {new Date(lead.createdAt).toLocaleDateString()}
-                    </span>
+                      <Reply className="h-3.5 w-3.5" /> Reply
+                    </Button>
+                    <select
+                      value={lead.status}
+                      onChange={(e) =>
+                        void handleUpdateLeadStatus(
+                          lead._id,
+                          e.target.value as TenantLeadStatus
+                        )
+                      }
+                      className="h-8 rounded-lg border border-[#D8D3C8] bg-white px-2 text-xs"
+                    >
+                      <option value="new">New</option>
+                      <option value="read">Read</option>
+                      <option value="replied">Replied</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        await api.delete(`/cms/manage/leads/${lead._id}`);
+                        toast.success("Lead deleted.");
+                        await loadAll();
+                      }}
+                      className="text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
-                  <div className="mt-1 text-sm font-bold text-[#16181D]">
-                    {lead.name ? `${lead.name} — ` : ""}
-                    {lead.email}
+                </div>
+
+                {replyingLeadId === lead._id && (
+                  <div className="space-y-2 border-t border-[#E6E2D8] pt-3">
+                    <textarea
+                      rows={3}
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder={`Write your email reply to ${lead.email}...`}
+                      className="w-full rounded-xl border border-[#D8D3C8] bg-[#FAF9F5] px-3 py-2 text-xs text-[#16181D] focus:border-[#1B6B44] focus:outline-none"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setReplyingLeadId(null)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={sendingReply}
+                        onClick={() => void handleSendLeadReply(lead._id)}
+                        className="bg-[#1B6B44] text-white hover:bg-[#145334]"
+                      >
+                        {sendingReply ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Send className="h-3.5 w-3.5" />
+                        )}
+                        Send Reply Email
+                      </Button>
+                    </div>
                   </div>
-                  {lead.message && (
-                    <p className="mt-1 text-xs text-[#57534E]">
-                      {lead.message}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <select
-                    value={lead.status}
-                    onChange={(e) =>
-                      void handleUpdateLeadStatus(
-                        lead._id,
-                        e.target.value as TenantLeadStatus
-                      )
-                    }
-                    className="h-8 rounded-lg border border-[#D8D3C8] bg-white px-2 text-xs"
-                  >
-                    <option value="new">New</option>
-                    <option value="read">Read</option>
-                    <option value="replied">Replied</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={async () => {
-                      await api.delete(`/cms/manage/leads/${lead._id}`);
-                      toast.success("Lead deleted.");
-                      await loadAll();
-                    }}
-                    className="text-rose-600"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+                )}
               </Card>
             ))
           )}

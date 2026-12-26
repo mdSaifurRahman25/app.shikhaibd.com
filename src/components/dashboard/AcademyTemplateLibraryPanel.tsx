@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface Props {
   academyPortalUrl: string;
@@ -130,9 +131,33 @@ export default function AcademyTemplateLibraryPanel({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-sm text-[#57534E]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        Loading Template Library...
+      <div className="space-y-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-60" />
+            <Skeleton className="h-4 w-full max-w-md" />
+          </div>
+          <Skeleton className="h-9 w-40 rounded-xl" />
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div
+              key={i}
+              className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-white"
+            >
+              <Skeleton className="h-36 w-full rounded-none" />
+              <div className="space-y-3 p-5">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3 w-3/4" />
+                <div className="flex gap-2 pt-3">
+                  <Skeleton className="h-9 flex-1 rounded-xl" />
+                  <Skeleton className="h-9 flex-1 rounded-xl" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
