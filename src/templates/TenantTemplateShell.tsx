@@ -199,6 +199,28 @@ export default function TenantTemplateShell({
     };
   }, [initialSettings]);
 
+  // Keep browser tab favicon strictly white-labeled to this academy (faviconUrl -> logoUrl fallback)
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const iconHref = settings?.faviconUrl?.trim() || logoUrl?.trim();
+    if (!iconHref) return;
+
+    const existingLinks = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel="icon"], link[rel="shortcut icon"]'
+    );
+    if (existingLinks.length > 0) {
+      existingLinks.forEach((link) => {
+        link.href = iconHref;
+        link.removeAttribute("type");
+      });
+    } else {
+      const link = document.createElement("link");
+      link.rel = "icon";
+      link.href = iconHref;
+      document.head.appendChild(link);
+    }
+  }, [settings?.faviconUrl, logoUrl]);
+
   const handleExitPreview = () => {
     if (typeof window !== "undefined") {
       window.sessionStorage.removeItem(PREVIEW_STORAGE_KEY);

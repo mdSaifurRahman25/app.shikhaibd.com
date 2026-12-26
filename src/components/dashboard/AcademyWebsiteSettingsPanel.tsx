@@ -15,6 +15,7 @@ import {
   Search,
   ShieldAlert,
   Trash2,
+  UploadCloud,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
@@ -43,6 +44,8 @@ export default function AcademyWebsiteSettingsPanel({
   const [smtpPassword, setSmtpPassword] = useState("");
   const [testEmailTo, setTestEmailTo] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingFavicon, setUploadingFavicon] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -453,6 +456,117 @@ export default function AcademyWebsiteSettingsPanel({
                 value={form.siteName || ""}
                 onChange={(e) => setForm({ ...form, siteName: e.target.value })}
               />
+            </div>
+
+            {/* White-Label Logo & Favicon Uploads */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Academy Logo</Label>
+                <div className="mt-1 flex items-center gap-2">
+                  {form.logoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={form.logoUrl}
+                      alt="Logo preview"
+                      className="h-10 w-10 shrink-0 rounded-lg border border-[#D8D3C8] object-cover"
+                    />
+                  )}
+                  <Input
+                    value={form.logoUrl || ""}
+                    onChange={(e) =>
+                      setForm({ ...form, logoUrl: e.target.value })
+                    }
+                    placeholder="/media/logo.png"
+                  />
+                  <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#D8D3C8] bg-[#FAF9F5] px-3 text-xs font-semibold hover:bg-[#F2EFE8]">
+                    {uploadingLogo ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <UploadCloud className="h-4 w-4" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingLogo(true);
+                        try {
+                          const up = await api.uploadCmsMedia(file);
+                          setForm({ ...form, logoUrl: up.url });
+                          toast.success(
+                            "Logo uploaded! Click Save All Settings to apply."
+                          );
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error
+                              ? err.message
+                              : "Logo upload failed."
+                          );
+                        } finally {
+                          setUploadingLogo(false);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <Label>Browser Favicon (32×32 PNG / ICO / SVG)</Label>
+                <div className="mt-1 flex items-center gap-2">
+                  {(form.faviconUrl || form.logoUrl) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={form.faviconUrl || form.logoUrl}
+                      alt="Favicon preview"
+                      className="h-10 w-10 shrink-0 rounded-lg border border-[#D8D3C8] bg-white object-contain p-1"
+                    />
+                  )}
+                  <Input
+                    value={form.faviconUrl || ""}
+                    onChange={(e) =>
+                      setForm({ ...form, faviconUrl: e.target.value })
+                    }
+                    placeholder="Auto-uses Logo if empty"
+                  />
+                  <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#D8D3C8] bg-[#FAF9F5] px-3 text-xs font-semibold hover:bg-[#F2EFE8]">
+                    {uploadingFavicon ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <UploadCloud className="h-4 w-4" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*,.ico"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingFavicon(true);
+                        try {
+                          const up = await api.uploadCmsMedia(file);
+                          setForm({ ...form, faviconUrl: up.url });
+                          toast.success(
+                            "Favicon uploaded! Click Save All Settings to apply."
+                          );
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error
+                              ? err.message
+                              : "Favicon upload failed."
+                          );
+                        } finally {
+                          setUploadingFavicon(false);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
             <div>
               <Label>Default Homepage SEO Title (50–60 chars ideal)</Label>

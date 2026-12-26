@@ -79,6 +79,11 @@ export function buildTenantMetadata(
   const allowIndex = Boolean(settings.allowIndexing);
   const allowFollow = Boolean(settings.allowFollow);
   const ogImage = settings.defaultOgImageUrl || settings.logoUrl || undefined;
+  const resolvedFavicon =
+    settings.faviconUrl?.trim() ||
+    settings.logoUrl?.trim() ||
+    academy.academyBrand?.logoUrl?.trim() ||
+    "";
 
   return {
     title,
@@ -89,7 +94,13 @@ export function buildTenantMetadata(
     alternates: {
       canonical: originUrl,
     },
-    icons: settings.faviconUrl ? { icon: settings.faviconUrl } : undefined,
+    icons: resolvedFavicon
+      ? {
+          icon: [{ url: resolvedFavicon }],
+          shortcut: [{ url: resolvedFavicon }],
+          apple: [{ url: resolvedFavicon }],
+        }
+      : undefined,
     openGraph: {
       type: "website",
       url: originUrl,
